@@ -1,0 +1,31 @@
+/* Asistia · Mi panel — estilo "Claro y liviano" (propuesta B) */
+:root{--ink:#1b1f1e;--mute:#5f6663;--line:#ececec;--soft:#f6f6f4;--g:#0f6e56;--gd:#085041;--gl:#e1f5ee;--r:20px;
+  --t-scan:#e1f5ee;--t-scan-i:#085041;--t-pdf:#eeedfe;--t-pdf-i:#3c3489;--t-hon:#faeeda;--t-hon-i:#633806;--t-acm:#e6f1fb;--t-acm-i:#0c447c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--g)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #5dcaa5;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo i{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.logo b{font-weight:800;font-size:19px;letter-spacing:-.01em}
+.menu{display:flex;flex-wrap:wrap;gap:4px}
+.menu a{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border-radius:999px;color:#4a524f;text-decoration:none;font-weight:600;font-size:14px}
+.menu a:hover{background:var(--soft)}
+.menu a[aria-current=page]{background:var(--gl);color:var(--gd);font-weight:700}
+.me{width:38px;height:38px;border-radius:50%;background:#f1efe8;display:grid;place-items:center;font-size:13px;font-weight:700;color:#444441}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 60px}
+h1{margin:0;font-size:clamp(30px,4.6vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+.lead{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.pri:hover{background:var(--gd)}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:18px;background:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:700px){.menu{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.menu a{flex:none}}

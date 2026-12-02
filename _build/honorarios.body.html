@@ -1,0 +1,34 @@
+<main class="wrap" style="display:flex;flex-direction:column;gap:28px">
+  <div>
+    <h1>Honorarios</h1>
+    <p class="lead">Elegí la agente. Cada calculadora usa sus repartos y manda las imágenes por WhatsApp con su marca.</p>
+  </div>
+  <div class="pick">
+    <a class="card pk" href="honorarios/moni.html#calculadora">
+      <i style="background:#eaf3de;color:#27500a">M</i>
+      <div><b>Moni</b><span>Veltri Propiedades</span><small>Reparto agente 50 · 70 · 90 %</small></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="card pk" href="honorarios/patricia.html#hf-7q2k">
+      <i style="background:#e6f1fb;color:#0c447c">P</i>
+      <div><b>Patricia</b><span>RE/MAX Cuore</span><small>Planes Rapp 45 · Alto 60 · Puro 80 %</small></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <div class="card pk off">
+      <i style="background:#e7ecf6;color:#012169">R</i>
+      <div><b>Romina</b><span>Coldwell Banker Seniority</span><small>Falta saber su reparto con la oficina</small></div>
+    </div>
+  </div>
+</main>
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pk{display:flex;align-items:center;gap:16px;padding:22px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+a.pk:hover{border-color:#cfd8d4;transform:translateY(-2px)}
+.pk i{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px}
+.pk div{flex:1}.pk b{display:block;font-size:18px}.pk span{display:block;color:var(--mute);font-size:14px}
+.pk small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--g)}
+.pk svg{width:22px;height:22px;color:#9aa19e;flex:none}
+.pk.off{background:var(--soft)}.pk.off small{color:var(--mute)}
+</style>
+</body>
+</html>

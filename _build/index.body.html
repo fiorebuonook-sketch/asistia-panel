@@ -1,0 +1,70 @@
+<main class="wrap" style="display:flex;flex-direction:column;gap:34px">
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div>
+      <p class="chip" id="hoy" style="margin:0 0 12px">Hola, Fiorella</p>
+      <h1>¿Qué hacemos hoy?</h1>
+    </div>
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="sr">Buscar</span>
+      <input id="q" type="search" placeholder="Buscar una herramienta o una agente" autocomplete="off">
+    </label>
+  </div>
+
+  <section aria-label="Herramientas" class="tools" id="tools">
+    <a class="tool" href="escaner.html" data-k="escanear escaner foto fotos dni escritura pdf camara" style="background:var(--t-scan)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="1.6" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
+      <div><b style="color:#04342c">Escanear</b><span style="color:#0f6e56">Fotos → PDF prolijo</span></div>
+    </a>
+    <a class="tool" href="pdf.html" data-k="pdf editar unir separar rotar comprimir firmar firma texto paginas" style="background:var(--t-pdf)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#3c3489" stroke-width="1.6" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      <div><b style="color:#26215c">Editar PDF</b><span style="color:#534ab7">Unir, ordenar, firmar</span></div>
+    </a>
+    <a class="tool" href="honorarios.html" data-k="honorarios calculadora alquiler venta comision moni patricia veltri remax" style="background:var(--t-hon)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#633806" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>
+      <div><b style="color:#412402">Honorarios</b><span style="color:#854f0b">Moni · Patricia</span></div>
+    </a>
+    <a class="tool" href="acm.html" data-k="acm tasacion analisis comparativo mercado veltri remax coldwell romina" style="background:var(--t-acm)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0c447c" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <div><b style="color:#042c53">ACM</b><span style="color:#185fa5">Veltri · RE/MAX · Coldwell</span></div>
+    </a>
+  </section>
+  <p id="none" class="lead" hidden>No encontré nada con esa búsqueda.</p>
+
+  <section aria-labelledby="ag">
+    <h2 id="ag" style="font-size:18px;margin:0 0 14px">Mis agentes</h2>
+    <div class="agents">
+      <div class="card agent"><i style="background:#eaf3de;color:#27500a">M</i><div><b>Moni</b><span>Veltri Propiedades</span><p><a href="honorarios/moni.html#calculadora">Honorarios</a> · <a href="acm.html">ACM</a> · <a href="https://fiorebuonook-sketch.github.io/misflyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
+      <div class="card agent"><i style="background:#e6f1fb;color:#0c447c">P</i><div><b>Patricia</b><span>RE/MAX Cuore</span><p><a href="honorarios/patricia.html#hf-7q2k">Honorarios</a> · <a href="acm.html">ACM</a> · <a href="https://fiorebuonook-sketch.github.io/Mis-Flyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
+      <div class="card agent"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html">ACM</a></p></div></div>
+    </div>
+  </section>
+</main>
+<style>
+.search{display:flex;align-items:center;gap:12px;max-width:620px;min-height:56px;padding:0 20px;border-radius:14px;background:var(--soft);border:1px solid #e6e6e2;color:#6b716e}
+.search input{border:0;background:transparent;flex:1;outline:none;color:var(--ink);font-size:16px;min-height:52px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.tool{text-decoration:none;border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:44px;min-height:200px;transition:transform .15s}
+.tool:hover{transform:translateY(-3px)}
+.tool svg{width:32px;height:32px}
+.tool b{display:block;font-weight:800;font-size:20px}
+.tool span{display:block;font-size:14px;margin-top:4px;font-weight:600}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.agent{display:flex;gap:14px;padding:18px 20px;align-items:flex-start}
+.agent i{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800}
+.agent b{display:block}.agent span{display:block;font-size:14px;color:var(--mute)}
+.agent p{margin:8px 0 0;font-size:14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}}
+</style>
+<script>
+{
+const q=document.getElementById('q'),cards=[...document.querySelectorAll('.tool')],none=document.getElementById('none');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+q.addEventListener('input',()=>{const v=norm(q.value.trim());let n=0;
+  cards.forEach(c=>{const ok=!v||norm(c.dataset.k+' '+c.textContent).includes(v);c.hidden=!ok;if(ok)n++});none.hidden=n>0});
+const d=new Date();const f=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('hoy').textContent='Hola, Fiorella · '+f;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>ACM · Asistia</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/panel.css?v=202612012337">
+
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><i>A</i><b>asistia</b></a>
+  <nav class="menu" aria-label="Secciones">
+    <a href="index.html">Inicio</a>
+    <a href="escaner.html">Escáner</a>
+    <a href="pdf.html">PDF</a>
+    <a href="honorarios.html">Honorarios</a>
+    <a href="acm.html" aria-current="page">ACM</a>
+  </nav>
+  <span class="me" aria-label="Fiorella Buono">FB</span>
+</header>
+<main class="wrap" style="display:flex;flex-direction:column;gap:28px">
+  <div>
+    <h1>ACM · Análisis comparativo de mercado</h1>
+    <p class="lead">Un ACM por agente, cada uno con el diseño de su inmobiliaria.</p>
+  </div>
+  <div class="pick">
+    <div class="card pk">
+      <i style="background:#eaf3de;color:#27500a">V</i>
+      <div><b>Veltri Propiedades</b><span>Lorena y Moni</span><small class="st">Ya armado · falta subirlo al panel</small></div>
+    </div>
+    <div class="card pk off">
+      <i style="background:#e6f1fb;color:#0c447c">R</i>
+      <div><b>RE/MAX Cuore</b><span>Patricia</span><small class="st">Próximamente · necesito un ACM de ejemplo</small></div>
+    </div>
+    <div class="card pk off">
+      <i style="background:#e7ecf6;color:#012169">C</i>
+      <div><b>Coldwell Banker Seniority</b><span>Romina</span><small class="st">Próximamente · necesito un ACM de ejemplo</small></div>
+    </div>
+  </div>
+</main>
+<style>
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pk{display:flex;align-items:center;gap:16px;padding:22px;text-decoration:none;color:var(--ink)}
+.pk i{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px}
+.pk div{flex:1}.pk b{display:block;font-size:18px}.pk span{display:block;color:var(--mute);font-size:14px}
+.pk small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:#854f0b}
+.pk.off{background:var(--soft)}.pk.off small{color:var(--mute)}
+</style>
+</body>
+</html>

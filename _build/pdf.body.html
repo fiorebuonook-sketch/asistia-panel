@@ -1,0 +1,118 @@
+<main class="wrap">
+  <h1>Herramientas PDF</h1>
+  <p class="lead">Juntá PDF y fotos, ordená las páginas, rotalas, sacá las que sobran, agregá texto o tu firma y descargalo. Todo pasa en tu navegador: los documentos no se suben a ningún lado.</p>
+
+  <label class="drop" id="drop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <b>Agregar PDF o fotos</b>
+    <span>Tocá para elegir, o arrastrá los archivos acá. Podés sumar varios.</span>
+    <input id="files" type="file" accept="application/pdf,image/*" multiple>
+  </label>
+  <p id="msg" role="status" class="msg"></p>
+
+  <div class="tb" id="tb" hidden>
+    <label class="fn">Nombre del archivo<input id="fname" autocomplete="off" placeholder="Documento"></label>
+    <label class="fn">Peso<select id="qual"><option value="orig">Original (mejor calidad)</option><option value="wa">Liviano para WhatsApp</option></select></label>
+    <div class="tbb">
+      <button class="btn" id="selAll" type="button">Elegir todas</button>
+      <button class="btn" id="clear" type="button">Empezar de nuevo</button>
+    </div>
+  </div>
+
+  <div id="grid" class="grid" aria-live="polite"></div>
+</main>
+
+<div class="dock" id="dock" hidden>
+  <span id="count" class="cnt"></span>
+  <div class="dk">
+    <button class="btn" id="dlSel" type="button" disabled>Descargar elegidas</button>
+    <button class="btn" id="share" type="button">Enviar</button>
+    <button class="btn pri" id="dl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar PDF</button>
+  </div>
+</div>
+
+<div class="ov" id="ed" role="dialog" aria-modal="true" aria-label="Agregar texto o firma" hidden>
+  <div class="edtop">
+    <b>Texto y firma · página <span id="edN"></span></b>
+    <div class="edb">
+      <button class="btn" id="addTxt" type="button">+ Texto</button>
+      <button class="btn" id="addSig" type="button">+ Firma</button>
+      <button class="btn" id="delItem" type="button" disabled>Borrar elegido</button>
+      <button class="btn" id="edCancel" type="button">Cancelar</button>
+      <button class="btn pri" id="edOk" type="button">Listo</button>
+    </div>
+    <div class="edp" id="edProps" hidden>
+      <label>Texto<input id="pTxt" autocomplete="off"></label>
+      <label>Tamaño<input id="pSize" type="range" min="6" max="48" step="1"></label>
+    </div>
+    <p class="hint">Arrastrá cada texto o firma a su lugar. Tocalo para elegirlo y cambiarle el tamaño.</p>
+  </div>
+  <div class="edwrap"><div class="stage" id="stage"><canvas id="edCv"></canvas><div id="layer"></div></div></div>
+</div>
+
+<div class="ov" id="sig" role="dialog" aria-modal="true" aria-label="Dibujar firma" hidden>
+  <div class="sigbox">
+    <b>Dibujá tu firma</b>
+    <canvas id="sigCv" width="900" height="320" aria-label="Espacio para firmar"></canvas>
+    <div class="edb">
+      <button class="btn" id="sigClear" type="button">Borrar</button>
+      <label class="btn">Subir imagen<input id="sigFile" type="file" accept="image/*" class="sr"></label>
+      <button class="btn" id="sigNo" type="button">Cancelar</button>
+      <button class="btn pri" id="sigOk" type="button">Usar firma</button>
+    </div>
+    <label class="keep"><input type="checkbox" id="sigKeep" checked> Recordar esta firma en esta compu</label>
+  </div>
+</div>
+
+<style>
+.drop{position:relative;margin-top:24px;display:grid;justify-items:center;gap:6px;text-align:center;padding:34px 20px;border:2px dashed #cfd8d4;border-radius:22px;background:#fbfcfb;cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--g);background:var(--gl)}
+.drop svg{width:38px;height:38px;color:var(--g)}
+.drop b{font-size:18px}.drop span{color:var(--mute);font-size:14px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.msg{min-height:22px;color:var(--mute);font-size:14px;margin:12px 2px}.msg.err{color:#a32d2d}
+.tb{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:6px 0 18px}
+.fn{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--g)}
+.fn input,.fn select{min-height:46px;border:1px solid #e1e4e2;border-radius:12px;padding:0 12px;background:#fff;font-size:16px;color:var(--ink);min-width:220px}
+.tbb{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;padding-bottom:110px}
+.pg{position:relative;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .15s,border-color .15s}
+.pg.sel{border-color:var(--g);box-shadow:0 0 0 2px var(--g)}
+.pg.drag{opacity:.4}.pg.tgt{box-shadow:-4px 0 0 0 var(--g)}
+.th{border:0;padding:0;background:var(--soft);border-radius:10px;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;cursor:grab}
+.th img{max-width:100%;max-height:100%;display:block;transition:transform .2s}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.ph b{font-size:14px}.ph small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.ck{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;cursor:pointer}
+.ck input{width:20px;height:20px;accent-color:var(--g)}
+.ic{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ic button{height:36px;border:0;border-radius:9px;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ic button:hover{background:var(--gl);color:var(--gd)}
+.ic button:disabled{opacity:.3;cursor:default}
+.ic svg{width:18px;height:18px}
+.tag{position:absolute;top:16px;left:16px;background:var(--g);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.cnt{color:var(--mute);font-size:14px;font-weight:600}
+.dk{display:flex;flex-wrap:wrap;gap:10px}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,24,20,.86);display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;overflow:auto}
+.edtop{width:min(1000px,100%);background:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.edb{display:flex;flex-wrap:wrap;gap:8px}
+.edp{display:flex;flex-wrap:wrap;gap:12px}.edp label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--g)}
+.edp input[type=text],#pTxt{min-height:42px;border:1px solid #e1e4e2;border-radius:10px;padding:0 10px;font-size:16px;min-width:240px}
+.hint{margin:0;color:var(--mute);font-size:13px}
+.edwrap{max-width:100%}
+.stage{position:relative;box-shadow:0 20px 50px rgba(0,0,0,.35);touch-action:none}
+.stage canvas{display:block;max-width:100%}
+#layer{position:absolute;inset:0}
+.it{position:absolute;cursor:move;border:1.5px dashed transparent;padding:2px;line-height:1.05;white-space:pre;color:#111;font-family:Helvetica,Arial,sans-serif;user-select:none;touch-action:none}
+.it.on{border-color:#1d9e75;background:rgba(29,158,117,.08)}
+.it img{display:block;width:100%;pointer-events:none}
+.sigbox{margin:auto;width:min(760px,100%);background:#fff;border-radius:16px;padding:16px;display:grid;gap:12px}
+#sigCv{width:100%;aspect-ratio:900/320;border:1.5px dashed #cfd8d4;border-radius:12px;touch-action:none;background:#fff}
+.keep{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="assets/pdf.js?v={{V}}"></script>
+</body>
+</html>
