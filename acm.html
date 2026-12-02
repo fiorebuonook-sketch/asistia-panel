@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612012342">
+<link rel="stylesheet" href="assets/panel.css?v=202612012349">
 
 </head>
 <body>
@@ -33,10 +33,11 @@
     <p class="lead">Un ACM por agente, cada uno con el diseño de su inmobiliaria.</p>
   </div>
   <div class="pick">
-    <div class="card pk">
+    <a class="card pk go" href="acm/veltri.html">
       <i style="background:#eaf3de;color:#27500a">V</i>
-      <div><b>Veltri Propiedades</b><span>Lorena y Moni</span><small class="st">Ya armado · falta subirlo al panel</small></div>
-    </div>
+      <div><b>Veltri Propiedades</b><span>Lorena y Moni</span><small class="st ok">Abrir el generador de ACM</small></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:22px;height:22px;color:#9aa19e;flex:none"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
     <div class="card pk off">
       <i style="background:#e6f1fb;color:#0c447c">R</i>
       <div><b>RE/MAX Cuore</b><span>Patricia</span><small class="st">Próximamente · necesito un ACM de ejemplo</small></div>
@@ -53,6 +54,7 @@
 .pk i{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px}
 .pk div{flex:1}.pk b{display:block;font-size:18px}.pk span{display:block;color:var(--mute);font-size:14px}
 .pk small{display:block;margin-top:6px;font-size:13px;font-weight:600;color:#854f0b}
+.pk.go{transition:border-color .15s,transform .15s}.pk.go:hover{border-color:#cfd8d4;transform:translateY(-2px)}.pk small.ok{color:var(--g)}
 .pk.off{background:var(--soft)}.pk.off small{color:var(--mute)}
 </style>
 </body>
