@@ -6,7 +6,7 @@ src = open(B + '_build/acm-veltri-src.html', encoding='utf-8').read()
 
 AG = {
   'lorena': dict(db='acm-veltri', aj='acm_ajustes', nombre='Lorena Becker', tel='+54 9 11 5144-8875', mail='lorena@veltripropiedades.com.ar', fb='acm_fallback'),
-  'moni': dict(db='acm-veltri-moni', aj='acm_ajustes_moni', nombre='Mónica Feltrinelli', tel='+54 9 11 5045-3972', mail='moni@veltripropiedades.com.ar', fb='acm_fallback_moni'),
+  'moni': dict(db='acm-veltri-moni', aj='acm_ajustes_moni', nombre='Mónica Feltrinelli', tel='+54 9 11 5045-3972', mail='moni@veltripropiedades.com.ar', fb='acm_fallback_moni', foto=open(B + '_build/moni_foto.txt').read()),
 }
 
 def rep(s, a, b, n=None):
@@ -21,7 +21,7 @@ for key, d in AG.items():
     s = rep(s, "ls('acm_ajustes')", f"ls('{d['aj']}')")
     s = rep(s, "ls('acm_fallback'", f"ls('{d['fb']}'")
     s = rep(s, "asesora:{nombre:'Lorena Becker',telefono:'+54 9 11 5144-8875',email:'lorena@veltripropiedades.com.ar',foto:''}",
-            f"asesora:{{nombre:'{d['nombre']}',telefono:'{d['tel']}',email:'{d['mail']}',foto:''}}", 1)
+            f"asesora:{{nombre:'{d['nombre']}',telefono:'{d['tel']}',email:'{d['mail']}',foto:'{d.get('foto','')}'}}", 1)
     # la clave de Apify se comparte entre las dos asesoras
     s = rep(s, "if(!AJ.token&&DEFAULT_TOKEN)AJ.token=DEFAULT_TOKEN;",
             "if(!AJ.token){try{AJ.token=localStorage.getItem('acm_token')||(JSON.parse(localStorage.getItem('acm_ajustes')||'{}').token)||''}catch(e){}}if(!AJ.token&&DEFAULT_TOKEN)AJ.token=DEFAULT_TOKEN;", 1)
