@@ -33,7 +33,7 @@ for key, d in AG.items():
             "if($('#pTerm').checked&&A.estado!=='terminado'){A.estado='terminado';A.entregado=Date.now();guardar()}", 1)
     # abrir uno puntual (#id) o crear uno nuevo (#nuevo) desde el panel
     s = rep(s, "const ult=todos.find(x=>x.estado==='pendiente')||todos[0];\n  if(ult)cargar(ult,true);else cargar(ejemplo());",
-            "const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}return} const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());", 1)
+            "const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}try{window.AsistiaLog&&AsistiaLog.add({tipo:'acm',agente:'%AG%',titulo:'ACM nuevo',detalle:'Se empezó un ACM',ref:A.id})}catch(e){}return} const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());", 1)
     # encabezado: sin "Mis ACM", "+ Nuevo" ni "Marcar terminado" (eso está en el panel)
     s = s.replace('</head>', '''<style id="panel-acm">#bMis,#bNuevo,#bEstado{display:none!important}
 .pback{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.pback:hover{background:rgba(255,255,255,.24)}
@@ -45,6 +45,10 @@ for key, d in AG.items():
     if d.get('foto'):
         s = rep(s, 'ASSETS.asesora', '(window.FOTO_DEF||ASSETS.asesora)')
         s = s.replace('</head>', "<script>window.FOTO_DEF='" + d['foto'] + "'</script>\n</head>", 1)
+    s = s.replace('%AG%', key)
+    s = s.replace('</body>', '''<script src="../assets/historial.js"></script>
+<script>document.getElementById('pOk').addEventListener('click',function(){try{var t=(A.portada.direccion||'ACM sin dirección')+(A.portada.localidad?' · '+A.portada.localidad:'');AsistiaLog.add({tipo:'acm',agente:'%s',titulo:t,detalle:'PDF descargado'+(document.getElementById('pTerm').checked?' · marcado entregado':''),ref:A.id})}catch(e){}})</script>
+</body>''' % key, 1)
     open(B + f'acm/{key}.html', 'w', encoding='utf-8').write(s)
     print(key, len(s))
 

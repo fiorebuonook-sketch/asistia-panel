@@ -2165,8 +2165,10 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
   $('#hlogo').src=ASSETS.logoW;
   await dbOpen();
   const todos=(await dbAll()).map(migrar).sort((a,b)=>b.actualizado-a.actualizado);
-  const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}return} const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());
+  const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}try{window.AsistiaLog&&AsistiaLog.add({tipo:'acm',agente:'moni',titulo:'ACM nuevo',detalle:'Se empezó un ACM',ref:A.id})}catch(e){}return} const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());
 })();
 </script>
+<script src="../assets/historial.js"></script>
+<script>document.getElementById('pOk').addEventListener('click',function(){try{var t=(A.portada.direccion||'ACM sin dirección')+(A.portada.localidad?' · '+A.portada.localidad:'');AsistiaLog.add({tipo:'acm',agente:'moni',titulo:t,detalle:'PDF descargado'+(document.getElementById('pTerm').checked?' · marcado entregado':''),ref:A.id})}catch(e){}})</script>
 </body>
 </html>

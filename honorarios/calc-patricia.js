@@ -167,7 +167,7 @@ function send(idx,internal){calc();const x=D[st.tab];const secs=idx==null?x.sect
   const info=[],cli=$('cli').value.trim(),dir=$('cdir').value.trim(),ag=$('cag').value.trim();
   if(cli)info.push(['Para',cli]);if(dir)info.push(['Propiedad',dir]);info.push(...x.extra);
   const n=(internal?'liquidacion-completa':'honorarios')+'.png';
-  draw({title:ttl,sections:secs,reparto:internal?x.reparto:null,totAg:x.totAg,totOf:x.totOf,internal,cur:x.cur,info,ag,op:st.tab==='alq'?'Alquiler':'Compra y venta',parts:x.parts,pay:x.pay,agName:'Patricia'}).then(b=>window.shareFile(new File([b],n,{type:'image/png'}),ttl,!internal))}
+  draw({title:ttl,sections:secs,reparto:internal?x.reparto:null,totAg:x.totAg,totOf:x.totOf,internal,cur:x.cur,info,ag,op:st.tab==='alq'?'Alquiler':'Compra y venta',parts:x.parts,pay:x.pay,agName:'Patricia'}).then(b=>{try{window.AsistiaLog&&AsistiaLog.honorarios({agente:'patricia',secs,cur:x.cur,cli,dir,internal,tab:st.tab,blob:b})}catch(e){}return b}).then(b=>window.shareFile(new File([b],n,{type:'image/png'}),ttl,!internal))}
 $('bt1').onclick=()=>send(0);$('bt2').onclick=()=>send(1);$('btL').onclick=()=>send(null,true);
 paint();calc();
 })();

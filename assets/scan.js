@@ -247,7 +247,7 @@ async function getPDF(){
   const imgs=[];
   for(let i=0;i<pages.length;i++){say(`Armando página ${i+1} de ${pages.length}…`);await tick();const c=finalCanvas(pages[i]);imgs.push({w:c.width,h:c.height,bytes:await jpeg(c,pages[i].mode==='orig'?.9:.85)})}
   const blob=await buildPDF(imgs,$('ssize').value,+$('sper').value),name=fileName();
-  pdfCache={blob,name,file:new File([blob],name,{type:'application/pdf'}),mb:(blob.size/1048576).toFixed(1)};
+  pdfCache={blob,name,file:new File([blob],name,{type:'application/pdf'}),mb:(blob.size/1048576).toFixed(1)};try{window.AsistiaLog&&AsistiaLog.add({tipo:'escaneo',titulo:name,detalle:pages.length+(pages.length===1?' página':' páginas')+' · '+pdfCache.mb+' MB',archivo:blob,nombreArchivo:name})}catch(e){}
   return pdfCache;
 }
 async function save(pdf,tip){

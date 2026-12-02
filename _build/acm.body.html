@@ -168,13 +168,14 @@ $('list').addEventListener('click', async e => {
     o.x.estado = ent ? 'pendiente' : 'terminado';
     if (!ent) o.x.entregado = Date.now();
     o.x.actualizado = Date.now(); await put(o.k, o.x);
+    window.AsistiaLog && AsistiaLog.add({ tipo: 'acm', agente: o.k, titulo: (o.x.portada && o.x.portada.direccion) || 'ACM sin dirección', detalle: ent ? 'Volvió a pendiente' : 'Marcado como entregado', ref: o.x.id });
   }
   if (act === 'dup') {
     const c = JSON.parse(JSON.stringify(o.x)); c.id = 'acm' + Date.now(); c.creado = c.actualizado = Date.now(); c.estado = 'pendiente';
     delete c.entregado; delete c.emitido; if (c.portada) c.portada.direccion = (c.portada.direccion || '') + ' (copia)';
     await put(o.k, c);
   }
-  if (act === 'delok') { await del(o.k, o.x.id); askDel = null; }
+  if (act === 'delok') { await del(o.k, o.x.id); askDel = null; window.AsistiaLog && AsistiaLog.add({ tipo: 'acm', agente: o.k, titulo: (o.x.portada && o.x.portada.direccion) || 'ACM sin dirección', detalle: 'ACM borrado' }); }
   await load();
 });
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });

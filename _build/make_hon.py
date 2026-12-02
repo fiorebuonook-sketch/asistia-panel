@@ -24,6 +24,11 @@ def build(src_dir, name, hide, label, keep_files):
     s = open(OUT + name + '.html', encoding='utf-8').read()
     s = re.sub(r'src="(calc|card)\.js(\?v=[^"]*)?"', lambda m: f'src="{m.group(1)}-{name}.js{m.group(2) or ""}"', s)
     s = re.sub(r'<script src="scan\.js[^"]*"></script>', '', s)
+    s = s.replace(f'<script src="calc-{name}.js', f'<script src="../assets/historial.js"></script><script src="calc-{name}.js', 1)
+    js = open(OUT + f'calc-{name}.js', encoding='utf-8').read()
+    hook = "}).then(b=>{try{window.AsistiaLog&&AsistiaLog.honorarios({agente:'%s',secs,cur:x.cur,cli,dir,internal,tab:st.tab,blob:b})}catch(e){}return b}).then(b=>" % name
+    assert js.count('}).then(b=>') == 1, name
+    open(OUT + f'calc-{name}.js', 'w', encoding='utf-8').write(js.replace('}).then(b=>', hook))
     open(OUT + name + '.html', 'w', encoding='utf-8').write(s)
     print(name, len(s))
 

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f6e56">
+<meta name="robots" content="noindex,nofollow">
+<title>Historial · Asistia</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/panel.css?v=202612020017">
+<script src="assets/historial.js?v=202612020017"></script>
+
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><i>A</i><b>asistia</b></a>
+  <nav class="menu" aria-label="Secciones">
+    <a href="index.html">Inicio</a>
+    <a href="escaner.html">Escáner</a>
+    <a href="pdf.html">PDF</a>
+    <a href="honorarios.html">Honorarios</a>
+    <a href="acm.html">ACM</a>
+    <a href="historial.html" aria-current="page">Historial</a>
+  </nav>
+  <span class="me" aria-label="Fiorella Buono">FB</span>
+</header>
+<main class="wrap" style="display:flex;flex-direction:column;gap:22px">
+  <div>
+    <h1>Historial</h1>
+    <p class="lead">Todo lo que hiciste en el panel, del más nuevo al más viejo. Se guarda en esta compu.</p>
+  </div>
+
+  <div class="bar">
+    <div class="chips" role="group" aria-label="Tipo">
+      <button type="button" data-t="" aria-pressed="true">Todo</button>
+      <button type="button" data-t="honorarios" aria-pressed="false">Honorarios</button>
+      <button type="button" data-t="acm" aria-pressed="false">ACM</button>
+      <button type="button" data-t="escaneo" aria-pressed="false">Escaneos</button>
+      <button type="button" data-t="pdf" aria-pressed="false">PDF editados</button>
+    </div>
+    <div class="filt">
+      <label class="sr" for="hq">Buscar</label>
+      <input id="hq" type="search" placeholder="Buscar dirección, cliente o archivo" autocomplete="off">
+      <label class="sr" for="ha">Agente</label>
+      <select id="ha"><option value="">Todas las agentes</option><option value="moni">Moni</option><option value="patricia">Patricia</option><option value="lorena">Lorena</option></select>
+    </div>
+  </div>
+
+  <section id="hl" aria-live="polite"></section>
+  <p class="foot" id="foot"></p>
+</main>
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gl);border-color:var(--gl);color:var(--gd)}
+.filt{display:flex;gap:10px;flex-wrap:wrap}
+.filt input,.filt select{min-height:44px;border:1px solid #e1e4e2;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+.filt input{min-width:250px}
+.day{margin:22px 0 10px;font-size:14px;font-weight:800;color:var(--mute);text-transform:capitalize}
+.day:first-child{margin-top:0}
+.ev{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:10px}
+.ic{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.tx{flex:1 1 260px}.tx b{display:block;font-size:15px;overflow-wrap:anywhere}.tx span{display:block;font-size:14px;color:var(--mute)}
+.hr{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
+.ag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.ac{display:flex;gap:8px;flex-wrap:wrap}.ac .btn{min-height:38px;padding:0 13px;font-size:14px}
+.ac .del{color:#a32d2d}
+.empty{padding:34px 20px;text-align:center;color:var(--mute);border:1.5px dashed #dfe3e1;border-radius:18px}
+.foot{color:var(--mute);font-size:13px;margin:0}
+</style>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const T = {
+  honorarios: { n: 'Honorarios', bg: '#faeeda', fg: '#633806', i: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/>' },
+  acm: { n: 'ACM', bg: '#e6f1fb', fg: '#0c447c', i: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+  escaneo: { n: 'Escaneo', bg: '#e1f5ee', fg: '#085041', i: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>' },
+  pdf: { n: 'PDF', bg: '#eeedfe', fg: '#3c3489', i: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' }
+};
+const AGN = { moni: 'Moni', patricia: 'Patricia', lorena: 'Lorena' };
+let all = [], tipo = '', ask = null;
+async function load() { all = await AsistiaLog.all(); draw(); }
+const dayKey = t => new Date(t).toDateString();
+function dayName(t) {
+  const d = new Date(t), hoy = new Date(), ayer = new Date(Date.now() - 864e5);
+  if (d.toDateString() === hoy.toDateString()) return 'Hoy';
+  if (d.toDateString() === ayer.toDateString()) return 'Ayer';
+  return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === hoy.getFullYear() ? undefined : 'numeric' });
+}
+function draw() {
+  const q = $('hq').value.trim().toLowerCase(), a = $('ha').value;
+  document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tipo));
+  const items = all.filter(e => (!tipo || e.tipo === tipo) && (!a || e.agente === a) && (!q || ((e.titulo || '') + ' ' + (e.detalle || '') + ' ' + (e.nombreArchivo || '')).toLowerCase().includes(q)));
+  const mb = all.reduce((s, e) => s + (e.size || 0), 0) / 1048576;
+  $('foot').textContent = all.length ? `${all.length} registro${all.length === 1 ? '' : 's'} · las copias de archivos ocupan ${mb.toFixed(1)} MB en esta compu.` : '';
+  if (!items.length) { $('hl').innerHTML = `<div class="empty">${all.length ? 'No hay nada que coincida con la búsqueda.' : 'Todavía no hay actividad. Cuando calcules honorarios, escanees, edites un PDF o trabajes en un ACM, va a aparecer acá.'}</div>`; return; }
+  let html = '', last = '';
+  for (const e of items) {
+    const k = dayKey(e.ts); if (k !== last) { html += `<h2 class="day">${dayName(e.ts)}</h2>`; last = k; }
+    const t = T[e.tipo] || T.pdf, hora = new Date(e.ts).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const sure = ask === e.id;
+    html += `<div class="ev">
+      <div class="ic" style="background:${t.bg};color:${t.fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${t.i}</svg></div>
+      <div class="tx"><b>${esc(e.titulo)}</b><span>${t.n}${e.detalle ? ' · ' + esc(e.detalle) : ''}</span></div>
+      ${e.agente ? `<span class="ag">${esc(AGN[e.agente] || e.agente)}</span>` : ''}
+      <span class="hr">${hora}</span>
+      <div class="ac">${sure
+        ? `<span style="align-self:center;font-size:14px;font-weight:600">¿Borrar del historial?</span><button class="btn del" data-a="ok" data-id="${e.id}">Sí</button><button class="btn" data-a="no">No</button>`
+        : `${e.archivo ? `<button class="btn pri" data-a="dl" data-id="${e.id}">Descargar</button>` : ''}
+           ${e.tipo === 'acm' && e.ref && e.agente ? `<a class="btn" href="acm/${e.agente}.html#${encodeURIComponent(e.ref)}">Abrir ACM</a>` : ''}
+           <button class="btn del" data-a="del" data-id="${e.id}" aria-label="Borrar del historial">Borrar</button>`}</div>
+    </div>`;
+  }
+  $('hl').innerHTML = html;
+}
+$('hl').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a, e = all.find(x => x.id === b.dataset.id);
+  if (a === 'dl' && e && e.archivo) {
+    const l = document.createElement('a'); l.href = URL.createObjectURL(e.archivo); l.download = e.nombreArchivo || 'archivo';
+    document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); return;
+  }
+  if (a === 'del') { ask = b.dataset.id; draw(); return; }
+  if (a === 'no') { ask = null; draw(); return; }
+  if (a === 'ok') { await AsistiaLog.del(b.dataset.id); ask = null; load(); }
+});
+document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { tipo = b.dataset.t; draw(); });
+$('hq').addEventListener('input', draw); $('ha').addEventListener('change', draw);
+addEventListener('pageshow', load); addEventListener('focus', load);
+}
+</script>
+</body>
+</html>

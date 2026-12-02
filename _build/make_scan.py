@@ -35,5 +35,9 @@ css = pal + '\n' + css + '''
 '''
 body = '<main>' + sec + '</main>\n' + over + '<style>\n' + css + '\n</style>\n<script src="assets/scan.js?v={{V}}"></script>\n</body>\n</html>\n'
 open('/home/claude/asistia-panel/_build/escaner.body.html', 'w', encoding='utf-8').write(body)
-shutil.copy(SRC + 'scan.js', '/home/claude/asistia-panel/assets/scan.js')
+js = open(SRC + 'scan.js', encoding='utf-8').read()
+old = "pdfCache={blob,name,file:new File([blob],name,{type:'application/pdf'}),mb:(blob.size/1048576).toFixed(1)};"
+assert old in js
+js = js.replace(old, old + "try{window.AsistiaLog&&AsistiaLog.add({tipo:'escaneo',titulo:name,detalle:pages.length+(pages.length===1?' página':' páginas')+' · '+pdfCache.mb+' MB',archivo:blob,nombreArchivo:name})}catch(e){}")
+open('/home/claude/asistia-panel/assets/scan.js', 'w', encoding='utf-8').write(js)
 print(len(body), 'ok')

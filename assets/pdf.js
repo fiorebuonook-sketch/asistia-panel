@@ -8,7 +8,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 const { PDFDocument, StandardFonts, degrees, rgb } = PDFLib;
 const srcs = [];   // {name, bytes, js, lib}
 let pages = [];    // {id, s, i, base, rot, thumb, sel, ann:[]}
-let uid = 0, dragId = null;
+let uid = 0, dragId = null, lastInfo = null;
 const ICON = {
   left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>',
   rot: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
@@ -141,6 +141,7 @@ async function build(list) {
   }
   let bytes = await out.save();
   if ($('qual').value === 'wa') bytes = await shrink(bytes);
+  lastInfo = { n: list.length, files: new Set(list.map(p => p.s)).size, rot: list.filter(p => p.rot).length, ann: list.filter(p => p.ann.length).length, wa: $('qual').value === 'wa' };
   return bytes;
 }
 async function shrink(bytes) {
@@ -158,11 +159,22 @@ async function shrink(bytes) {
   const small = await out.save();
   return small.length < bytes.length ? small : bytes;
 }
+function logPdf(blob, name) {
+  const i = lastInfo || {}, d = [];
+  d.push(i.n + (i.n === 1 ? ' página' : ' páginas'));
+  if (i.files > 1) d.push(i.files + ' archivos unidos');
+  if (i.rot) d.push(i.rot + ' rotada' + (i.rot === 1 ? '' : 's'));
+  if (i.ann) d.push('texto o firma en ' + i.ann);
+  if (i.wa) d.push('liviano para WhatsApp');
+  d.push((blob.size / 1048576).toFixed(1) + ' MB');
+  window.AsistiaLog && AsistiaLog.add({ tipo: 'pdf', titulo: name, detalle: d.join(' · '), archivo: blob, nombreArchivo: name });
+}
 const fileName = suf => ($('fname').value.trim() || 'Documento').replace(/[\\/:*?"<>|]+/g, '-') + (suf || '') + '.pdf';
 function save(bytes, name) {
   const blob = new Blob([bytes], { type: 'application/pdf' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  logPdf(blob, name);
   say(`Listo: “${name}” (${(blob.size / 1048576).toFixed(1)} MB).`);
 }
 async function run(fn) {
@@ -175,7 +187,7 @@ $('dlSel').onclick = () => run(async () => save(await build(pages.filter(p => p.
 $('share').onclick = () => run(async () => {
   const bytes = await build(pages), name = fileName(), file = new File([bytes], name, { type: 'application/pdf' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); say('Enviado.'); return; } catch (e) { if (e && e.name === 'AbortError') { say('Envío cancelado.'); return; } }
+    try { await navigator.share({ files: [file] }); logPdf(file, name); say('Enviado.'); return; } catch (e) { if (e && e.name === 'AbortError') { say('Envío cancelado.'); return; } }
   }
   save(bytes, name); say(`Se descargó “${name}”. En WhatsApp tocá el clip › Documento y elegilo.`);
 });
