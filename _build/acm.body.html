@@ -1,15 +1,21 @@
 <main class="wrap" style="display:flex;flex-direction:column;gap:26px">
   <div class="head">
     <div>
-      <h1>ACM</h1>
-      <p class="lead">Tus análisis de mercado, organizados por estado. Cada asesora tiene los suyos.</p>
+      <h1 id="ttl">ACM</h1>
+      <p class="lead" id="sub">Elegí la asesora para ver y crear sus análisis de mercado.</p>
     </div>
-    <div class="new">
-      <a class="btn pri" href="acm/lorena.html#nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo · Lorena</a>
-      <a class="btn pri" href="acm/moni.html#nuevo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo · Moni</a>
+    <div class="new" id="newWrap" hidden>
+      <a class="btn" href="#" id="volver">← Cambiar de asesora</a>
+      <a class="btn pri" id="nuevo" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo ACM</a>
     </div>
   </div>
 
+  <section id="pick" class="pickag" aria-label="Elegí la asesora">
+    <a class="card ag" href="#lorena"><img src="assets/lorena.jpg" alt=""><div><b>Lorena Becker</b><span>Veltri Propiedades</span><small id="cLorena"></small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <a class="card ag" href="#moni"><img src="assets/moni.jpg" alt=""><div><b>Mónica Feltrinelli</b><span>Veltri Propiedades</span><small id="cMoni"></small></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  </section>
+
+  <div id="board" hidden style="display:flex;flex-direction:column;gap:20px">
   <div class="bar">
     <div class="tabs" role="tablist" aria-label="Estado">
       <button type="button" role="tab" data-t="pendiente" aria-selected="true">Pendientes <b id="nP">0</b></button>
@@ -19,14 +25,13 @@
     <div class="filt">
       <label class="sr" for="fq">Buscar</label>
       <input id="fq" type="search" placeholder="Buscar dirección o localidad" autocomplete="off">
-      <label class="sr" for="fa">Asesora</label>
-      <select id="fa"><option value="">Todas</option><option value="lorena">Lorena</option><option value="moni">Moni</option></select>
     </div>
   </div>
 
   <section id="list" class="list" aria-live="polite"></section>
+  </div>
 
-  <section aria-labelledby="otras">
+  <section aria-labelledby="otras" id="otrasS">
     <h2 id="otras" style="font-size:17px;margin:6px 0 12px">Otras inmobiliarias</h2>
     <div class="soon">
       <div class="card sn"><i style="background:#e6f1fb;color:#0c447c">R</i><div><b>RE/MAX Cuore · Patricia</b><span>Próximamente · necesito un ACM de ejemplo</span></div></div>
@@ -58,6 +63,14 @@
 .acts .btn{min-height:40px;padding:0 14px;font-size:14px}
 .acts .del{color:#a32d2d}
 .empty{padding:34px 20px;text-align:center;color:var(--mute);border:1.5px dashed #dfe3e1;border-radius:18px}
+.pickag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.ag{display:flex;align-items:center;gap:18px;padding:20px 22px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.ag:hover{border-color:#cfd8d4;transform:translateY(-2px)}
+.ag img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft)}
+.ag div{flex:1}.ag b{display:block;font-size:19px}.ag span{display:block;color:var(--mute);font-size:14px}
+.ag small{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--g)}
+.ag>svg{width:22px;height:22px;color:#9aa19e;flex:none}
+#board[hidden]{display:none!important}
 .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .sn{display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--soft)}
 .sn i{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800}
@@ -66,13 +79,13 @@
 <script>
 {
 const AG = {
-  lorena: { db: 'acm-veltri', fb: 'acm_fallback', name: 'Lorena', bg: '#eaf3de', fg: '#27500a' },
-  moni: { db: 'acm-veltri-moni', fb: 'acm_fallback_moni', name: 'Moni', bg: '#fbeaf0', fg: '#72243e' }
+  lorena: { db: 'acm-veltri', fb: 'acm_fallback', name: 'Lorena', full: 'Lorena Becker', bg: '#eaf3de', fg: '#27500a' },
+  moni: { db: 'acm-veltri-moni', fb: 'acm_fallback_moni', name: 'Moni', full: 'Mónica Feltrinelli', bg: '#fbeaf0', fg: '#72243e' }
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dbs = {};
-let all = [], tab = 'pendiente', askDel = null;
+let all = [], tab = 'pendiente', askDel = null, cur = '';
 
 function openDb(name) {
   return new Promise(r => {
@@ -103,8 +116,17 @@ async function load() {
 }
 const fecha = t => t ? new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 function draw() {
-  const q = $('fq').value.trim().toLowerCase(), a = $('fa').value;
-  const base = all.filter(o => (!a || o.k === a));
+  const pend = k => all.filter(o => o.k === k && o.x.estado !== 'terminado').length, tot = k => all.filter(o => o.k === k).length;
+  $('cLorena').textContent = `${pend('lorena')} pendiente${pend('lorena') === 1 ? '' : 's'} · ${tot('lorena')} en total`;
+  $('cMoni').textContent = `${pend('moni')} pendiente${pend('moni') === 1 ? '' : 's'} · ${tot('moni')} en total`;
+  cur = AG[location.hash.slice(1)] ? location.hash.slice(1) : '';
+  $('pick').hidden = !!cur; $('board').hidden = !cur; $('newWrap').hidden = !cur; $('otrasS').hidden = !!cur;
+  $('ttl').textContent = cur ? 'ACM · ' + AG[cur].full : 'ACM';
+  $('sub').textContent = cur ? 'Veltri Propiedades · sus análisis de mercado por estado.' : 'Elegí la asesora para ver y crear sus análisis de mercado.';
+  if (!cur) return;
+  $('nuevo').href = `acm/${cur}.html#nuevo`;
+  const q = $('fq').value.trim().toLowerCase(), a = '';
+  const base = all.filter(o => o.k === cur);
   $('nP').textContent = base.filter(o => o.x.estado !== 'terminado').length;
   $('nE').textContent = base.filter(o => o.x.estado === 'terminado').length;
   $('nH').textContent = base.length;
@@ -113,7 +135,7 @@ function draw() {
     .filter(o => { const p = o.x.portada || {}; return !q || ((p.direccion || '') + ' ' + (p.localidad || '')).toLowerCase().includes(q); });
   const L = $('list');
   if (!items.length) {
-    L.innerHTML = `<div class="empty">${q || a ? 'No hay ACM que coincidan con la búsqueda.' : tab === 'pendiente' ? 'No tenés ACM pendientes. Empezá uno con “Nuevo”.' : tab === 'terminado' ? 'Todavía no entregaste ningún ACM.' : 'Todavía no hay ACM guardados.'}</div>`;
+    L.innerHTML = `<div class="empty">${q ? 'No hay ACM que coincidan con la búsqueda.' : tab === 'pendiente' ? 'No tenés ACM pendientes. Empezá uno con “Nuevo”.' : tab === 'terminado' ? 'Todavía no entregaste ningún ACM.' : 'Todavía no hay ACM guardados.'}</div>`;
     return;
   }
   L.innerHTML = items.map(({ k, x }) => {
@@ -156,7 +178,9 @@ $('list').addEventListener('click', async e => {
   await load();
 });
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
-$('fq').addEventListener('input', draw); $('fa').addEventListener('change', draw);
+$('fq').addEventListener('input', draw);
+$('volver').onclick = e => { e.preventDefault(); history.pushState(null, '', location.pathname); $('fq').value = ''; tab = 'pendiente'; draw(); };
+addEventListener('hashchange', () => { tab = 'pendiente'; $('fq').value = ''; draw(); });
 addEventListener('pageshow', load); addEventListener('focus', load);
 }
 </script>

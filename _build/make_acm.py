@@ -42,6 +42,9 @@ for key, d in AG.items():
 </head>''', 1)
     s = rep(s, '<header>', '<header><a class="pback" href="../acm.html">← Mi panel</a>', 1)
     s = rep(s, '<title>', f'<title>ACM {d["nombre"].split()[0]} · ', 1) if '<title>' in s else s
+    if d.get('foto'):
+        s = rep(s, 'ASSETS.asesora', '(window.FOTO_DEF||ASSETS.asesora)')
+        s = s.replace('</head>', "<script>window.FOTO_DEF='" + d['foto'] + "'</script>\n</head>", 1)
     open(B + f'acm/{key}.html', 'w', encoding='utf-8').write(s)
     print(key, len(s))
 
