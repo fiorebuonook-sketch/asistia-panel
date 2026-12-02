@@ -12,6 +12,7 @@ PAGES = [
 ]
 subprocess.run(['python3', B + 'make_scan.py'], check=True)
 subprocess.run(['python3', B + 'make_hon.py'], check=True)
+subprocess.run(['python3', B + 'make_acm.py'], check=True)
 for name, title, cur, extra in PAGES:
     h = head.replace('{{TITLE}}', title).replace('{{ROOT}}', '').replace('{{V}}', V).replace('{{EXTRA_HEAD}}', extra)
     for k in ('INICIO', 'ESCANER', 'PDF', 'HONORARIOS', 'ACM'):
