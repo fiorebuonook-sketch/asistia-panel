@@ -1905,8 +1905,10 @@ function mapaHTML(W,H,pts){
   let z=17;for(;z>=11;z--){const mpp=156543.03392*Math.cos(s0.lat*Math.PI/180)/2**z;if(rad0/mpp<=Math.min(W,H)/2-55)break}
   const c0=proy(s0.lat,s0.lng,z);const cx=c0.x,cy=c0.y;
   const x0=cx-W/2,y0=cy-H/2,n=2**z;let t='';
-  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++){if(ty<0||ty>=n)continue;const sx=['a','b','c','d'][(tx+ty)&3];
-    t+=`<img src="https://${sx}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${((tx%n)+n)%n}/${ty}@2x.png" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px" alt="">`}
+  /* mapa gris claro de Esri (gratis, sin clave). Llega hasta zoom 16: más cerca se agrandan las teselas */
+  const tz=Math.min(z,16),tn=2**tz,ts=256*2**(z-tz),ES='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_';
+  for(let tx=Math.floor(x0/ts);tx<=Math.floor((x0+W)/ts);tx++)for(let ty=Math.floor(y0/ts);ty<=Math.floor((y0+H)/ts);ty++){if(ty<0||ty>=tn)continue;const st=`position:absolute;left:${Math.round(tx*ts-x0)}px;top:${Math.round(ty*ts-y0)}px;width:${ts}px;height:${ts}px`,ruta=`/MapServer/tile/${tz}/${ty}/${((tx%tn)+tn)%tn}`;
+    t+=`<img src="${ES}Base${ruta}" style="${st}" alt=""><img src="${ES}Reference${ruta}" style="${st}" alt="">`}
   const sub=pts[0];const sp=proy(sub.lat,sub.lng,z);const mpp=156543.03392*Math.cos(sub.lat*Math.PI/180)/n;
   const maxD=Math.max(0,...pts.slice(1).map(p=>distM(sub,p)));const rad=maxD?Math.ceil(maxD/100)*100:0;const rpx=rad/mpp;
   let m=rad?`<div style="position:absolute;left:${sp.x-x0-rpx}px;top:${sp.y-y0-rpx}px;width:${rpx*2}px;height:${rpx*2}px;border-radius:50%;border:2.5px dashed #b38a42;background:rgba(179,138,66,.07)"></div><div style="position:absolute;left:${sp.x-x0-90}px;top:${Math.min(H-40,sp.y-y0+rpx+6)}px;width:180px;text-align:center;font-size:19px;font-weight:600;color:#8a6a22">radio ${rad.toLocaleString('es-AR')} m</div>`:'';
@@ -1921,7 +1923,7 @@ function mapaHTML(W,H,pts){
   pts.forEach((p,i)=>{const {x,y}=XY[i],s=i?44:56;
     m+=`<div style="position:absolute;left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;border-radius:50%;background:${i?'#0d342f':'#b38a42'};border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);color:#fff;font-weight:800;font-size:${i?21:26}px;display:flex;align-items:center;justify-content:center">${i?i:'★'}</div>`});
   m+=labs;
-  return `<div style="position:absolute;inset:0;overflow:hidden;background:#eef0ec">${t}${m}<div style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:13px;color:#555;padding:2px 8px">© OpenStreetMap · © CARTO</div></div>`;
+  return `<div style="position:absolute;inset:0;overflow:hidden;background:#eef0ec">${t}${m}<div style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:13px;color:#555;padding:2px 8px">© Esri · HERE · OpenStreetMap</div></div>`;
 }
 function puntosMapa(){
   const u=A.ubicacion;if(!u||u.lat==null)return null;
