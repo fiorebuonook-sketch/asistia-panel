@@ -1992,7 +1992,7 @@ const PL={
     <div><div style="font-size:18px;font-family:var(--fl);font-weight:600;letter-spacing:.16em;color:#8a8f8c">TU ASESORA</div><div style="font-size:32px;font-weight:700;color:#0d342f">${esc(A.asesora.nombre)}</div></div>
   </div>
   <div style="position:absolute;left:138px;top:930px;font-family:var(--fl);font-size:16px;font-weight:600;letter-spacing:.16em;color:#8a8f8c">INFORME ${esc(A.numero||'')} &nbsp;·&nbsp; ${up(fechaLarga(A.emitido||Date.now()))}</div>
-  ${wa?`<a href="${esc(wa)}" style="position:absolute;left:1610px;top:740px;width:240px;background:#fff;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:12px">${qrSVG(wa,190)}<div style="text-align:center;font-size:18px;line-height:1.3;color:#0d342f;font-weight:600">Escaneá y escribile<br>a tu asesora</div></a>`:''}
+  
   ${FOOT()}</div>`},
  indice:(pi)=>{const caps=pi.caps;return`<div class="slide">${LOGO_TR}
   ${EYE('Contenido')}
