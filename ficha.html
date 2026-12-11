@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612112007">
-<script src="assets/historial.js?v=202612112007"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612112013">
+<script src="assets/historial.js?v=202612112013"></script>
 
 </head>
 <body>
@@ -37,7 +37,7 @@
       <h1>Ficha de propiedad</h1>
       <p class="lead">Pegá el link del aviso, elegí la agente y descargá el PDF para mandar por WhatsApp. Siempre van todas las fotos y nunca los datos de la otra inmobiliaria.</p>
     </div>
-    <button class="btn" id="bAjustes" type="button">Ajustes</button>
+    <div class="fx-acts"><button class="btn" id="bVolver" type="button" hidden>← Volver</button><button class="btn" id="bAjustes" type="button">Ajustes</button></div>
   </div>
 
   <section class="card fx-form">
@@ -239,7 +239,11 @@ $('#a_ok').onclick=async()=>{const t=$('#a_tok').value.trim();if(t)ls('ficha_tok
 let D=null;
 const est=(t,m)=>{const e=$('#estado');e.hidden=!m;e.className='fx-est '+t;e.innerHTML=(t==='load'?'⏳ ':'')+esc(m)};
 const CAMPOS=['op','tipo','titulo','dir','zona','precio','exp','cub','tot','amb','dorm','banos','coch','ant','or','desc','extra'];
-function cargarEditor(){CAMPOS.forEach(k=>{$('#f_'+k).value=D[k]||''});$('#editor').hidden=false;pintarFotos();pintarGeo();render()}
+function cargarEditor(){CAMPOS.forEach(k=>{$('#f_'+k).value=D[k]||''});$('#editor').hidden=false;$('#bVolver').hidden=false;pintarFotos();pintarGeo();render();
+  if(!(history.state&&history.state.ficha))history.pushState({ficha:1},'')}
+function cerrarEditor(){$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;D=null;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus()}
+$('#bVolver').onclick=()=>{if(history.state&&history.state.ficha)history.back();else cerrarEditor()};
+window.addEventListener('popstate',()=>{if(!$('#editor').hidden)cerrarEditor()});
 CAMPOS.forEach(k=>$('#f_'+k).addEventListener('input',()=>{D[k]=$('#f_'+k).value;if(k==='dir'||k==='zona'){D.geoManual||(D.lat=D.lng=null);programarGeo()}render()}));
 function nuevo(){return{op:'En venta',tipo:'',titulo:'',dir:'',zona:'',precio:'',exp:'',cub:'',tot:'',amb:'',dorm:'',banos:'',coch:'',ant:'',or:'',desc:'',extra:'',fotos:[],lat:null,lng:null,link:''}}
 $('#bManual').onclick=()=>{D=nuevo();D.link=$('#link').value.trim();est('ok','Completá los datos y agregá las fotos (arrastrándolas o con Ctrl+V).');cargarEditor()};
