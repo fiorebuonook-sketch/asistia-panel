@@ -50,7 +50,7 @@ if(/argenprop\.com/.test(h)){
   const nombres=[];const ag=o.associate||{};if(ag.name)nombres.push(ag.name);if(ag.office&&ag.office.name)nombres.push(ag.office.name);
   (o.listBroker||[]).forEach(b=>{if(b.name)nombres.push(b.name);if(b.office&&b.office.name)nombres.push(b.office.name)});
   [...document.querySelectorAll('*')].filter(e=>e.children.length===0&&/(Col|CPI|CMCP\w*|CUCICBA)\s*\.?\s*\d+/.test(e.textContent||'')).forEach(e=>{const s=T(e.textContent);if(s.length<160)nombres.push(...s.split(/[,:]/).map(T).filter(x=>x.length>3))});
-  const feats=(o.features||[]).map(f=>T(f.value)).filter(Boolean);
+  const keep=['Vestidor','Jardín','Patio','Lavadero','Toilet'];const feats=(o.features||[]).filter(f=>f.category!=='environments'||keep.includes(T(f.value))).map(f=>T(f.value).replace(/^ComYAmen/,'')).filter(Boolean);
   d={fuente:'remax',link:location.href.split('?')[0].split('#')[0],op:/alquiler/i.test(ops)?'En alquiler':'En venta',tipo:tipo?tipo[0].toUpperCase()+tipo.slice(1).replace(/_/g,' '):'',
     titulo:T(o.title).toLowerCase().replace(/^./,c=>c.toUpperCase()),dir:T(o.displayAddress),zona:[...new Set([lab(gl.privatecommunitie)||lab(gl.neighborhood),lab(gl.citie)].filter(Boolean).map(cap))].join(', '),
     precio:o.priceExposure&&o.price?(cur==='USD'?'USD ':'$ ')+nn(o.price):'Consultar precio',
