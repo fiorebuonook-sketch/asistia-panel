@@ -28,16 +28,16 @@ if(/argenprop\.com/.test(h)){
   const m=document.querySelector('[data-latitude]');
   const ll=v=>v?Number(String(v).replace(',','.')):null;
   const nombres=[...document.querySelectorAll('.form-details-heading, .property-contact__name, [class*=publisher] h2, [class*=publisher] h3, [class*=inmobiliaria], .form-details-heading a')].map(e=>T(e.innerText)).filter(s=>s&&s.length<80);
-  const extra=lis.filter(s=>!/^(cant\.|precio|tipo de|sup\.|expensas)/i.test(s)&&!/^\d/.test(s)&&!/^(casa|departamento|ph|terreno|local|oficina)$/i.test(s)&&!/^(a estrenar|excelente|muy bueno|bueno|regular|norte|sur|este|oeste|noreste|noroeste|sudeste|sudoeste)$/i.test(s));
+  const extra=lis.filter(s=>!/^(cant\.|precio|tipo de|sup\.|expensas|orientaci|antig)/i.test(s)&&!/^\d/.test(s)&&!/^(casa|departamento|ph|terreno|local|oficina)$/i.test(s)&&!/^(a estrenar|excelente|muy bueno|bueno|regular|norte|sur|este|oeste|noreste|noroeste|sudeste|sudoeste)$/i.test(s));
   const ant=lis.find(s=>/estrenar/i.test(s))?'A estrenar':(kv('Antigüedad')||((lis.find(s=>/^\d+\s*años?$/i.test(s))||'')));
   const op=/alquiler temporal/i.test(document.title)?'Alquiler temporario':(/alquiler/i.test(location.pathname)?'En alquiler':'En venta');
   d={fuente:'argenprop',link:location.href.split('?')[0].split('#')[0],op,tipo:kv('Tipo de Unidad')||lis[0]||'',titulo:txt('h1'),dir:txt('.titlebar__address'),zona:'',
     precio:pm?((pm[1]==='$'?'$ ':'USD ')+nf(pm[2])):precio,exp:kv('Expensas'),
     cub:fx(/cubierta/i),tot:fx(/terreno|total/i),amb:kv('Cant. Ambientes')||fx(/ambiente/i),dorm:kv('Cant. Dormitorios')||fx(/dormitorio/i),
-    banos:kv('Cant. Baños')||fx(/baño/i),coch:kv('Cant. Cocheras')||fx(/cochera/i),ant,or:kv('Orientación').replace(/^O$/,'Oeste').replace(/^N$/,'Norte').replace(/^S$/,'Sur').replace(/^E$/,'Este'),
+    banos:kv('Cant. Baños')||fx(/baño/i),coch:kv('Cant. Cocheras')||fx(/cochera/i),ant,or:({N:'Norte',S:'Sur',E:'Este',O:'Oeste',NE:'Noreste',NO:'Noroeste',SE:'Sudeste',SO:'Sudoeste'})[kv('Orientación').toUpperCase()]||kv('Orientación'),
     desc:(document.querySelector('.section-description--content')||{}).innerText||'',extra:[...new Set(extra)],fotos,lat:m?ll(m.dataset.latitude):null,lng:m?ll(m.dataset.longitude):null,nombres};
   const bc=[...document.querySelectorAll('.breadcrumb a, [class*=breadcrumb] a')].map(e=>T(e.innerText)).filter(Boolean);
-  if(bc.length)d.zona=bc.slice(-2).reverse().join(', ');
+  if(bc.length)d.zona=bc.slice(-2).reverse().map(x=>x.replace(/^(countries y barrios cerrados|barrios cerrados|countries)\s+en\s+/i,'').replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(De|Del|La|Las|El|Los|Y)\s/g,m=>m.toLowerCase())).join(', ').replace(/\bla Plata\b/,'La Plata');
 }else if(/remax\.com\.ar/.test(h)){
   const st=document.getElementById('ng-state');if(!st)throw new Error('recargá la página (F5) y volvé a tocar el botón.');
   const S=JSON.parse(st.textContent);let o=null;

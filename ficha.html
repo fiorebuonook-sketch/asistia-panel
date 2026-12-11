@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612112128">
-<script src="assets/historial.js?v=202612112128"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612112150">
+<script src="assets/historial.js?v=202612112150"></script>
 
 </head>
 <body>
@@ -52,6 +52,16 @@
       <button class="btn" id="bManual" type="button">Cargar a mano</button>
     </div>
     <p id="estado" class="fx-est" hidden></p>
+    <details class="fx-bml"><summary>¿Argenprop o RE/MAX? Usá el botón «Copiar ficha»</summary>
+      <ol>
+        <li>Abrí el aviso de Argenprop o RE/MAX.</li>
+        <li>Tocá <b>Copiar ficha</b> en tu barra de favoritos y después el botón verde <b>Copiar ficha</b>.</li>
+        <li>Volvé acá y pegá con <b>Ctrl+V</b> en el cuadro de los links. Se carga sola, con todas las fotos.</li>
+      </ol>
+      <p style="margin:8px 0 6px">¿No lo tenés en favoritos? Arrastrá este botón a la barra de favoritos:</p>
+      <a id="bml" class="btn pri" href="#" draggable="true">Copiar ficha</a>
+      <p id="bmlAyuda" class="fx-hint" hidden>No lo toques acá: mantené apretado el botón con el mouse y soltalo arriba, en la barra de favoritos. Si no ves la barra, apretá Ctrl+Shift+B.</p>
+    </details>
   </section>
 
   <div id="editor" class="fx-grid" hidden>
@@ -177,6 +187,7 @@
 .fx-phone .doc{height:100%;overflow-y:auto;border-radius:30px;background:#e9e9e9}
 .fx-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .fx-modal[hidden]{display:none!important}
+.fx-bml{grid-column:1/-1;font-size:14px;color:var(--mute)}.fx-bml summary{cursor:pointer;font-weight:700;color:var(--g)}.fx-bml ol{margin:8px 0;padding-left:20px;line-height:1.7}.fx-bml #bml{display:inline-flex;cursor:grab}
 #mLink [hidden],#bLink[hidden]{display:none!important}
 .fx-box{padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .fx-box h2{margin:0;font-size:20px}
@@ -349,14 +360,33 @@ function desdeZonaprop(o,link){
   d.fotos=[...new Set((o.media?.pictureUrls||p.pictures_urls||[]).map(x=>typeof x==='string'?x:x.url).filter(Boolean))].map(u=>u.replace(/\/\d+x\d+\//,'/1200x1200/'));
   return d;
 }
+
+/* ---------- Pegar ficha copiada con el botón «Copiar ficha» (Argenprop / RE/MAX) ---------- */
+const BML="javascript:(function(){var s=document.createElement('script');s.src='https://fiorebuonook-sketch.github.io/asistia-panel/assets/copiar-ficha.js?v='+Date.now();s.onerror=function(){alert('No se pudo cargar Asistia. Revisá internet y probá de nuevo.')};document.body.appendChild(s)})();";
+function desdeCopia(o){const d=nuevo();const nom=(o.nombres||[]).flatMap(n=>[n,String(n).split(/[-–|(,]/)[0]]);
+  ['op','tipo','dir','zona','precio','exp','cub','tot','amb','dorm','banos','coch','ant','or'].forEach(k=>{if(o[k])d[k]=String(o[k])});
+  d.link=o.link||'';d.titulo=limpiar(o.titulo||'',nom).t;const L=limpiar(o.desc||'',nom);d.desc=L.t;d.quit=L.quit;
+  d.extra=[...new Set((o.extra||[]).map(s=>String(s).trim()).filter(s=>s&&!KW.test(s)))].slice(0,30).join('\n');
+  d.fotos=[...new Set(o.fotos||[])];if(o.lat!=null&&o.lng!=null&&isFinite(+o.lat)){d.lat=+o.lat;d.lng=+o.lng}return d}
+function importarCopias(txt){const partes=String(txt).split('ASISTIA-FICHA:').slice(1);let n=0,rep=0,ult='';
+  partes.forEach(j=>{try{const o=JSON.parse(j.trim());if(o.link&&P.some(d=>d.link===o.link)){rep++;return}const d=desdeCopia(o);P.push(d);n++;ult=(d.titulo||d.dir)+' ('+d.fotos.length+' fotos)';
+    try{AsistiaLog.add({tipo:'ficha',agente:agente().nombre.split(' ')[0],titulo:'Ficha · '+(d.dir||d.titulo),detalle:d.precio||''})}catch(e){}}catch(e){}});
+  if(!n&&!rep){est('err','No pude leer lo que pegaste. Volvé a tocar «Copiar ficha» en el aviso.');return true}
+  if(n){cur=P.length-1;cargarEditor();setTimeout(()=>$('#editor').scrollIntoView({behavior:'smooth',block:'start'}),200)}
+  est('ok',n?(n===1?'Listo: se cargó «'+ult+'».':'Listo: se cargaron '+n+' propiedades.')+' Si querés sumar otra, copiá la ficha del próximo aviso y pegala acá.':'Esa propiedad ya estaba cargada.');
+  if(n&&P[P.length-1].lat==null)programarGeo();return true}
+$('#link').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData).getData('text');if(t&&t.includes('ASISTIA-FICHA:')){e.preventDefault();importarCopias(t)}});
+$('#bml').setAttribute('href',BML);
+$('#bml').addEventListener('click',e=>{e.preventDefault();$('#bmlAyuda').hidden=false});
 $('#bTraer').onclick=async()=>{
+  if($('#link').value.includes('ASISTIA-FICHA:')){importarCopias($('#link').value);$('#link').value='';return}
   const links=[...new Set($('#link').value.split(/[\s,]+/).map(s=>s.trim()).filter(s=>/^https?:\/\//i.test(s)).map(s=>s.split('?')[0].split('#')[0]))];
   if(!links.length){est('err','Pegá al menos un link de un aviso.');return}
   const nuevos=links.filter(l=>!P.some(d=>d.link===l));
   if(!nuevos.length){est('ok','Esas propiedades ya están cargadas.');cargarEditor();return}
-  const b=$('#bTraer');b.disabled=true;const errores=[],otros=[];let ok=0;const ini=P.length;
+  const b=$('#bTraer');b.disabled=true;const errores=[],otros=[],copiables=[];let ok=0;const ini=P.length;
   for(let i=0;i<nuevos.length;i++){const link=nuevos[i];
-    if(!/zonaprop\.com\.ar/i.test(link)){const d=nuevo();d.link=link;P.push(d);otros.push(P.length);continue}
+    if(!/zonaprop\.com\.ar/i.test(link)){if(/argenprop\.com|remax\.com\.ar/i.test(link)){copiables.push(link);continue}const d=nuevo();d.link=link;P.push(d);otros.push(P.length);continue}
     est('load',`Leyendo ${nuevos.length>1?'el aviso '+(i+1)+' de '+nuevos.length:'el aviso'} de Zonaprop… tarda unos 20 segundos cada uno.`);
     try{const id=(link.match(/-(\d{6,})\.html/)||[])[1];const items=await apify(link);
       const o=items.find(x=>!id||String(x.listingId||x.postingId||'')===id)||items[0];
@@ -367,7 +397,7 @@ $('#bTraer').onclick=async()=>{
   }
   b.disabled=false;
   if(P.length){cur=Math.min(ini,P.length-1);cargarEditor()}
-  const msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'} de Zonaprop.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',errores.join(' ')].filter(Boolean).join(' ');
+  const msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'} de Zonaprop.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',copiables.length?`${copiables.length===1?'Ese link es':'Hay '+copiables.length+' links'} de Argenprop o RE/MAX: abrí el aviso, tocá «Copiar ficha» en tus favoritos y pegá acá con Ctrl+V.`:'',errores.join(' ')].filter(Boolean).join(' ');
   est(errores.length?'err':'ok',msg||'Listo.');
   programarGeo();
   if(errores.some(e=>/Falta la clave/.test(e))){$('#bAjustes').click();return}
