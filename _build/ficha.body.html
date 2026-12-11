@@ -77,6 +77,7 @@
 <div class="fx-modal" id="mAj" hidden><div class="card fx-box">
   <h2>Ajustes</h2>
   <label class="fx-l">Clave de Apify (para leer Zonaprop)<input id="a_tok" placeholder="apify_api_..."></label>
+  <p class="fx-hint" id="a_falta" style="color:#791f1f;font-weight:700" hidden>Para traer los datos solos falta esta clave. Copiala de tu cuenta de Apify (console.apify.com/settings/integrations) y pegala acá.</p>
   <p class="fx-hint">Es la misma clave que usa el ACM. Si ya la cargaste ahí, se toma sola.</p>
   <h2 style="font-size:17px;margin-top:6px">Agentes</h2>
   <div id="a_ag"></div>
@@ -207,7 +208,7 @@ const agente=()=>AG.find(a=>a.id===$('#agente').value)||AG[0];
 
 /* ---------- Ajustes ---------- */
 const token=()=>ls('ficha_token')||(ls('acm_ajustes')||{}).token||ls('acm_token')||'';
-$('#bAjustes').onclick=()=>{$('#a_tok').value=token();
+$('#bAjustes').onclick=()=>{$('#a_tok').value=token();$('#a_falta').hidden=!!token();
   $('#a_ag').innerHTML=AG.map(a=>`<div class="fx-ag" data-id="${a.id}"><b>${esc(a.nombre)} · ${esc(a.oficina)}</b>
    <label class="fx-l">Nombre<input data-k="nombre" value="${esc(a.nombre)}"></label><label class="fx-l">Inmobiliaria<input data-k="oficina" value="${esc(a.oficina)}"></label>
    <label class="fx-l">Teléfono<input data-k="tel" value="${esc(a.tel)}" placeholder="+54 9 11 ..."></label><label class="fx-l">Email<input data-k="mail" value="${esc(a.mail)}"></label>
@@ -245,7 +246,7 @@ CAMPOS.forEach(k=>$('#f_'+k).addEventListener('input',()=>{const d=D();if(!d)ret
 function cerrarEditor(){$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;P=[];cur=0;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus()}
 $('#bVolver').onclick=()=>{if(history.state&&history.state.ficha)history.back();else cerrarEditor()};
 window.addEventListener('popstate',()=>{if(!$('#editor').hidden)cerrarEditor()});
-$('#bManual').onclick=()=>{P.push(nuevo());cur=P.length-1;est('ok','Completá los datos y agregá las fotos (arrastrándolas o con Ctrl+V).');cargarEditor()};
+$('#bManual').onclick=()=>{P.push(nuevo());cur=P.length-1;est('ok','Completá los datos y agregá las fotos (arrastrándolas o con Ctrl+V).');cargarEditor();setTimeout(()=>$('#editor').scrollIntoView({behavior:'smooth',block:'start'}),200)};
 
 /* ---------- Limpieza de datos de la otra inmobiliaria ---------- */
 const KW=/matr[ií]cula|\bmat\.\s*\d|cucicba|cmcpsi|c\.?m\.?c\.?p\.?s\.?i|\bcsi\b|\bcpi\b|colegio de martilleros|martiller|corredor(a)? (p[uú]blic|inmobiliari|responsable)|\bcol\.?\s*n?[º°]?\s*\d|reg\.?\s*n?[º°]?\s*\d{3}|intermediaci[oó]n|whats?app|tel[eé]fono|\bcel(ular)?\b|ll[aá]manos|consult[aá]nos|escribinos|cont[aá]ctanos|visit[aá] nuestr|nuestra (web|p[aá]gina|oficina|inmobiliaria)|@|https?:|www\.|\.com\b/i;
@@ -320,6 +321,8 @@ $('#bTraer').onclick=async()=>{
   const msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'} de Zonaprop.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',errores.join(' ')].filter(Boolean).join(' ');
   est(errores.length?'err':'ok',msg||'Listo.');
   programarGeo();
+  if(errores.some(e=>/Falta la clave/.test(e))){$('#bAjustes').click();return}
+  if(P.length)setTimeout(()=>$('#editor').scrollIntoView({behavior:'smooth',block:'start'}),200);
 };
 function pintarQuitados(){const q=$('#quitados');const n=(D().quit||[]).length;q.hidden=!n;q.textContent=n?'Se borraron automáticamente '+n+' datos de la otra inmobiliaria (teléfonos, nombres, matrículas o links).':''}
 
