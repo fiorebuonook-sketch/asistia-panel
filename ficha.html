@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612112041">
-<script src="assets/historial.js?v=202612112041"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612112128">
+<script src="assets/historial.js?v=202612112128"></script>
 
 </head>
 <body>
@@ -99,7 +99,7 @@
     <section class="fx-prev">
       <div class="fx-prevbar">
         <b>Vista previa</b>
-        <button class="btn pri" id="bPdf" type="button">Descargar PDF</button>
+        <span style="display:flex;gap:8px"><button class="btn" id="bLink" type="button">Crear link</button><button class="btn pri" id="bPdf" type="button">Descargar PDF</button></span>
       </div>
       <div class="fx-phone"><div id="doc" class="doc"></div></div>
     </section>
@@ -114,6 +114,22 @@
   <h2 style="font-size:17px;margin-top:6px">Agentes</h2>
   <div id="a_ag"></div>
   <div class="fx-acts" style="justify-content:flex-end"><button class="btn" id="a_cancel" type="button">Cancelar</button><button class="btn pri" id="a_ok" type="button">Guardar</button></div>
+</div></div>
+
+<div class="fx-modal" id="mLink" hidden><div class="card fx-box">
+  <h2>Link para el cliente</h2>
+  <div id="l_form" style="display:grid;gap:12px">
+    <label class="fx-l">¿Es un cliente nuevo o le actualizás un link que ya le mandaste?<select id="l_modo"></select></label>
+    <label class="fx-l" id="l_nomw">Nombre del cliente (va en el link)<input id="l_nom" placeholder="Carlos" autocomplete="off"></label>
+    <p class="fx-hint" id="l_info" style="margin:0">El link queda activo 4 meses desde la última vez que lo actualizás.</p>
+  </div>
+  <div id="l_res" hidden style="display:grid;gap:10px">
+    <p style="margin:0;font-weight:700" id="l_msg">¡Listo! Este es el link:</p>
+    <input id="l_url" readonly style="font:inherit;font-size:15px;border:1px solid #dcdcd8;border-radius:10px;padding:10px 12px;width:100%">
+    <div class="fx-acts"><button class="btn pri" id="l_copy" type="button">Copiar link</button><a class="btn" id="l_open" target="_blank" rel="noopener">Abrir</a></div>
+  </div>
+  <p class="fx-est err" id="l_err" hidden></p>
+  <div class="fx-acts" style="justify-content:flex-end"><button class="btn" id="l_cancel" type="button">Cerrar</button><button class="btn pri" id="l_ok" type="button">Crear link</button></div>
 </div></div>
 
 <div class="fx-modal" id="mPdf" hidden><div class="card fx-box">
@@ -161,6 +177,7 @@
 .fx-phone .doc{height:100%;overflow-y:auto;border-radius:30px;background:#e9e9e9}
 .fx-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .fx-modal[hidden]{display:none!important}
+#mLink [hidden],#bLink[hidden]{display:none!important}
 .fx-box{padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .fx-box h2{margin:0;font-size:20px}
 .fx-ag{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -449,6 +466,34 @@ function html(){if(!P.length)return '';const a=agente(),n=P.length;
   if(n===1){const d=P[0];return `<div style="--c:${a.color}">${portadaProp(d,a,0,1)}${cuerpoProp(d,a,0,1)}${cierre(a,d)}</div>`}
   return `<div style="--c:${a.color}">${portadaGeneral(a)}${indice(a)}${P.map((d,i)=>portadaProp(d,a,i,n)+cuerpoProp(d,a,i,n)).join('')}${cierre(a,null)}</div>`}
 let rT=null;function render(){clearTimeout(rT);rT=setTimeout(()=>{$('#doc').innerHTML=html()},150)}
+
+
+/* ---------- Link para el cliente ---------- */
+const SEL_API='https://veltri-seleccion.pages.dev/api/guardar';
+const misLinks=()=>ls('ficha_links')||[];
+function verBotonLink(){$('#bLink').hidden=!/veltri/i.test(agente().oficina||'')}
+$('#agente').addEventListener('change',verBotonLink);setTimeout(verBotonLink,0);
+function abrirLink(){if(!P.length)return;const L=misLinks().filter(l=>l.ag===agente().id);
+  $('#l_modo').innerHTML='<option value="">Cliente nuevo: crear un link nuevo</option>'+L.map(l=>`<option value="${esc(l.id)}">Actualizar el link de ${esc(l.nombre)} (${esc(l.fecha)})</option>`).join('');
+  $('#l_modo').value='';$('#l_nomw').hidden=false;$('#l_nom').value='';$('#l_form').hidden=false;$('#l_res').hidden=true;$('#l_err').hidden=true;$('#l_ok').hidden=false;$('#l_ok').disabled=false;$('#l_ok').textContent='Crear link';$('#mLink').hidden=false;setTimeout(()=>$('#l_nom').focus(),50)}
+$('#bLink').onclick=abrirLink;
+$('#l_modo').onchange=()=>{const u=!!$('#l_modo').value;$('#l_nomw').hidden=u;$('#l_ok').textContent=u?'Actualizar link':'Crear link';$('#l_info').textContent=u?'Se reemplazan las propiedades en el mismo link que ya tiene el cliente.':'El link queda activo 4 meses desde la última vez que lo actualizás.'};
+$('#l_cancel').onclick=()=>$('#mLink').hidden=true;
+const absUrl=u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.href).href:u}catch(e){return u}};
+$('#l_ok').onclick=async()=>{const id=$('#l_modo').value,nom=$('#l_nom').value.trim();
+  if(!id&&!nom){$('#l_err').hidden=false;$('#l_err').textContent='Escribí el nombre del cliente.';return}
+  const a=agente();const data={agente:{nombre:a.nombre,oficina:a.oficina,tel:a.tel,mail:a.mail,foto:absUrl(a.foto),color:a.color},
+    props:P.map(d=>({op:d.op,tipo:d.tipo,titulo:d.titulo,dir:d.dir,zona:d.zona,precio:d.precio,exp:d.exp,cub:d.cub,tot:d.tot,amb:d.amb,dorm:d.dorm,banos:d.banos,coch:d.coch,ant:d.ant,or:d.or,desc:d.desc,extra:d.extra,fotos:d.fotos.map(absUrl),lat:d.lat,lng:d.lng}))};
+  $('#l_ok').disabled=true;$('#l_ok').textContent='Guardando…';$('#l_err').hidden=true;
+  try{const r=await fetch(SEL_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,nombre:nom,data})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||('Error '+r.status));
+    const viejo=misLinks().find(l=>l.id===j.id);const L=misLinks().filter(l=>l.id!==j.id);
+    L.unshift({id:j.id,url:j.url,nombre:nom||(viejo&&viejo.nombre)||j.id,ag:a.id,fecha:new Date().toLocaleDateString('es-AR'),n:P.length});ls('ficha_links',L.slice(0,200));
+    $('#l_form').hidden=true;$('#l_res').hidden=false;$('#l_ok').hidden=true;$('#l_url').value=j.url;$('#l_open').href=j.url;
+    $('#l_msg').textContent=id&&j.id===id?'¡Listo! Se actualizó el mismo link de siempre:':'¡Listo! Este es el link para mandarle:';
+    try{AsistiaLog.add({tipo:'ficha',agente:a.nombre.split(' ')[0],titulo:'Link · '+(nom||j.id),detalle:P.length+(P.length===1?' propiedad':' propiedades')})}catch(e){}
+  }catch(e){$('#l_err').hidden=false;$('#l_err').textContent='No se pudo guardar el link ('+e.message+'). Probá de nuevo en un rato.';$('#l_ok').disabled=false;$('#l_ok').textContent=id?'Actualizar link':'Crear link'}};
+$('#l_copy').onclick=async()=>{const u=$('#l_url').value;try{await navigator.clipboard.writeText(u)}catch(e){$('#l_url').select();document.execCommand('copy')}$('#l_copy').textContent='¡Copiado!';setTimeout(()=>$('#l_copy').textContent='Copiar link',1500)};
 
 /* ---------- PDF ---------- */
 $('#bPdf').onclick=()=>{if(P.length)$('#mPdf').hidden=false};

@@ -1,0 +1,7 @@
+name = "veltri-seleccion"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "./public"
+
+[[kv_namespaces]]
+binding = "SEL"
+id = "854a72af2d734fc48f2d2697fb89703f"
