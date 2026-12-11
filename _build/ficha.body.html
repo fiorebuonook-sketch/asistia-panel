@@ -300,9 +300,10 @@ function pintarGeo(){$('#geoEst').textContent=D.lat!=null?'Ubicada en el mapa'+(
 $('#f_geo').addEventListener('change',()=>{const k=parseCoords($('#f_geo').value);if(k){D.lat=k.lat;D.lng=k.lng;D.geoManual=true;pintarGeo();render()}});
 function proy(lat,lng,z){const s=256*2**z,x=(lng+180)/360*s,si=Math.sin(lat*Math.PI/180),y=(0.5-Math.log((1+si)/(1-si))/(4*Math.PI))*s;return{x,y}}
 function mapa(W,H){if(D.lat==null)return '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px">Mapa</div>';
-  const z=16,c=proy(+D.lat,+D.lng,z),x0=c.x-W/2,y0=c.y-H/2;let t='';
-  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++){const s='abcd'[(tx+ty)&3];t+=`<img src="https://${s}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${tx}/${ty}@2x.png" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px" alt="">`}
-  return t+`<svg width="34" height="44" viewBox="0 0 34 44" style="position:absolute;left:${W/2-17}px;top:${H/2-42}px"><path d="M17 43s15-16 15-27A15 15 0 0 0 2 16c0 11 15 27 15 27z" fill="${agente().color}" stroke="#fff" stroke-width="3"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg><span style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:9px;color:#555;padding:1px 5px">© OpenStreetMap · © CARTO</span>`}
+  const z=17,W2=W*2,H2=H*2,c=proy(+D.lat,+D.lng,z),x0=c.x-W2/2,y0=c.y-H2/2;let t='';
+  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W2)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H2)/256);ty++){t+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="position:absolute;left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px;width:256px;height:256px" alt="">`}
+  t=`<div style="position:absolute;left:0;top:0;width:${W2}px;height:${H2}px;transform:scale(.5);transform-origin:0 0">${t}</div>`;
+  return t+`<svg width="34" height="44" viewBox="0 0 34 44" style="position:absolute;left:${W/2-17}px;top:${H/2-42}px"><path d="M17 43s15-16 15-27A15 15 0 0 0 2 16c0 11 15 27 15 27z" fill="${agente().color}" stroke="#fff" stroke-width="3"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg><span style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font-size:9px;color:#555;padding:1px 5px">© OpenStreetMap</span>`}
 
 /* ---------- Documento ---------- */
 function html(){
