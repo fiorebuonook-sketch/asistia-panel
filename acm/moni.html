@@ -54,6 +54,21 @@ label{font-size:12px;color:#5f6b68;font-weight:500;display:flex;flex-direction:c
 .comp h4 .sp{flex:1}
 .linkrow{display:flex;gap:6px}
 .linkrow input{flex:1}
+.multi{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px dashed #cfd6d3;border-radius:10px;background:#fafbfa}
+.multi .mbtn{display:flex;gap:6px;flex-wrap:wrap}
+.bres{display:flex;flex-direction:column;gap:8px}
+.modal label.bitem{display:flex;flex-direction:row;align-items:center;gap:10px;padding:8px;border:1px solid #e3e6e4;border-radius:10px;cursor:pointer;font-size:13px}
+.bitem:has(input:checked){border-color:var(--oro);background:#fbf7ee}
+.bitem.ya{opacity:.55;cursor:default}
+.modal label.bitem input{width:auto;flex:none;margin:0}
+.btx span,.btx b{overflow-wrap:anywhere}
+.bimg{width:96px;height:68px;flex:none;border-radius:7px;overflow:hidden;background:#eee}
+.bimg img{width:100%;height:100%;object-fit:cover;display:block}
+.btx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.btx b{font-size:14px}
+.btx span{color:#6b7471}
+.bitem a{font-size:12px;white-space:nowrap}
+#copiaBanner{position:sticky;top:0;z-index:40;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#fdf3dc;color:#5c4512;font-size:14px;border-bottom:1px solid #ecd9a8}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .thumbs div{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:#eee}
 .thumbs div.sel{border-color:var(--oro)}
@@ -175,6 +190,7 @@ label{font-size:12px;color:#5f6b68;font-weight:500;display:flex;flex-direction:c
     <li>En <b>Más opciones</b>: tildá <b>Gráficos de fondo</b></li>
     <li>Tocá <b>Guardar</b></li>
   </ol>
+  <p class="hint" style="font-size:13px">El archivo sale con el nombre «ACM - dirección - localidad - mes» y queda una copia en el Historial del panel para volver a descargarlo.</p>
   <label class="chk"><input type="checkbox" id="pTerm" checked> Marcar este ACM como entregado</label>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button id="pCancel">Cancelar</button><button class="pri" id="pOk">Continuar</button></div>
 </div></div>
@@ -1499,7 +1515,7 @@ let LISTA=[],A=null;
 
 /* ---------- Guardado ---------- */
 let saveT=null;
-function guardar(){A.actualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(JSON.parse(JSON.stringify(A)));await refrescarLista()},400);pintarHeader()}
+function guardar(){if(VER_COPIA)return;A.actualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(JSON.parse(JSON.stringify(A)));await refrescarLista()},400);pintarHeader()}
 function titulo(x){return (x.portada.direccion||'ACM sin dirección')+(x.portada.localidad?' | '+x.portada.localidad:'')}
 async function refrescarLista(){LISTA=(await dbAll()).map(migrar).sort((a,b)=>b.actualizado-a.actualizado);if($('#mMis').classList.contains('on'))pintarMis()}
 function pintarHeader(){
@@ -1576,7 +1592,7 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f
 function pedirImagen(cb){pedirImgCb=cb;$('#fileIn').click()}
 function imgBox(get,set,texto,onch=()=>cambio()){
   const d=document.createElement('div');d.className='imgbox';d.tabIndex=0;
-  const pintar=()=>{const v=get();d.innerHTML=`${v?`<img src="${v}">`:''}<span class="t">${v?'Tocá para cambiar · o pegá con Ctrl+V':texto+'<br><span style="color:#9aa">Tocá para elegir · o hacé clic acá y pegá con Ctrl+V</span>'}</span>${v?'<button class="mini danger">Quitar</button>':''}`;
+  const pintar=()=>{const v=get();d.innerHTML=`${v?`<img src="${v}" referrerpolicy="no-referrer">`:''}<span class="t">${v?'Tocá para cambiar · o pegá con Ctrl+V':texto+'<br><span style="color:#9aa">Tocá para elegir · o hacé clic acá y pegá con Ctrl+V</span>'}</span>${v?'<button class="mini danger">Quitar</button>':''}`;
     const q=d.querySelector('button');if(q)q.onclick=ev=>{ev.stopPropagation();set('');pintar();onch()}};
   d.onclick=()=>pedirImagen(v=>{set(v);pintar();onch()});
   d.addEventListener('paste',async ev=>{const it=[...ev.clipboardData.items].find(i=>i.type.startsWith('image'));if(it){ev.preventDefault();set(await comprimir(it.getAsFile()));pintar();onch()}});
@@ -1658,7 +1674,206 @@ function aplicarFoda(forzar){
   });
   if(cambio_){clearTimeout(rT);rT=setTimeout(render,120);guardar()}
 }
-let fodaT=null;function programarFoda(){clearTimeout(fodaT);fodaT=setTimeout(()=>aplicarFoda(false),600)}
+let fodaT=null;function programarFoda(){clearTimeout(fodaT);fodaT=setTimeout(autoTodo,600)}
+
+/* ---------- Precios y conclusiones automáticas ----------
+   Igual que el FODA: se completan solos y lo que la usuaria edita no se vuelve a pisar. */
+let VER_COPIA=null;
+const PRE_K=['prueba','publicacion','cierre'];
+function redondeo(v,mon){const paso=mon==='$'?(v>=1e8?1e6:v>=1e7?1e5:1e4):(v>=1e6?10000:v>=3e5?5000:1000);return Math.max(paso,Math.round(v/paso)*paso)}
+const fmtP=v=>Math.round(v).toLocaleString('es-AR');
+function calcPrecios(){
+  if(!A)return null;
+  const supP=aNum((A.propiedad||{}).sup),mon=(A.precios&&A.precios.moneda)||'USD';
+  const ppm=(A.comparables||[]).filter(c=>(c.moneda||'USD')===mon&&aNum(c.precio)>0&&aNum(c.sup)>0).map(c=>aNum(c.precio)/aNum(c.sup)).sort((a,b)=>a-b);
+  if(!(supP>0)||!ppm.length)return null;
+  const recorte=ppm.length>=4,usa=recorte?ppm.slice(1,-1):ppm,p=prom(usa),pub=(A.precios._editado||{}).publicacion&&aNum(A.precios.publicacion)>0?aNum(A.precios.publicacion):redondeo(p*supP,mon);
+  return{n:ppm.length,ppm:p,sup:supP,mon,recorte,v:{prueba:fmtP(redondeo(pub*1.05,mon)),publicacion:fmtP(pub),cierre:fmtP(redondeo(pub*.97,mon))}};
+}
+function autoCampos(obj,keys,g,forzar){
+  obj._auto=obj._auto||{};obj._editado=obj._editado||{};let ch=false;
+  keys.forEach(k=>{if(g[k]==null)return;const cur=String(obj[k]??'');
+    const libre=forzar||(!obj._editado[k]&&(!cur.trim()||cur===(obj._auto[k]||'')));if(!libre)return;
+    if(forzar)obj._editado[k]=false;if(cur!==g[k]){obj[k]=g[k];ch=true}obj._auto[k]=g[k];
+    const el=document.querySelector('#panel [data-auto="'+k+'"]');if(el&&document.activeElement!==el)el.value=g[k]});
+  return ch;
+}
+function pintarCalc(){const el=document.getElementById('calcPre');if(!el)return;const c=calcPrecios();
+  el.innerHTML=c?`Cálculo: ${c.n===1?'el comparable publica':'los '+c.n+' comparables publican en promedio'} a <b>${fmtM(c.ppm,c.mon)} por m²</b>${c.recorte?' (sin contar el más caro ni el más barato)':''} × ${fmtN(c.sup)} m² de tu propiedad = <b>${fmtM(c.ppm*c.sup,c.mon)}</b>. Publicación redondeada; prueba 30 días +5 %; cierre −3 %.`
+    :'Para calcularlos solos, completá los m² de tu propiedad y el precio y los m² de los comparables (en la misma moneda).'}
+function aplicarPrecios(forzar){if(!A||!A.precios)return false;pintarCalc();const c=calcPrecios();return c?autoCampos(A.precios,PRE_K,c.v,forzar):false}
+const sinPunto=s=>String(s||'').trim().replace(/[.:;]+$/,'');
+const minus=s=>s&&!/^[A-ZÁÉÍÓÚ]{2}/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+function calcConcl(){
+  const f=A.foda||{},pr=A.precios||{},mon=pr.moneda==='$'?'$':'USD',out=[];
+  const fo=f.incluir===false?[]:lineas(f.fortalezas).slice(0,2).map(sinPunto),de=f.incluir===false?[]:lineas(f.debilidades).slice(0,2).map(sinPunto);
+  if(fo.length)out.push('Sus principales atributos: '+fo.map(minus).join('; ')+'.');
+  if(de.length)out.push('A tener en cuenta: '+de.map(minus).join('; ')+'.');
+  const c=calcPrecios(),dias=(A.comparables||[]).map(x=>aNum(x.dias)).filter(x=>x>0);
+  if(c)out.push((c.n===1?'El comparable analizado publica a ':'Los '+c.n+' comparables analizados publican en promedio a ')+fmtM(c.ppm,c.mon)+' por m²'+(dias.length?(c.n===1?' y lleva ':' y llevan en promedio ')+fmtN(prom(dias))+' días publicados':'')+'.');
+  const pub=aNum(pr.publicacion),ci=aNum(pr.cierre);
+  if(pub>0)out.push('Recomendamos un precio de publicación de '+mon+' '+fmtP(pub)+(ci>0&&ci<pub?', con margen de negociación para evaluar ofertas desde '+mon+' '+fmtP(ci):'')+'.');
+  return out.length?out.join('\n'):null;
+}
+function aplicarConcl(forzar){if(!A||!A.conclusiones)return false;return autoCampos(A.conclusiones,['puntos'],{puntos:calcConcl()},forzar)}
+function autoTodo(){
+  if(!A||VER_COPIA)return;const abierto=A.estado!=='terminado';let ch=false;
+  if(abierto)ch=aplicarPrecios(false)||ch;else pintarCalc();
+  aplicarFoda(false);
+  if(abierto)ch=aplicarConcl(false)||ch;
+  if(ch){clearTimeout(rT);rT=setTimeout(render,120);guardar()}
+}
+function botonRehacer(txt,fn){const b=document.createElement('button');b.textContent=txt;
+  b.onclick=()=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro? Se reemplaza lo que escribiste. Tocá de nuevo';setTimeout(()=>{b.dataset.c='';b.textContent=txt},3500);return}b.dataset.c='';b.textContent=txt;fn()};return b}
+function marcarAuto(cont,obj,keys){cont.querySelectorAll('input,textarea').forEach((el,k)=>{if(!keys[k])return;el.dataset.auto=keys[k];el.addEventListener('input',()=>{obj._editado=Object.assign({},obj._editado,{[keys[k]]:true})})})}
+
+/* ---------- Varios links juntos ---------- */
+function errLink(l){
+  if(/remax\.com\.ar/i.test(l))return 'RE/MAX no permite traer los datos automáticamente. El link queda guardado para «Ver publicación»: completá los datos a mano.';
+  if(!/zonaprop\.com\.ar/i.test(l))return 'Solo puedo traer datos de avisos de zonaprop.com.ar. Con otros portales, completá los datos a mano.';
+  return '';
+}
+const limpioLink=l=>String(l||'').trim().split('?')[0].split('#')[0];
+const compVacio=c=>!c.link&&!c.precio&&!c.direccion&&!(c.imagenes||[]).length;
+let trayendo=false;
+async function traerVarios(links){
+  if(trayendo){toast('Ya estoy trayendo avisos: esperá que termine.');return}
+  const ya=new Set(A.comparables.map(c=>limpioLink(c.link)).filter(Boolean));
+  links=[...new Set(links.map(limpioLink))].filter(l=>l&&!ya.has(l));
+  if(!links.length){toast('Esos avisos ya están cargados.');return}
+  const cola=links.map(l=>{let c=A.comparables.find(x=>compVacio(x)&&!x._cola);if(!c){c=nuevoComp();A.comparables.push(c)}c._cola=1;c.link=l;c.estado={t:'load',m:'En espera…'};return c});
+  cola.forEach(c=>delete c._cola);
+  trayendo=true;const acm=A;cambio();armarPanel();abrir(4);
+  let corte='',i=0;
+  const repintar=()=>{if(acm===A){armarPanel();abrir(4)}};
+  const uno=async c=>{
+    if(corte){c.estado={t:'err',m:corte};return}
+    const err=errLink(c.link);if(err){c.estado={t:'err',m:err};repintar();return}
+    c.estado={t:'load',m:'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'};repintar();
+    try{const r=await traerZonaprop(c.link,m=>{c.estado={t:'load',m}});Object.assign(c,r);delete c.descLarga;delete c.barrio;
+      c.estado={t:'ok',m:'Listo. Revisá los datos y elegí las 2 fotos.'+(r.visualizaciones?'':' No vinieron las visualizaciones: cargalas a mano.')}}
+    catch(e){c.estado={t:'err',m:e.message||String(e)};if(/clave|crédito/i.test(c.estado.m))corte=c.estado.m}
+    if(acm===A){cambio();repintar()}
+  };
+  const obrero=async()=>{while(i<cola.length)await uno(cola[i++])};
+  try{await Promise.all([obrero(),obrero()])}finally{trayendo=false}
+  if(acm===A){guardar();repintar();toast(corte?corte:'Listo: revisá los comparables y elegí las fotos.',4500)}
+}
+
+/* ---------- Datos de tu propiedad desde su aviso ---------- */
+function bloqueLinkProp(s){
+  const P=A.propiedad;
+  const lr=document.createElement('div');lr.className='linkrow';
+  const inp=document.createElement('input');inp.placeholder='¿Ya está publicada? Pegá el link de Zonaprop y se completa sola';inp.value=P.link||'';
+  inp.oninput=()=>{P.link=inp.value.trim();guardar()};
+  const bt=document.createElement('button');bt.className='pri';bt.textContent='Traer datos';lr.append(inp,bt);s.append(lr);
+  const est=document.createElement('div');s.append(est);
+  if(P.imagenes&&P.imagenes.length>1){
+    const lab=document.createElement('label');lab.textContent='Fotos del aviso (tocá una para usarla como foto de la propiedad)';
+    const g=document.createElement('div');g.className='thumbs';
+    P.imagenes.forEach(u=>{const x=document.createElement('div');if(u===P.foto)x.className='sel';x.innerHTML=`<img src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer">`;x.onclick=()=>{P.foto=u;cambio();armarPanel();abrir(2)};g.append(x)});
+    lab.append(g);s.append(lab);
+  }
+  bt.onclick=async()=>{
+    const l=limpioLink(P.link);const err=l?errLink(l):'Pegá primero el link del aviso.';
+    if(err){est.className='estado err';est.textContent=err;return}
+    bt.disabled=true;est.className='estado load';est.innerHTML='<span class="spin"></span>Buscando el aviso en Zonaprop… tarda unos 20 segundos.';
+    const acm=A;
+    try{
+      const r=await traerZonaprop(l,m=>{est.innerHTML='<span class="spin"></span>'+esc(m)});
+      if(acm!==A)return;
+      if(r.descLarga)P.descripcion=r.descLarga;
+      if(r.sup){P.sup=r.sup;P.supLabel=r.supLabel}
+      if(r.imagenes.length){P.imagenes=r.imagenes;if(!P.foto)P.foto=r.imagenes[0]}
+      if(!A.portada.direccion&&r.direccion)A.portada.direccion=r.direccion;
+      if(!A.portada.localidad&&r.barrio)A.portada.localidad=r.barrio;
+      if(r.lat!=null&&!(A.ubicacion&&A.ubicacion.manual)){const loc=[A.portada.localidad,'Buenos Aires'].filter(Boolean).join(', ');A.ubicacion={lat:r.lat,lng:r.lng,q:A.portada.direccion?A.portada.direccion+', '+loc:''}}
+      cambio();armarPanel();abrir(2);toast('Listo: se completaron la descripción, los m² y la foto. Revisalos.',4000);
+    }catch(e){est.className='estado err';est.textContent=e.message||String(e)}
+    bt.disabled=false;
+  };
+}
+
+/* ---------- Buscar comparables en Zonaprop ---------- */
+const TIPOS=[['departamentos','Departamento'],['casas','Casa'],['ph','PH'],['locales-comerciales','Local'],['oficinas','Oficina'],['terrenos','Terreno o lote']];
+function tipoProbable(){const t=((A.propiedad||{}).descripcion||'').toLowerCase();
+  return /\blocal\b/.test(t)?'locales-comerciales':/\bph\b/.test(t)?'ph':/\bcasa\b|chalet/.test(t)?'casas':/terreno|\blote\b/.test(t)?'terrenos':/oficina/.test(t)?'oficinas':'departamentos'}
+function abrirBuscador(){
+  let m=document.getElementById('mBuscar');
+  if(!m){m=document.createElement('div');m.className='modal';m.id='mBuscar';m.innerHTML='<div class="box big"></div>';m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')});document.body.append(m)}
+  const b=A.busqueda||{},sup=aNum(A.propiedad.sup),amb=((A.propiedad.descripcion||'').match(/(\d+)\s*amb/i)||[])[1]||'';
+  const box=m.querySelector('.box');
+  box.innerHTML=`<h3>Buscar comparables en Zonaprop</h3>
+  <p class="hint" style="font-size:13px">Busca avisos en venta parecidos a tu propiedad. Después elegís cuáles sumar y se cargan con fotos, precio, m², visualizaciones y ubicación. Cada búsqueda usa un poquito del crédito de Apify (unos US$ 0,01 cada 10 avisos; la cuenta gratis trae US$ 5 por mes).</p>
+  <div class="row3"><label>Tipo<select id="bTipo">${TIPOS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>
+  <label>Localidad o barrio<input id="bLoc" placeholder="Quilmes"></label>
+  <label>Ambientes<input id="bAmb" placeholder="Cualquiera" inputmode="numeric"></label></div>
+  <div class="row3"><label>m² desde<input id="bMin" inputmode="numeric"></label><label>m² hasta<input id="bMax" inputmode="numeric"></label>
+  <label>Cuántos avisos<select id="bCant"><option>10</option><option>15</option><option>20</option></select></label></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="bCerrar">Cerrar</button><button class="pri" id="bIr">Buscar</button></div>
+  <div id="bEst"></div><div id="bRes" class="bres"></div>`;
+  const $b=id=>box.querySelector('#'+id);
+  $b('bTipo').value=b.tipo||tipoProbable();$b('bLoc').value=b.loc||A.portada.localidad||'';$b('bAmb').value=b.amb??amb;
+  $b('bMin').value=b.min||(sup>0?Math.round(sup*.75):'');$b('bMax').value=b.max||(sup>0?Math.round(sup*1.3):'');$b('bCant').value=String(b.cant||10);
+  $b('bCerrar').onclick=()=>m.classList.remove('on');
+  $b('bIr').onclick=()=>buscarZonaprop(box);
+  if(A._resBusqueda)pintarResultados(box,A._resBusqueda);
+  m.classList.add('on');
+}
+async function buscarZonaprop(box){
+  const $b=id=>box.querySelector('#'+id),est=$b('bEst'),ir=$b('bIr');
+  const q={tipo:$b('bTipo').value,loc:$b('bLoc').value.trim(),amb:$b('bAmb').value.replace(/\D/g,''),min:$b('bMin').value.replace(/\D/g,''),max:$b('bMax').value.replace(/\D/g,''),cant:+$b('bCant').value};
+  if(!q.loc){est.className='estado err';est.textContent='Escribí la localidad o el barrio.';return}
+  A.busqueda=q;guardar();
+  const input={filterOperation:'venta',filterPropertyType:q.tipo,filterLocation:q.loc,maxItems:q.cant,descriptionFormat:'text'};
+  if(q.min)input.minTotalArea=+q.min;if(q.max)input.maxTotalArea=+q.max;if(q.amb){input.minRooms=+q.amb;input.maxRooms=+q.amb}
+  ir.disabled=true;est.className='estado load';est.innerHTML='<span class="spin"></span>Buscando en Zonaprop… puede tardar uno o dos minutos.';$b('bRes').innerHTML='';
+  const acm=A;
+  try{
+    let items=await apifyRun('memo23~zonaprop-scraper',input,240);
+    items=items.filter(o=>o&&o.source!=='zonaprop_list_page'&&(o.posting||o.title));
+    if(acm!==A)return;
+    const res=items.map(o=>zpLeer(o,o.url||o.propertyUrl||(o.posting||{}).url||'')).filter(r=>r.link);
+    A._resBusqueda=res;
+    if(!res.length){est.className='estado err';est.textContent='No encontré avisos con esos datos. Probá ampliar los m², sacar los ambientes o escribir otra localidad.';return}
+    est.className='estado ok';est.textContent='Encontré '+res.length+' avisos. Tildá los que quieras sumar como comparables.';
+    pintarResultados(box,res);
+  }catch(e){est.className='estado err';est.textContent=e.message||String(e)}
+  finally{ir.disabled=false}
+}
+function pintarResultados(box,res){
+  const cont=box.querySelector('#bRes'),u=A.ubicacion,ya=new Set(A.comparables.map(c=>limpioLink(c.link))),propia=limpioLink(A.propiedad.link);
+  const lista=res.map(r=>Object.assign({},r,{dist:u&&u.lat!=null&&r.lat!=null?distM(u,{lat:r.lat,lng:r.lng}):null})).filter(r=>limpioLink(r.link)!==propia)
+    .sort((a,b)=>(a.dist??1e9)-(b.dist??1e9));
+  cont.innerHTML=lista.map((r,k)=>{const ppm=aNum(r.precio)>0&&aNum(r.sup)>0?fmtM(aNum(r.precio)/aNum(r.sup),r.moneda)+'/m²':'';const esta=ya.has(limpioLink(r.link));
+    return `<label class="bitem${esta?' ya':''}"><input type="checkbox" data-k="${k}" ${esta?'disabled':''}>
+      <span class="bimg">${r.imagenes[0]?`<img src="${esc(r.imagenes[0])}" referrerpolicy="no-referrer" loading="lazy">`:''}</span>
+      <span class="btx"><b>${esc(r.direccion||'Sin dirección')}</b><span>${[r.precio?r.moneda+' '+r.precio:'',r.sup?r.sup+' m²':'',ppm].filter(Boolean).join(' · ')}</span>
+      <span>${[r.dist!=null?(r.dist<1000?Math.round(r.dist/10)*10+' m':(r.dist/1000).toFixed(1).replace('.',',')+' km')+' de tu propiedad':'',r.dias?r.dias+' días publicado':'',esta?'ya está cargado':''].filter(Boolean).join(' · ')}</span></span>
+      <a href="${esc(r.link)}" target="_blank" rel="noopener">Ver aviso</a></label>`}).join('')+
+    (lista.length?'<div style="display:flex;justify-content:flex-end"><button class="pri" id="bSumar">Sumar los elegidos</button></div>':'');
+  const s=cont.querySelector('#bSumar');if(!s)return;
+  s.onclick=()=>{const el=[...cont.querySelectorAll('input:checked')].map(i=>lista[+i.dataset.k]);if(!el.length){toast('Tildá al menos un aviso.');return}
+    el.forEach(r=>{const x=Object.assign({},r);delete x.dist;delete x.descLarga;delete x.barrio;let c=A.comparables.find(compVacio);if(!c){c=nuevoComp();A.comparables.push(c)}
+      Object.assign(c,x,{estado:{t:'ok',m:'Traído desde la búsqueda. Revisá los datos y elegí las 2 fotos.'}})});
+    document.getElementById('mBuscar').classList.remove('on');cambio();armarPanel();abrir(4);toast(el.length===1?'Se sumó 1 comparable.':'Se sumaron '+el.length+' comparables.')};
+}
+
+/* ---------- Nombre del PDF ---------- */
+function nombrePdf(){const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],d=new Date(A.emitido||Date.now());
+  return ['ACM',A.portada.direccion||'sin dirección',A.portada.localidad,M[d.getMonth()]+' '+d.getFullYear()].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-')}
+
+/* ---------- Ver la copia guardada en el Historial ---------- */
+async function abrirCopia(evId){
+  for(let i=0;i<40&&!window.AsistiaLog;i++)await new Promise(r=>setTimeout(r,50));
+  if(!window.AsistiaLog)return false;
+  const ev=(await AsistiaLog.all()).find(x=>x.id===evId);if(!ev||!ev.copia)return false;
+  VER_COPIA=ev;await cargar(JSON.parse(JSON.stringify(ev.copia)),true);
+  const b=document.createElement('div');b.id='copiaBanner';
+  b.innerHTML=`<span>Estás viendo el ACM <b>tal como se entregó</b> el ${esc(fechaHora(ev.ts))}. Podés descargar el PDF de nuevo; lo que cambies acá no se guarda.</span><button>Ir al ACM actual</button>`;
+  b.querySelector('button').onclick=()=>{location.hash=ev.copia.id;location.reload()};
+  document.body.prepend(b);return true;
+}
 
 /* ---------- Formularios ---------- */
 function campo(obj,key,lbl,opt={}){
@@ -1690,7 +1905,7 @@ function armarPanel(){
     s.append(imgBox(()=>A.portada.foto,v=>A.portada.foto=v,'Foto para la portada (si no cargás una, usa la de «Tu propiedad»)'));
     s.append(check(A,'indice','Incluir el índice después de la portada'));
   },true));
-  P.appendChild(seccion(2,'Tu propiedad','prop',s=>{
+  P.appendChild(seccion(2,'Tu propiedad','prop',s=>{bloqueLinkProp(s);
     s.append(campo(A.propiedad,'descripcion','Descripción',{area:1,rows:4,ph:'Local comercial, ubicado sobre...'}));
     s.append(fila(campo(A.propiedad,'supLabel','Tipo de superficie',{select:['SUP. PONDERADA','SUP. TOTAL','SUP. CUBIERTA']}),campo(A.propiedad,'sup','m²',{ph:'89'})));
     s.append(imgBox(()=>A.propiedad.foto,v=>A.propiedad.foto=v,'Foto de la propiedad'));
@@ -1707,6 +1922,7 @@ function armarPanel(){
   },false,true));
   P.appendChild(seccion(4,'Comparables','comp0',s=>{
     s.append(hint('Pegá el link del aviso de Zonaprop y tocá <b>Traer datos</b>. Se completan las fotos, el precio, los m², la dirección, las visualizaciones, la ubicación y la descripción. Después podés corregir lo que quieras.'));
+    const mb=document.createElement('div');mb.className='multi';mb.innerHTML='<label>¿Tenés varios avisos? Pegá todos los links juntos (uno por renglón) y se cargan solos<textarea rows="3" placeholder="https://www.zonaprop.com.ar/propiedades/...&#10;https://www.zonaprop.com.ar/propiedades/..."></textarea></label><div class="mbtn"><button class="pri" data-a="todos">Traer todos</button><button data-a="buscar">Buscar comparables en Zonaprop</button></div>';mb.querySelector('[data-a=todos]').onclick=()=>{const l=mb.querySelector('textarea').value.match(/https?:\/\/[^\s,;]+/g)||[];if(!l.length){toast('Pegá al menos un link de Zonaprop.');return}traerVarios(l)};mb.querySelector('[data-a=buscar]').onclick=abrirBuscador;s.append(mb);
     s.append(check(A.mapa,'incluir','Incluir el mapa de comparables con distancias','incl'));
     const ge=document.createElement('div');s.append(ge);
     const pc=document.createElement('label');pc.textContent='Ubicación de tu propiedad en el mapa (se busca sola con la dirección; si queda mal, pegá acá un link de Google Maps o «latitud, longitud»)';
@@ -1723,14 +1939,14 @@ function armarPanel(){
     const b=document.createElement('button');b.textContent='+ Agregar comparable';b.onclick=()=>{A.comparables.push(nuevoComp());cambio();armarPanel();abrir(4)};s.append(b);
   }));
   P.appendChild(seccion(5,'Conclusiones','concl',s=>{
-    s.append(campo(A.conclusiones,'puntos','Puntos principales (uno por renglón)',{area:1,rows:6}));
+    s.append(hint('Se escriben solas con el FODA, los comparables y los precios sugeridos. Podés cambiarlas: lo que toques no se vuelve a pisar.'));const cpL=campo(A.conclusiones,'puntos','Puntos principales (uno por renglón)',{area:1,rows:6});marcarAuto(cpL,A.conclusiones,['puntos']);s.append(cpL);s.append(botonRehacer('↻ Volver a escribirlas',()=>{aplicarConcl(true);clearTimeout(rT);rT=setTimeout(render,120);guardar();toast('Conclusiones escritas de nuevo')}));
     s.append(campo(A.conclusiones,'cierre','Frase final',{area:1,rows:3}));
   }));
   P.appendChild(seccion(6,'Precios sugeridos','precios',s=>{
     s.append(check(A.precios,'incluir','Incluir la lámina de precios','incl'));
-    s.append(hint('Completá solo los precios que quieras mostrar: los vacíos no aparecen.'));
+    s.append(hint('Se calculan solos con los comparables y los m² de tu propiedad. Podés cambiarlos: lo que toques no se vuelve a pisar. Los que dejes vacíos no salen en el PDF.'));
     s.append(campo(A.precios,'moneda','Moneda',{select:['USD','$']}));
-    s.append(fila(campo(A.precios,'prueba','Prueba 30 días',{ph:'79.000'}),campo(A.precios,'publicacion','Publicación',{ph:'75.000'}),campo(A.precios,'cierre','Cierre',{ph:'73.000'})));
+    const fp=fila(campo(A.precios,'prueba','Prueba 30 días',{ph:'79.000'}),campo(A.precios,'publicacion','Publicación',{ph:'75.000'}),campo(A.precios,'cierre','Cierre',{ph:'73.000'}));marcarAuto(fp,A.precios,PRE_K);s.append(fp);const cpE=document.createElement('p');cpE.className='hint';cpE.id='calcPre';s.append(cpE);s.append(botonRehacer('↻ Volver a calcular los precios',()=>{aplicarPrecios(true);aplicarFoda(false);aplicarConcl(false);clearTimeout(rT);rT=setTimeout(render,120);guardar();toast('Precios calculados de nuevo')}));setTimeout(pintarCalc,0);
   },false,true));
   P.appendChild(seccion(7,'Cotización del dólar','dolar',s=>{
     s.append(check(A.dolar,'incluir','Incluir la lámina del dólar','incl'));
@@ -1790,7 +2006,7 @@ function compForm(c,i){
     bt.disabled=true;c.estado={t:'load',m:'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'};pintarEst();
     try{
       const r=await traerZonaprop(c.link,m=>{c.estado={t:'load',m};pintarEst()});
-      Object.assign(c,r);c.estado={t:'ok',m:'Listo. Revisá los datos y elegí las 2 fotos.'+(r.visualizaciones?'':' No vinieron las visualizaciones: cargalas a mano.')};
+      Object.assign(c,r);delete c.descLarga;delete c.barrio;c.estado={t:'ok',m:'Listo. Revisá los datos y elegí las 2 fotos.'+(r.visualizaciones?'':' No vinieron las visualizaciones: cargalas a mano.')};
       pintarCuerpo();cambio();
     }catch(e){c.estado={t:'err',m:e.message||String(e)}}
     bt.disabled=false;pintarEst();guardar();
@@ -1844,7 +2060,17 @@ async function traerZonaprop(link,progreso){
     try{items=await apifyRun('memo23~zonaprop-scraper',{startUrls:[{url:link}],maxItems:1},170)}catch(e2){throw new Error('No pude leer este aviso ('+e2.message+'). Probá de nuevo en un rato o completalo a mano: las fotos se copian con clic derecho → Copiar imagen y se pegan acá con Ctrl+V.')}}
   const o=items.find(x=>!id||String(x.listingId||x.postingId||'')===id)||items[0];
   if(!o||(!o.posting&&!o.title))throw new Error('Zonaprop no devolvió datos para este aviso. Revisá que el link sea de un aviso (no de una búsqueda) y que siga publicado.');
-  const p=o.posting||{};
+  return zpLeer(o,link);
+}
+function descLarga(t){
+  const legal=/matr[ií]cula|cmcpsi|cucicba|colegiad|corredor|martiller|las medidas|aproximad|whatsapp|contact/i;
+  const s=String(t||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const fr=s.split(/(?<=[.!])\s+/).filter(f=>!legal.test(f));let out='';
+  for(const f of fr){if((out+' '+f).length>520)break;out=(out?out+' ':'')+f}
+  return out||s.slice(0,520);
+}
+function zpLeer(o,link){
+  const p=o.posting||{};link=String(link||p.url||o.url||'').split('?')[0].split('#')[0];
   const precioTxt=(o.prices?.displayLines||[]).concat((p.prices||[]).map(x=>x.price)).find(Boolean)||'';
   const pm=precioTxt.match(/(USD|U\$S|\$)\s*([\d\.]+)/);
   const feats=(o.mainFeatures||p.main_features||[]).map(f=>String(f.value||''));
@@ -1858,8 +2084,10 @@ async function traerZonaprop(link,progreso){
   const imgs=normImgs(o.media?.pictureUrls||p.pictures_urls||[]).map(u=>u.replace(/\/\d+x\d+\//,'/1200x1200/'));
   const dir=o.location?.streetAddress||p.location?.address||'';
   const la=o.location?.latitude??p.location?.geolocation?.latitude,lo=o.location?.longitude??p.location?.geolocation?.longitude;
+  const nb=o.location?.neighborhood;const barrio=typeof nb==='string'?nb:(nb&&(nb.name||nb.label))||'';
   return{direccion:String(dir).trim(),supLabel:tot?'SUP. TOTAL':'SUP. CUBIERTA',sup:fmtNum(tot||cub),moneda:pm&&pm[1]==='$'?'$':'USD',precio:pm?fmtNum(pm[2]):'',
-    visualizaciones:vis?fmtNum(vis):'',dias,descripcion:descCorta(o.title||p.title,o.description||p.description),imagenes:imgs,elegidas:imgs.length>1?[0,1]:(imgs.length?[0]:[]),link:p.url||link,lat:la!=null?+la:null,lng:lo!=null?+lo:null,geoManual:false,geoq:null,fecha:Date.now()};
+    visualizaciones:vis?fmtNum(vis):'',dias,descripcion:descCorta(o.title||p.title,o.description||p.description),imagenes:imgs,elegidas:imgs.length>1?[0,1]:(imgs.length?[0]:[]),link:p.url||link,lat:la!=null?+la:null,lng:lo!=null?+lo:null,geoManual:false,geoq:null,fecha:Date.now(),
+    descLarga:descLarga(o.description||p.description),barrio:String(barrio).trim()};
 }
 
 /* ---------- Íconos ---------- */
@@ -2272,17 +2500,17 @@ $('#aOk').onclick=()=>{AJ.token=$('#aToken').value.trim();Object.assign(AJ.aseso
 $('#bPdf').onclick=()=>$('#mPdf').classList.add('on');
 $('#pCancel').onclick=()=>$('#mPdf').classList.remove('on');
 $('#pOk').onclick=()=>{$('#mPdf').classList.remove('on');A.emitido=Date.now();cache['w-portada']=null;render();if($('#pTerm').checked&&A.estado!=='terminado'){A.estado='terminado';A.entregado=Date.now();guardar()}
-  const t=document.title;document.title='ACM '+titulo(A).replace(/[|/\\]/g,'-');setTimeout(()=>{window.print();document.title=t},250)};
+  const t=document.title;document.title=nombrePdf();setTimeout(()=>{window.print();document.title=t},250)};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
 
 (async()=>{
   $('#hlogo').src=ASSETS.logoW;
   await dbOpen();
   const todos=(await dbAll()).map(migrar).sort((a,b)=>b.actualizado-a.actualizado);
-  const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}try{window.AsistiaLog&&AsistiaLog.add({tipo:'acm',agente:'moni',titulo:'ACM nuevo',detalle:'Se empezó un ACM',ref:A.id})}catch(e){}return} const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());
+  const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}try{window.AsistiaLog&&AsistiaLog.add({tipo:'acm',agente:'moni',titulo:'ACM nuevo',detalle:'Se empezó un ACM',ref:A.id})}catch(e){}return} if(h.startsWith('copia=')&&await abrirCopia(h.slice(6)))return; const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());
 })();
 </script>
 <script src="../assets/historial.js"></script>
-<script>document.getElementById('pOk').addEventListener('click',function(){try{var t=(A.portada.direccion||'ACM sin dirección')+(A.portada.localidad?' · '+A.portada.localidad:'');AsistiaLog.add({tipo:'acm',agente:'moni',titulo:t,detalle:'PDF descargado'+(document.getElementById('pTerm').checked?' · marcado entregado':''),ref:A.id})}catch(e){}})</script>
+<script>document.getElementById('pOk').addEventListener('click',function(){try{if(VER_COPIA)return;var t=(A.portada.direccion||'ACM sin dirección')+(A.portada.localidad?' · '+A.portada.localidad:'');AsistiaLog.add({tipo:'acm',agente:'moni',titulo:t,detalle:'PDF descargado'+(document.getElementById('pTerm').checked?' · marcado entregado':''),ref:A.id,copia:(function(){var x=JSON.parse(JSON.stringify(A));delete x._resBusqueda;return x})()})}catch(e){}})</script>
 </body>
 </html>
