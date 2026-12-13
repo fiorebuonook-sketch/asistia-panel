@@ -1,22 +1,23 @@
-<main class="wrap" style="display:flex;flex-direction:column;gap:22px">
+<main class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <div>
     <h1>Historial</h1>
-    <p class="lead">Todo lo que hiciste en el panel, del más nuevo al más viejo. Se guarda en esta compu.</p>
+    <p class="lead">Todo lo que hiciste en el panel. Tocá cualquier informe para ver el detalle, la vista previa y descargarlo.</p>
   </div>
 
   <div class="bar">
     <div class="chips" role="group" aria-label="Tipo">
       <button type="button" data-t="" aria-pressed="true">Todo</button>
-      <button type="button" data-t="honorarios" aria-pressed="false">Honorarios</button>
       <button type="button" data-t="acm" aria-pressed="false">ACM</button>
+      <button type="button" data-t="ficha" aria-pressed="false">Fichas</button>
+      <button type="button" data-t="honorarios" aria-pressed="false">Honorarios</button>
       <button type="button" data-t="escaneo" aria-pressed="false">Escaneos</button>
-      <button type="button" data-t="pdf" aria-pressed="false">PDF editados</button>
+      <button type="button" data-t="pdf" aria-pressed="false">PDF</button>
     </div>
     <div class="filt">
       <label class="sr" for="hq">Buscar</label>
       <input id="hq" type="search" placeholder="Buscar dirección, cliente o archivo" autocomplete="off">
       <label class="sr" for="ha">Agente</label>
-      <select id="ha"><option value="">Todas las agentes</option><option value="moni">Moni</option><option value="patricia">Patricia</option><option value="lorena">Lorena</option></select>
+      <select id="ha"><option value="">Todas las agentes</option><option value="lorena">Lorena</option><option value="moni">Moni</option><option value="patricia">Patricia</option><option value="romina">Romina</option></select>
     </div>
   </div>
 
@@ -26,36 +27,68 @@
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer}
+.chips button:hover{border-color:#d3d7d5}
 .chips button[aria-pressed=true]{background:var(--gl);border-color:var(--gl);color:var(--gd)}
-.filt{display:flex;gap:10px;flex-wrap:wrap}
-.filt input,.filt select{min-height:44px;border:1px solid #e1e4e2;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+.filt{display:flex;gap:8px;flex-wrap:wrap}
+.filt input,.filt select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:var(--ink)}
 .filt input{min-width:250px}
-.day{margin:22px 0 10px;font-size:14px;font-weight:800;color:var(--mute);text-transform:capitalize}
+.day{margin:18px 0 8px;font-size:13px;font-weight:800;color:var(--mute);letter-spacing:.01em}
+.day::first-letter{text-transform:uppercase}
 .day:first-child{margin-top:0}
-.ev{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:10px}
-.ic{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center}
-.ic svg{width:22px;height:22px}
-.tx{flex:1 1 260px}.tx b{display:block;font-size:15px;overflow-wrap:anywhere}.tx span{display:block;font-size:14px;color:var(--mute)}
-.hr{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
-.ag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}
-.ac{display:flex;gap:8px;flex-wrap:wrap}.ac .btn{min-height:38px;padding:0 13px;font-size:14px}
+.grp{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.ev+.ev{border-top:1px solid var(--line)}
+.evh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;cursor:pointer}
+.evh:hover{background:#fafaf9}
+.evh:focus-visible{outline:3px solid #5dcaa5;outline-offset:-3px}
+.ic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center}
+.ic svg{width:19px;height:19px}
+.tx{flex:1}
+.tx b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.hr{font-size:12.5px;color:#8b918e;font-weight:600;white-space:nowrap}
+.chev{width:18px;height:18px;flex:none;color:#9aa19e;transition:transform .15s}
+.ev.open .chev{transform:rotate(180deg)}
+.ev.open .evh{background:#fafaf9}
+.det{padding:4px 16px 16px 64px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;background:#fafaf9}
+.det dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+.det dt{color:var(--mute);font-weight:600}
+.det dd{margin:0;overflow-wrap:anywhere}
+.prev{grid-column:1/-1}
+.prev img{display:block;max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.prev iframe{display:block;width:100%;height:460px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ac{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;justify-content:flex-end}
+.ac .btn{min-height:38px;padding:0 13px;font-size:14px}
 .ac .del{color:#a32d2d}
-.empty{padding:34px 20px;text-align:center;color:var(--mute);border:1.5px dashed #dfe3e1;border-radius:18px}
+.nota{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+.empty{padding:34px 20px;text-align:center;color:var(--mute);border:1.5px dashed #dfe3e1;border-radius:var(--r)}
 .foot{color:var(--mute);font-size:13px;margin:0}
+@media(max-width:700px){.det{padding:4px 14px 14px;grid-template-columns:1fr}.ac{justify-content:flex-start}.hr{display:none}}
 </style>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = {
-  honorarios: { n: 'Honorarios', bg: '#faeeda', fg: '#633806', i: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/>' },
   acm: { n: 'ACM', bg: '#e6f1fb', fg: '#0c447c', i: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+  ficha: { n: 'Ficha', bg: '#e7f3ee', fg: '#0e3430', i: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/>' },
+  honorarios: { n: 'Honorarios', bg: '#faeeda', fg: '#633806', i: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/>' },
   escaneo: { n: 'Escaneo', bg: '#e1f5ee', fg: '#085041', i: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>' },
   pdf: { n: 'PDF', bg: '#eeedfe', fg: '#3c3489', i: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' }
 };
-const AGN = { moni: 'Moni', patricia: 'Patricia', lorena: 'Lorena' };
-let all = [], tipo = '', ask = null;
+const AG = {
+  lorena: { n: 'Lorena', bg: '#eaf3de', fg: '#27500a', db: 'acm-veltri', fb: 'acm_fallback' },
+  moni: { n: 'Moni', bg: '#fbeaf0', fg: '#72243e', db: 'acm-veltri-moni', fb: 'acm_fallback_moni' },
+  patricia: { n: 'Patricia', bg: '#e6f1fb', fg: '#0c447c' },
+  romina: { n: 'Romina', bg: '#e7ecf6', fg: '#012169' }
+};
+const agKey = a => { const s = String(a || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return s.startsWith('mon') ? 'moni' : AG[s] ? s : ''; };
+const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+let all = [], tipo = '', ask = null, open = null, urls = [];
+const hash = () => new URLSearchParams(location.hash.slice(1));
+{ const h = hash(); if (h.get('t') && T[h.get('t')]) tipo = h.get('t'); if (h.get('ev')) open = h.get('ev'); }
+
 async function load() { all = await AsistiaLog.all(); draw(); }
 const dayKey = t => new Date(t).toDateString();
 function dayName(t) {
@@ -64,46 +97,99 @@ function dayName(t) {
   if (d.toDateString() === ayer.toDateString()) return 'Ayer';
   return d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === hoy.getFullYear() ? undefined : 'numeric' });
 }
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function limpiarUrls() { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; }
+
 function draw() {
+  limpiarUrls();
   const q = $('hq').value.trim().toLowerCase(), a = $('ha').value;
   document.querySelectorAll('.chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tipo));
-  const items = all.filter(e => (!tipo || e.tipo === tipo) && (!a || e.agente === a) && (!q || ((e.titulo || '') + ' ' + (e.detalle || '') + ' ' + (e.nombreArchivo || '')).toLowerCase().includes(q)));
+  const items = all.filter(e => (!tipo || e.tipo === tipo) && (!a || agKey(e.agente) === a) && (!q || ((e.titulo || '') + ' ' + (e.detalle || '') + ' ' + (e.nombreArchivo || '')).toLowerCase().includes(q)));
   const mb = all.reduce((s, e) => s + (e.size || 0), 0) / 1048576;
-  $('foot').textContent = all.length ? `${all.length} registro${all.length === 1 ? '' : 's'} · las copias de archivos ocupan ${mb.toFixed(1)} MB en esta compu.` : '';
-  if (!items.length) { $('hl').innerHTML = `<div class="empty">${all.length ? 'No hay nada que coincida con la búsqueda.' : 'Todavía no hay actividad. Cuando calcules honorarios, escanees, edites un PDF o trabajes en un ACM, va a aparecer acá.'}</div>`; return; }
+  $('foot').textContent = all.length ? `${all.length} registro${all.length === 1 ? '' : 's'} · las copias de archivos ocupan ${mb.toFixed(1).replace('.', ',')} MB en esta compu.` : '';
+  if (!items.length) { $('hl').innerHTML = `<div class="empty">${all.length ? 'No hay nada que coincida con la búsqueda.' : 'Todavía no hay actividad. Cuando hagas un ACM, una ficha, honorarios, un escaneo o un PDF, va a aparecer acá.'}</div>`; return; }
   let html = '', last = '';
   for (const e of items) {
-    const k = dayKey(e.ts); if (k !== last) { html += `<h2 class="day">${dayName(e.ts)}</h2>`; last = k; }
-    const t = T[e.tipo] || T.pdf, hora = new Date(e.ts).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
-    const sure = ask === e.id;
-    html += `<div class="ev">
-      <div class="ic" style="background:${t.bg};color:${t.fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${t.i}</svg></div>
-      <div class="tx"><b>${esc(e.titulo)}</b><span>${t.n}${e.detalle ? ' · ' + esc(e.detalle) : ''}</span></div>
-      ${e.agente ? `<span class="ag">${esc(AGN[e.agente] || e.agente)}</span>` : ''}
-      <span class="hr">${hora}</span>
-      <div class="ac">${sure
-        ? `<span style="align-self:center;font-size:14px;font-weight:600">¿Borrar del historial?</span><button class="btn del" data-a="ok" data-id="${e.id}">Sí</button><button class="btn" data-a="no">No</button>`
-        : `${e.archivo ? `<button class="btn pri" data-a="dl" data-id="${e.id}">Descargar</button>` : ''}
-           ${e.tipo === 'acm' && e.ref && e.agente ? `<a class="btn" href="acm/${e.agente}.html#${encodeURIComponent(e.ref)}">Abrir ACM</a>` : ''}
-           <button class="btn del" data-a="del" data-id="${e.id}" aria-label="Borrar del historial">Borrar</button>`}</div>
+    const k = dayKey(e.ts);
+    if (k !== last) { html += (last ? '</div>' : '') + `<h2 class="day">${dayName(e.ts)}</h2><div class="grp">`; last = k; }
+    const t = T[e.tipo] || T.pdf, ak = agKey(e.agente), g = AG[ak];
+    const hora = new Date(e.ts).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const ab = open === e.id;
+    html += `<div class="ev${ab ? ' open' : ''}" id="e-${esc(e.id)}">
+      <button type="button" class="evh" data-a="tog" data-id="${esc(e.id)}" aria-expanded="${ab}">
+        <span class="ic" style="background:${t.bg};color:${t.fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${t.i}</svg></span>
+        <span class="tx"><b>${esc(e.titulo || t.n)}</b><span>${t.n}${e.detalle ? ' · ' + esc(e.detalle) : ''}</span></span>
+        ${g ? `<span class="pill" style="background:${g.bg};color:${g.fg}">${g.n}</span>` : e.agente ? `<span class="pill" style="background:var(--soft);color:var(--mute)">${esc(e.agente)}</span>` : ''}
+        <span class="hr">${hora}</span>${chev}
+      </button>
+      ${ab ? detalle(e, t, ak) : ''}
     </div>`;
   }
-  $('hl').innerHTML = html;
+  $('hl').innerHTML = html + '</div>';
+  if (open) cargarPrevia(all.find(x => x.id === open));
+}
+function detalle(e, t, ak) {
+  const sure = ask === e.id;
+  const f = new Date(e.ts).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const filas = [['Tipo', t.n], ['Fecha', f]];
+  if (e.agente) filas.push(['Agente', AG[ak] ? AG[ak].n : e.agente]);
+  if (e.detalle) filas.push(['Detalle', e.detalle]);
+  if (e.archivo) filas.push(['Archivo', (e.nombreArchivo || 'archivo') + ' · ' + kb(e.size || e.archivo.size || 0)]);
+  const acm = e.tipo === 'acm' && e.ref && AG[ak] && AG[ak].db;
+  return `<div class="det">
+    <dl>${filas.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt id="acmT-${esc(e.id)}" hidden></dt><dd id="acmD-${esc(e.id)}" hidden></dd></dl>
+    <div class="ac">${sure
+      ? `<span style="align-self:center;font-size:14px;font-weight:600">¿Borrar del historial?</span><button class="btn del" data-a="ok" data-id="${esc(e.id)}">Sí, borrar</button><button class="btn" data-a="no">No</button>`
+      : `${acm ? `<a class="btn pri" href="acm/${ak}.html#${encodeURIComponent(e.ref)}">Abrir ACM</a>` : ''}
+         ${e.archivo ? `<button class="btn${acm ? '' : ' pri'}" data-a="dl" data-id="${esc(e.id)}">Descargar</button>` : ''}
+         ${e.tipo === 'ficha' ? `<a class="btn" href="ficha.html">Ir a Fichas</a>` : ''}
+         <button class="btn del" data-a="del" data-id="${esc(e.id)}">Borrar</button>`}</div>
+    <div class="prev" id="pv-${esc(e.id)}"></div>
+    ${!e.archivo && !acm ? '<p class="nota">De este movimiento no quedó guardada una copia del archivo.</p>' : ''}
+  </div>`;
+}
+function abrirDb(n) { return new Promise(r => { try { const q = indexedDB.open(n, 1); q.onupgradeneeded = () => q.result.createObjectStore('acms', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (x) { r(null); } }); }
+async function cargarPrevia(e) {
+  if (!e) return;
+  const pv = document.getElementById('pv-' + e.id); if (!pv) return;
+  if (e.archivo) {
+    const tipoA = e.archivo.type || (/\.png$/i.test(e.nombreArchivo || '') ? 'image/png' : /\.pdf$/i.test(e.nombreArchivo || '') ? 'application/pdf' : '');
+    const u = URL.createObjectURL(tipoA && !e.archivo.type ? new Blob([e.archivo], { type: tipoA }) : e.archivo); urls.push(u);
+    if (/^image\//.test(tipoA)) pv.innerHTML = `<img src="${u}" alt="Vista previa de ${esc(e.nombreArchivo || 'el archivo')}">`;
+    else if (/pdf/.test(tipoA)) pv.innerHTML = `<iframe src="${u}" title="Vista previa del PDF"></iframe>`;
+  }
+  const ak = agKey(e.agente);
+  if (e.tipo === 'acm' && e.ref && AG[ak] && AG[ak].db) {
+    const db = await abrirDb(AG[ak].db);
+    const x = await new Promise(r => {
+      if (!db) { try { r((JSON.parse(localStorage.getItem(AG[ak].fb)) || []).find(o => o.id === e.ref)); } catch (z) { r(null); } return; }
+      const q = db.transaction('acms').objectStore('acms').get(e.ref); q.onsuccess = () => r(q.result); q.onerror = () => r(null);
+    });
+    const dt = document.getElementById('acmT-' + e.id), dd = document.getElementById('acmD-' + e.id); if (!dt) return;
+    dt.hidden = dd.hidden = false; dt.textContent = 'El ACM hoy';
+    if (!x) { dd.textContent = 'Ya no está guardado (se borró).'; return; }
+    const p = x.portada || {}, n = (x.comparables || []).filter(c => c.precio || c.direccion).length, pr = x.precios || {};
+    dd.textContent = [(p.direccion || 'Sin dirección') + (p.localidad ? ', ' + p.localidad : ''), x.estado === 'terminado' ? 'Entregado' : 'Pendiente', n + ' comparable' + (n === 1 ? '' : 's'), pr.publicacion ? 'Publicación ' + (pr.moneda || 'USD') + ' ' + pr.publicacion : ''].filter(Boolean).join(' · ');
+  }
 }
 $('hl').addEventListener('click', async ev => {
-  const b = ev.target.closest('button[data-a]'); if (!b) return;
+  const b = ev.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, e = all.find(x => x.id === b.dataset.id);
+  if (a === 'tog') { open = open === b.dataset.id ? null : b.dataset.id; ask = null; draw(); return; }
   if (a === 'dl' && e && e.archivo) {
     const l = document.createElement('a'); l.href = URL.createObjectURL(e.archivo); l.download = e.nombreArchivo || 'archivo';
     document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); return;
   }
   if (a === 'del') { ask = b.dataset.id; draw(); return; }
   if (a === 'no') { ask = null; draw(); return; }
-  if (a === 'ok') { await AsistiaLog.del(b.dataset.id); ask = null; load(); }
+  if (a === 'ok') { await AsistiaLog.del(b.dataset.id); ask = null; open = null; load(); }
 });
 document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { tipo = b.dataset.t; draw(); });
 $('hq').addEventListener('input', draw); $('ha').addEventListener('change', draw);
-addEventListener('pageshow', load); addEventListener('focus', load);
+let primera = true;
+async function inicio() { await load(); if (primera && open) { primera = false; const el = document.getElementById('e-' + open); if (el) el.scrollIntoView({ block: 'center' }); } }
+addEventListener('pageshow', inicio);
+addEventListener('focus', () => { if (!document.querySelector('.ev.open iframe')) load(); });
 }
 </script>
 </body>
