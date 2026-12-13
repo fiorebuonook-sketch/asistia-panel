@@ -136,11 +136,17 @@ function detalle(e, t, ak) {
   if (e.detalle) filas.push(['Detalle', e.detalle]);
   if (e.archivo) filas.push(['Archivo', (e.nombreArchivo || 'archivo') + ' · ' + kb(e.size || e.archivo.size || 0)]);
   const acm = e.tipo === 'acm' && e.ref && AG[ak] && AG[ak].db;
+  const cop = acm && e.copia;
+  if (cop) {
+    const x = e.copia, pr = x.precios || {}, n = (x.comparables || []).filter(c => c.precio || c.direccion).length;
+    filas.push(['Se entregó con', [n + ' comparable' + (n === 1 ? '' : 's'), pr.publicacion ? 'publicación ' + (pr.moneda === '$' ? '$' : 'USD') + ' ' + pr.publicacion : '', pr.cierre ? 'cierre ' + (pr.moneda === '$' ? '$' : 'USD') + ' ' + pr.cierre : ''].filter(Boolean).join(' · ')]);
+  }
   return `<div class="det">
     <dl>${filas.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}<dt id="acmT-${esc(e.id)}" hidden></dt><dd id="acmD-${esc(e.id)}" hidden></dd></dl>
     <div class="ac">${sure
       ? `<span style="align-self:center;font-size:14px;font-weight:600">¿Borrar del historial?</span><button class="btn del" data-a="ok" data-id="${esc(e.id)}">Sí, borrar</button><button class="btn" data-a="no">No</button>`
-      : `${acm ? `<a class="btn pri" href="acm/${ak}.html#${encodeURIComponent(e.ref)}">Abrir ACM</a>` : ''}
+      : `${cop ? `<a class="btn pri" href="acm/${ak}.html#copia=${encodeURIComponent(e.id)}">Ver como se entregó</a>` : ''}
+         ${acm ? `<a class="btn${cop ? '' : ' pri'}" href="acm/${ak}.html#${encodeURIComponent(e.ref)}">Abrir ACM</a>` : ''}
          ${e.archivo ? `<button class="btn${acm ? '' : ' pri'}" data-a="dl" data-id="${esc(e.id)}">Descargar</button>` : ''}
          ${e.tipo === 'ficha' ? `<a class="btn" href="ficha.html">Ir a Fichas</a>` : ''}
          <button class="btn del" data-a="del" data-id="${esc(e.id)}">Borrar</button>`}</div>
