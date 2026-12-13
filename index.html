@@ -12,99 +12,195 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612112150">
-<script src="assets/historial.js?v=202612112150"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612122259">
+<script src="assets/historial.js?v=202612122259"></script>
 
 </head>
 <body>
-<header class="top">
+<aside class="side">
   <a class="logo" href="index.html"><i>A</i><b>asistia</b></a>
   <nav class="menu" aria-label="Secciones">
-    <a href="index.html" aria-current="page">Inicio</a>
-    <a href="escaner.html">Escáner</a>
-    <a href="pdf.html">PDF</a>
-    <a href="honorarios.html">Honorarios</a>
-    <a href="acm.html">ACM</a>
-    <a href="ficha.html">Ficha</a>
-    <a href="historial.html">Historial</a>
+    <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></a>
+    <a href="acm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ACM</span></a>
+    <a href="ficha.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/><rect x="9" y="8.5" width="6" height="4" rx=".8"/></svg><span>Fichas</span></a>
+    <a href="honorarios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Honorarios</span></a>
+    <a href="escaner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span>Escáner</span></a>
+    <a href="pdf.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>PDF</span></a>
+    <a href="historial.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historial</span></a>
   </nav>
-  <span class="me" aria-label="Fiorella Buono">FB</span>
-</header>
-<main class="wrap" style="display:flex;flex-direction:column;gap:34px">
-  <div style="display:flex;flex-direction:column;gap:18px">
+  <div class="side-ag">
+    <p class="side-t">Agentes</p>
+    <a href="acm.html#lorena"><i style="background:#eaf3de;color:#27500a">L</i>Lorena<small>Veltri</small></a>
+    <a href="acm.html#moni"><i style="background:#fbeaf0;color:#72243e">M</i>Moni<small>Veltri</small></a>
+    <a href="honorarios/patricia.html#hf-7q2k"><i style="background:#e6f1fb;color:#0c447c">P</i>Patricia<small>RE/MAX</small></a>
+    <a href="acm.html"><i style="background:#e7ecf6;color:#012169">R</i>Romina<small>Coldwell</small></a>
+  </div>
+  <div class="side-me"><span class="me" aria-hidden="true">FB</span><div><b>Fiorella Buono</b><small>Asistia</small></div></div>
+</aside>
+<main class="wrap dash">
+  <div class="dh">
     <div>
-      <p class="chip" id="hoy" style="margin:0 0 12px">Hola, Fiorella</p>
-      <h1>¿Qué hacemos hoy?</h1>
+      <p class="hoy" id="hoy">Hola</p>
+      <h1>Hola, Fiore</h1>
     </div>
-    <label class="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <span class="sr">Buscar</span>
-      <input id="q" type="search" placeholder="Buscar una herramienta o una agente" autocomplete="off">
-    </label>
+    <div class="qa">
+      <details class="nuevo">
+        <summary class="btn pri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo ACM</summary>
+        <div class="pop">
+          <a href="acm/lorena.html#nuevo"><i style="background:#eaf3de;color:#27500a">L</i>Para Lorena</a>
+          <a href="acm/moni.html#nuevo"><i style="background:#fbeaf0;color:#72243e">M</i>Para Moni</a>
+        </div>
+      </details>
+      <a class="btn" href="ficha.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ficha</a>
+      <a class="btn" href="escaner.html">Escanear</a>
+      <a class="btn" href="honorarios.html">Honorarios</a>
+    </div>
   </div>
 
-  <section aria-label="Herramientas" class="tools" id="tools">
-    <a class="tool" href="escaner.html" data-k="escanear escaner foto fotos dni escritura pdf camara" style="background:var(--t-scan)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="1.6" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>
-      <div><b style="color:#04342c">Escanear</b><span style="color:#0f6e56">Fotos → PDF prolijo</span></div>
-    </a>
-    <a class="tool" href="pdf.html" data-k="pdf editar unir separar rotar comprimir firmar firma texto paginas" style="background:var(--t-pdf)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#3c3489" stroke-width="1.6" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
-      <div><b style="color:#26215c">Editar PDF</b><span style="color:#534ab7">Unir, ordenar, firmar</span></div>
-    </a>
-    <a class="tool" href="honorarios.html" data-k="honorarios calculadora alquiler venta comision moni patricia veltri remax" style="background:var(--t-hon)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#633806" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>
-      <div><b style="color:#412402">Honorarios</b><span style="color:#854f0b">Moni · Patricia</span></div>
-    </a>
-    <a class="tool" href="acm.html" data-k="acm tasacion analisis comparativo mercado veltri lorena moni pendientes entregados historial" style="background:var(--t-acm)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#0c447c" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      <div><b style="color:#042c53">ACM</b><span style="color:#185fa5">Lorena · Moni</span></div>
-    </a>
-    <a class="tool" href="ficha.html" data-k="ficha propiedad cliente link zonaprop remax argenprop aviso whatsapp pdf" style="background:#e7f3ee">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#0e3430" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/><rect x="9" y="8.5" width="6" height="4" rx=".8"/></svg>
-      <div><b style="color:#0e3430">Ficha para cliente</b><span style="color:#2c6b5c">Link de aviso → PDF</span></div>
-    </a>
-    <a class="tool" href="historial.html" data-k="historial actividad registro hice escaneos pdf honorarios acm" style="background:#f1efe8">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#444441" stroke-width="1.6" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
-      <div><b style="color:#2c2c2a">Historial</b><span style="color:#5f5e5a">Todo lo que hiciste</span></div>
-    </a>
+  <section class="kpis" aria-label="Resumen">
+    <a class="kpi" href="acm.html"><span>ACM pendientes</span><b id="kP">–</b><small id="kPs">&nbsp;</small></a>
+    <a class="kpi" href="acm.html"><span>ACM entregados este mes</span><b id="kE">–</b><small id="kEs">&nbsp;</small></a>
+    <a class="kpi" href="historial.html#t=ficha"><span>Fichas este mes</span><b id="kF">–</b><small>&nbsp;</small></a>
+    <a class="kpi" href="historial.html#t=honorarios"><span>Honorarios este mes</span><b id="kH">–</b><small>&nbsp;</small></a>
   </section>
-  <p id="none" class="lead" hidden>No encontré nada con esa búsqueda.</p>
 
-  <section aria-labelledby="ag">
-    <h2 id="ag" style="font-size:18px;margin:0 0 14px">Mis agentes</h2>
-    <div class="agents">
-      <div class="card agent"><i style="background:#eaf3de;color:#27500a">L</i><div><b>Lorena</b><span>Veltri Propiedades</span><p><a href="acm.html#lorena">Sus ACM</a> · <a href="acm/lorena.html#nuevo">Nuevo ACM</a></p></div></div>
-      <div class="card agent"><i style="background:#fbeaf0;color:#72243e">M</i><div><b>Moni</b><span>Veltri Propiedades</span><p><a href="honorarios/moni.html#calculadora">Honorarios</a> · <a href="acm.html#moni">Sus ACM</a> · <a href="https://fiorebuonook-sketch.github.io/misflyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
-      <div class="card agent"><i style="background:#e6f1fb;color:#0c447c">P</i><div><b>Patricia</b><span>RE/MAX Cuore</span><p><a href="honorarios/patricia.html#hf-7q2k">Honorarios</a> · <a href="acm.html">ACM</a> · <a href="https://fiorebuonook-sketch.github.io/Mis-Flyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
-      <div class="card agent"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html">ACM</a></p></div></div>
+  <div class="cols">
+    <section class="card box" aria-labelledby="h-pend">
+      <div class="bh"><h2 id="h-pend">Para terminar</h2><a href="acm.html">Ver ACM</a></div>
+      <div id="pend" class="rows"><div class="vacio">Cargando…</div></div>
+    </section>
+    <section class="card box" aria-labelledby="h-mov">
+      <div class="bh"><h2 id="h-mov">Últimos movimientos</h2><a href="historial.html">Ver historial</a></div>
+      <div id="mov" class="rows"><div class="vacio">Cargando…</div></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="h-ag">
+    <h2 id="h-ag" class="sh">Mis agentes</h2>
+    <div class="ags">
+      <div class="card ag"><i style="background:#eaf3de;color:#27500a">L</i><div><b>Lorena</b><span>Veltri Propiedades</span><p><a href="acm.html#lorena">Sus ACM</a><a href="acm/lorena.html#nuevo">Nuevo ACM</a></p></div></div>
+      <div class="card ag"><i style="background:#fbeaf0;color:#72243e">M</i><div><b>Moni</b><span>Veltri Propiedades</span><p><a href="acm.html#moni">Sus ACM</a><a href="honorarios/moni.html#calculadora">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/misflyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
+      <div class="card ag"><i style="background:#e6f1fb;color:#0c447c">P</i><div><b>Patricia</b><span>RE/MAX Cuore</span><p><a href="honorarios/patricia.html#hf-7q2k">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/Mis-Flyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
+      <div class="card ag"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html">ACM</a></p></div></div>
     </div>
   </section>
 </main>
 <style>
-.search{display:flex;align-items:center;gap:12px;max-width:620px;min-height:56px;padding:0 20px;border-radius:14px;background:var(--soft);border:1px solid #e6e6e2;color:#6b716e}
-.search input{border:0;background:transparent;flex:1;outline:none;color:var(--ink);font-size:16px;min-height:52px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
-.tool{text-decoration:none;border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:44px;min-height:200px;transition:transform .15s}
-.tool:hover{transform:translateY(-3px)}
-.tool svg{width:32px;height:32px}
-.tool b{display:block;font-weight:800;font-size:20px}
-.tool span{display:block;font-size:14px;margin-top:4px;font-weight:600}
-.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.agent{display:flex;gap:14px;padding:18px 20px;align-items:flex-start}
-.agent i{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800}
-.agent b{display:block}.agent span{display:block;font-size:14px;color:var(--mute)}
-.agent p{margin:8px 0 0;font-size:14px;font-weight:600}
-@media(prefers-reduced-motion:reduce){.tool{transition:none}}
+.dash{display:flex;flex-direction:column;gap:22px}
+.dh{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.hoy{margin:0 0 4px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.hoy::first-letter{text-transform:uppercase}
+.qa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nuevo{position:relative}
+.nuevo summary{list-style:none}.nuevo summary::-webkit-details-marker{display:none}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.1);padding:6px}
+.pop a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14.5px}
+.pop a:hover{background:var(--soft)}
+.pop i,.ag i,.pill{font-style:normal}
+.pop i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:var(--r);background:var(--soft);text-decoration:none;color:var(--ink);border:1px solid transparent}
+.kpi:hover{border-color:var(--line);background:#f0f0ee}
+.kpi span{font-size:13.5px;font-weight:600;color:var(--mute)}
+.kpi b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.kpi small{font-size:12.5px;color:var(--mute);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px;align-items:start}
+.box{padding:6px 0 4px}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px 8px}
+.bh h2{margin:0;font-size:16px;font-weight:800}
+.bh a{font-size:13.5px;font-weight:700;text-decoration:none}
+.rows{display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.r:hover{background:#fafaf9}
+.r .ic{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center}
+.r .ic svg{width:18px;height:18px}
+.r .t{flex:1}
+.r .t b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .t span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .w{font-size:12.5px;color:#8b918e;font-weight:600;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.vacio{padding:22px 18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.sh{font-size:16px;font-weight:800;margin:0 0 10px}
+.ags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.ag{display:flex;gap:12px;padding:14px 16px;align-items:flex-start}
+.ag i{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.ag b{display:block;font-size:15px}.ag span{display:block;font-size:13px;color:var(--mute)}
+.ag p{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:700}
+.ag p a{text-decoration:none}.ag p a:hover{text-decoration:underline}
 </style>
 <script>
 {
-const q=document.getElementById('q'),cards=[...document.querySelectorAll('.tool')],none=document.getElementById('none');
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-q.addEventListener('input',()=>{const v=norm(q.value.trim());let n=0;
-  cards.forEach(c=>{const ok=!v||norm(c.dataset.k+' '+c.textContent).includes(v);c.hidden=!ok;if(ok)n++});none.hidden=n>0});
-const d=new Date();const f=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
-document.getElementById('hoy').textContent='Hola, Fiorella · '+f;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AG = {
+  lorena: { db: 'acm-veltri', fb: 'acm_fallback', n: 'Lorena', bg: '#eaf3de', fg: '#27500a' },
+  moni: { db: 'acm-veltri-moni', fb: 'acm_fallback_moni', n: 'Moni', bg: '#fbeaf0', fg: '#72243e' },
+  patricia: { n: 'Patricia', bg: '#e6f1fb', fg: '#0c447c' },
+  romina: { n: 'Romina', bg: '#e7ecf6', fg: '#012169' }
+};
+const agKey = a => { const s = String(a || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return s.startsWith('mon') ? 'moni' : AG[s] ? s : ''; };
+const pill = a => { const k = agKey(a); return k ? `<span class="pill" style="background:${AG[k].bg};color:${AG[k].fg}">${AG[k].n}</span>` : ''; };
+const T = {
+  acm: { n: 'ACM', bg: '#e6f1fb', fg: '#0c447c', i: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+  ficha: { n: 'Ficha', bg: '#e7f3ee', fg: '#0e3430', i: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/>' },
+  honorarios: { n: 'Honorarios', bg: '#faeeda', fg: '#633806', i: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/>' },
+  escaneo: { n: 'Escaneo', bg: '#e1f5ee', fg: '#085041', i: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>' },
+  pdf: { n: 'PDF', bg: '#eeedfe', fg: '#3c3489', i: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' }
+};
+function hace(t) {
+  if (!t) return '';
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'recién';
+  if (m < 60) return 'hace ' + m + ' min';
+  const d = new Date(t), hoy = new Date(), ayer = new Date(Date.now() - 864e5);
+  const hh = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (d.toDateString() === hoy.toDateString()) return 'hoy ' + hh;
+  if (d.toDateString() === ayer.toDateString()) return 'ayer ' + hh;
+  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+}
+function openDb(name) {
+  return new Promise(r => { try { const q = indexedDB.open(name, 1); q.onupgradeneeded = () => q.result.createObjectStore('acms', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (e) { r(null); } });
+}
+async function acms() {
+  const out = [];
+  for (const k of ['lorena', 'moni']) {
+    const db = await openDb(AG[k].db);
+    const list = await new Promise(r => {
+      if (!db) { try { r(JSON.parse(localStorage.getItem(AG[k].fb)) || []); } catch (e) { r([]); } return; }
+      const q = db.transaction('acms').objectStore('acms').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]);
+    });
+    list.forEach(x => out.push({ k, x }));
+  }
+  return out;
+}
+async function load() {
+  const ini = new Date(); ini.setDate(1); ini.setHours(0, 0, 0, 0); const mes = ini.getTime();
+  const [A, L] = await Promise.all([acms(), window.AsistiaLog ? AsistiaLog.all() : []]);
+  const pend = A.filter(o => o.x.estado !== 'terminado').sort((a, b) => (b.x.actualizado || 0) - (a.x.actualizado || 0));
+  const ent = A.filter(o => o.x.estado === 'terminado' && (o.x.entregado || o.x.actualizado || 0) >= mes);
+  const porAg = arr => ['lorena', 'moni'].map(k => [AG[k].n, arr.filter(o => o.k === k).length]).filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join(' · ');
+  $('kP').textContent = pend.length; $('kPs').textContent = porAg(pend) || 'Nada pendiente';
+  $('kE').textContent = ent.length; $('kEs').textContent = porAg(ent) || ' ';
+  $('kF').textContent = L.filter(e => e.tipo === 'ficha' && e.ts >= mes).length;
+  $('kH').textContent = L.filter(e => e.tipo === 'honorarios' && e.ts >= mes).length;
+  $('pend').innerHTML = pend.length ? pend.slice(0, 7).map(({ k, x }) => {
+    const p = x.portada || {}, n = (x.comparables || []).filter(c => c.precio || c.direccion).length;
+    return `<a class="r" href="acm/${k}.html#${encodeURIComponent(x.id)}">
+      <div class="t"><b>${esc(p.direccion || 'ACM sin dirección')}${p.localidad ? ' · ' + esc(p.localidad) : ''}</b><span>${n} comparable${n === 1 ? '' : 's'} · editado ${hace(x.actualizado)}</span></div>${pill(k)}</a>`;
+  }).join('') + (pend.length > 7 ? `<a class="r" href="acm.html"><div class="t"><span>y ${pend.length - 7} más…</span></div></a>` : '')
+    : '<div class="vacio">No tenés ACM pendientes. Empezá uno con «Nuevo ACM».</div>';
+  $('mov').innerHTML = L.length ? L.slice(0, 7).map(e => {
+    const t = T[e.tipo] || T.pdf;
+    return `<a class="r" href="historial.html#ev=${encodeURIComponent(e.id)}">
+      <div class="ic" style="background:${t.bg};color:${t.fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${t.i}</svg></div>
+      <div class="t"><b>${esc(e.titulo || t.n)}</b><span>${t.n}${e.detalle ? ' · ' + esc(e.detalle) : ''}</span></div>
+      <span class="w">${hace(e.ts)}</span></a>`;
+  }).join('') : '<div class="vacio">Todavía no hay movimientos. Lo que hagas en el panel va a aparecer acá.</div>';
+}
+const d = new Date();
+$('hoy').textContent = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+document.addEventListener('click', e => { const n = document.querySelector('.nuevo'); if (n.open && !n.contains(e.target)) n.open = false; });
+addEventListener('pageshow', load); addEventListener('focus', load);
 }
 </script>
 </body>
