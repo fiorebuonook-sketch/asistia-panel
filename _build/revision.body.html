@@ -35,6 +35,12 @@
         <div class="rv-b"><button class="btn pri" id="cTraer" type="button">Traer todos</button><button class="btn" id="cBuscar" type="button">Buscar comparables en Zonaprop</button><button class="btn" id="cMano" type="button">+ Agregar a mano</button></div>
         <div id="cEst"></div>
         <div id="cLista" class="rv-cl"></div>
+        <div class="rv-ct">
+          <p class="rv-h" style="margin:0"><b>Cómo se presentan en el informe</b> (si no los tocás, quedan los de siempre)</p>
+          <label class="rv-l">Título de los comparables<input id="cTit" placeholder="Propiedades parecidas publicadas hoy"></label>
+          <label class="rv-l">Texto debajo del título<textarea id="cTxt" rows="2" placeholder="Son avisos reales: tocá «Ver publicación» para verlos en el portal."></textarea></label>
+          <div class="rv-b"><button class="btn" id="cMismo" type="button">Usar: «Qué se consigue por este precio»</button><button class="btn" id="cNormal" type="button">Volver a los de siempre</button></div>
+        </div>
       </section>
 
       <section class="card rv-c">
@@ -103,6 +109,9 @@
 .rv-cp .f input,.rv-cp .f select{font:inherit;font-size:13px;border:1px solid #dcdcd8;border-radius:8px;padding:6px 8px;min-width:0;width:100%}
 .rv-cp .m{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--mute)}
 .rv-cp .m input{flex:1;font:inherit;font-size:12.5px;border:1px solid #dcdcd8;border-radius:8px;padding:5px 8px;min-width:0}
+.rv-cp .nt{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:12.5px;color:#1f6b3a;font-weight:700}
+.rv-cp .nt input{flex:1;font:inherit;font-size:13px;font-weight:500;color:var(--ink);border:1px solid #bfe0c9;background:#f4fbf6;border-radius:8px;padding:6px 8px;min-width:0}
+.rv-ct{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
 .rv-cp .m button{border:0;background:none;color:#a32d2d;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
 .rv-cp .lab{grid-column:1/-1;display:grid;grid-template-columns:1.6fr 70px 1fr .8fr .8fr .9fr;gap:6px;font-size:11px;color:var(--mute);font-weight:700;margin-bottom:-6px}
 .rv-calc{font-size:13px;color:var(--mute);line-height:1.5;align-self:end;padding-bottom:6px}
@@ -178,6 +187,7 @@ function abrirRev(x) {
   document.querySelectorAll('[data-p]').forEach(el => { const v = R.prop[el.dataset.p]; el.value = el.dataset.n !== undefined ? ver(v) : (v || (el.tagName === 'SELECT' ? 'USD' : '')); });
   $('pLink').value = R.prop.link || ''; pintarGeoProp();
   $('tComp').value = R.textos.comprador || ''; $('tMsg').value = R.textos.mensaje || ''; $('tAn').value = R.textos.analisis || '';
+  $('cTit').value = R.textos.compTit || ''; $('cTxt').value = R.textos.compTxt || '';
   $('pEst').innerHTML = $('cEst').innerHTML = ''; $('lRes').hidden = true; $('lErr').hidden = true;
   $('bLink').textContent = R.link ? 'Actualizar el link' : 'Crear link';
   if (R.link) mostrarLink(R.link.url, 'Este informe ya tiene link. Si cambiás algo, tocá «Actualizar el link» y el propietario lo ve en el mismo link.');
@@ -281,13 +291,26 @@ function pintarComps() {
     ${c.foto ? `<img src="${esc(c.foto)}" referrerpolicy="no-referrer" alt="">` : '<span class="ph"></span>'}
     <div class="f"><input data-c="dir" value="${esc(c.dir)}" placeholder="${i + 1}. Dirección"><select data-c="moneda"><option${c.moneda !== '$' ? ' selected' : ''}>USD</option><option${c.moneda === '$' ? ' selected' : ''}>$</option></select>
     <input data-c="precio" data-n value="${fmt(c.precio)}" placeholder="Precio"><input data-c="sup" data-n value="${fmt(c.sup)}" placeholder="m²"><input data-c="dias" data-n value="${fmt(c.dias)}" placeholder="Días"><input data-c="vis" data-n value="${fmt(c.vis)}" placeholder="Visualiz."></div>
-    <div class="m"><input data-c="link" value="${esc(c.link)}" placeholder="Link de la publicación"><input data-c="foto" value="${esc(c.foto)}" placeholder="Link de la foto"><input data-c="geo" value="${esc(geoTxt(c))}" placeholder="Ubicación (lat, long o link de Maps)" title="Ubicación en el mapa"><button type="button" data-q>Quitar</button></div></div>`).join('') : '<p class="rv-h">Todavía no hay comparables.</p>';
+    <div class="m"><input data-c="link" value="${esc(c.link)}" placeholder="Link de la publicación"><input data-c="foto" value="${esc(c.foto)}" placeholder="Link de la foto"><input data-c="geo" value="${esc(geoTxt(c))}" placeholder="Ubicación (lat, long o link de Maps)" title="Ubicación en el mapa"><button type="button" data-q>Quitar</button></div>
+    <div class="nt">✓<input data-c="nota" value="${esc(c.nota || '')}" placeholder="Lo que tiene de más (opcional): tiene cochera, a estrenar, 4 ambientes con parque…"></div></div>`).join('') : '<p class="rv-h">Todavía no hay comparables.</p>';
 }
 $('cLista').addEventListener('input', e => { const el = e.target.closest('[data-c]'); if (!el || el.dataset.c === 'geo') return; const c = R.comps[+el.closest('[data-i]').dataset.i]; c[el.dataset.c] = el.dataset.n !== undefined ? num0(el.value) : el.value.trim(); if (el.dataset.c === 'link') c.link = limpio(el.value); if (el.dataset.c === 'dir') { olvidarAprox(c); ubicarLuego(); } cambio(); });
 $('cLista').addEventListener('change', e => { const el = e.target; if (el.dataset.c === 'foto') pintarComps();
   if (el.dataset.c === 'geo') { const c = R.comps[+el.closest('[data-i]').dataset.i], k = coords(el.value); if (k) { c.lat = k.lat; c.lng = k.lng; c.geoAprox = false; } else if (!el.value.trim()) { c.lat = c.lng = null; ubicarLuego(); } el.value = geoTxt(c); pintarGeo(); cambio(); } });
 $('cLista').addEventListener('click', e => { if (!e.target.closest('[data-q]')) return; R.comps.splice(+e.target.closest('[data-i]').dataset.i, 1); pintarComps(); cambio(); });
 $('cMano').onclick = () => { R.comps.push(compVacio()); pintarComps(); cambio(); };
+/* título y texto de los comparables en el informe */
+$('cTit').oninput = () => { R.textos.compTit = $('cTit').value; cambio(); };
+$('cTxt').oninput = () => { R.textos.compTxt = $('cTxt').value; cambio(); };
+$('cMismo').onclick = () => {
+  const P = R.prop;
+  if (!(P.precio > 0)) { est('cEst', 'err', 'Primero cargá el precio publicado de la propiedad (paso 1).'); return; }
+  const pr = (monM(P.moneda) === '$' ? '$ ' : 'USD ') + fmt(P.precio);
+  R.textos.compTit = ALQ() ? `Qué se alquila hoy por ${pr} por mes` : `Qué se consigue hoy por ${pr}`;
+  R.textos.compTxt = ALQ() ? 'Con el mismo alquiler, el interesado encuentra estas opciones. Mirá lo que ofrece cada una y tocá «Ver publicación» para ver el aviso.' : 'Con el mismo precio, el comprador encuentra estas opciones. Mirá lo que ofrece cada una y tocá «Ver publicación» para ver el aviso.';
+  $('cTit').value = R.textos.compTit; $('cTxt').value = R.textos.compTxt; est('cEst', '', ''); cambio();
+};
+$('cNormal').onclick = () => { R.textos.compTit = R.textos.compTxt = ''; $('cTit').value = $('cTxt').value = ''; cambio(); };
 
 /* ---------- Zonaprop (Apify) ---------- */
 async function apify(input, seg) {
@@ -421,8 +444,8 @@ function datos() {
   const a = agente(), P = R.prop;
   return { tipo: 'revision', op: R.op || 'venta', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: a.mail, foto: ABS(a.foto), color: a.color },
     prop: { dir: P.dir || '', zona: P.zona || '', moneda: P.moneda || 'USD', precio: P.precio || null, sup: P.sup || null, dias: P.dias || null, vis: P.vis || null, consultas: P.consultas != null ? P.consultas : '', visitas: P.visitas != null ? P.visitas : '', foto: P.foto || '', link: P.link || '', lat: P.lat != null ? P.lat : null, lng: P.lng != null ? P.lng : null },
-    comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng })),
-    sugerido: R.sugerido || null, sugMoneda: monBase(), tc: R.tc > 0 ? R.tc : null, tcFecha: R.tcFecha || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '' }, actualizado: new Date().toISOString() };
+    comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng, nota: (c.nota || '').trim() })),
+    sugerido: R.sugerido || null, sugMoneda: monBase(), tc: R.tc > 0 ? R.tc : null, tcFecha: R.tcFecha || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '', compTit: (R.textos.compTit || '').trim(), compTxt: (R.textos.compTxt || '').trim() }, actualizado: new Date().toISOString() };
 }
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
@@ -444,6 +467,12 @@ function analizar() {
   if (dif > 3 && C.length > 1) L.push(menos === C.length ? 'Es la más cara por metro cuadrado de todas las comparadas.' : `Es más cara por metro cuadrado que ${menos} de las ${C.length} comparadas.`);
   const par = C.filter(c => Math.abs(c.sup - P.sup) <= Math.max(10, P.sup * .2) && c.pb < act);
   if (par.length) L.push(`${par.length === 1 ? 'Hay 1 propiedad de tamaño parecido publicada' : 'Hay ' + par.length + ' propiedades de tamaño parecido publicadas'} por menos plata${par.length > 3 ? ', por ejemplo' : ''}: ${par.slice(0, 3).map(c => (c.dir || 'sin dirección') + ' (' + fmt(c.sup) + ' m², ' + sm(c) + ')').join(', ')}. ${ALQ() ? 'El interesado' : 'El comprador'} que mira la tuya también ve ${par.length === 1 ? 'esa' : 'esas'}.`);
+  /* lo que tienen de más los comparables (las notas que carga la asesora) */
+  const conNota = R.comps.filter(c => (c.nota || '').trim() && conv(c.precio, c.moneda));
+  if (conNota.length) {
+    const igual = conNota.filter(c => conv(c.precio, c.moneda) <= act * 1.03), lista = (igual.length ? igual : conNota).slice(0, 4).map(c => (c.dir || 'un comparable') + ' (' + c.nota.trim().replace(/\.$/, '').replace(/^\p{Lu}(?!\p{Lu})/u, x => x.toLowerCase()) + ')').join(', ');
+    L.push(igual.length ? `Por un precio igual o menor, ${ALQ() ? 'el interesado' : 'el comprador'} encuentra opciones que ofrecen más: ${lista}.` : `Entre las comparadas hay opciones que ofrecen más: ${lista}.`);
+  }
   if (P.lat != null) { const cc = C.filter(c => c.lat != null).map(c => ({ c, d: distM(P, c) })).sort((a, b) => a.d - b.d)[0];
     if (cc && cc.d < 3000) L.push(`La más cercana, ${cc.c.dir || 'un comparable'} (a ${cc.d < 1000 ? Math.round(cc.d / 10) * 10 + ' m' : dec1(cc.d / 1000) + ' km'}), está publicada a ${m}${fm2(cc.c.pb / cc.c.sup)} por m².`); }
   const cd = R.comps.filter(c => c.dias > 0).map(c => c.dias);
