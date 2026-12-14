@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612141153">
-<script src="assets/historial.js?v=202612141153"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612141209">
+<script src="assets/historial.js?v=202612141209"></script>
 
 </head>
 <body>
@@ -333,7 +333,7 @@ function pintarPortada(){$('#portBox').hidden=P.length<2;if(document.activeEleme
   const pv=$('#portPrev');pv.style.backgroundImage=PORT.foto?`url("${PORT.foto}")`:'';pv.classList.toggle('on',!!PORT.foto);$('#portQuitar').hidden=!PORT.foto}
 $('#f_portTit').addEventListener('input',()=>{PORT.titulo=$('#f_portTit').value;render()});
 $('#portFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image'))return;
-  try{PORT.foto=await comprimir(f,1600)}catch(err){est('err','No pude abrir esa imagen. Probá con otra (JPG o PNG).');return}pintarPortada();render()});
+  try{PORT.foto=await comprimir(f,1200)}catch(err){est('err','No pude abrir esa imagen. Probá con otra (JPG o PNG).');return}pintarPortada();render()});
 $('#portQuitar').onclick=()=>{PORT.foto='';pintarPortada();render()};
 function cerrarEditor(){PORT={titulo:'',foto:''};$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;P=[];cur=0;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus()}
 $('#bVolver').onclick=()=>{if(history.state&&history.state.ficha)history.back();else cerrarEditor()};
