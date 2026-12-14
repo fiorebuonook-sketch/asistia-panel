@@ -329,6 +329,21 @@ function desdeZonaprop(o,link){
   return d;
 }
 
+/* ---------- Adinco (se lee a través del servicio de Asistia en Cloudflare, gratis) ---------- */
+const ADINCO=/^https?:\/\/propiedades\.adinco\.net\/aviso\//i,LECTOR='https://veltri-revision.pages.dev/api/leer';
+async function desdeAdinco(link){
+  let r;try{r=await fetch(LECTOR+'?url='+encodeURIComponent(link.replace(/^http:/,'https:')))}catch(e){throw new Error('No me pude conectar para leer el aviso de Adinco.')}
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'No pude leer el aviso de Adinco.');
+  const m=x=>x==='$'?'$ ':'USD ',num=v=>v>0?Math.round(v).toLocaleString('es-AR'):'';
+  const c={nombres:o.publicador||[],link,titulo:o.titulo||'',desc:o.desc||'',tipo:o.tipo||'',dir:o.dir||'',zona:o.zona||'',
+    op:o.op==='alquiler'?'En alquiler':o.op==='temporario'?'Alquiler temporario':'En venta',
+    precio:o.precio?m(o.moneda)+num(o.precio):'Consultar precio',exp:o.exp?'$ '+num(o.exp):'',
+    cub:num(o.cub),tot:num(o.tot||o.terreno),amb:num(o.amb),dorm:num(o.dorm),banos:num(o.banos),coch:num(o.coch),
+    ant:o.ant===0?'A estrenar':o.ant?o.ant+(o.ant===1?' año':' años'):'',
+    extra:(o.extra||[]).concat(o.terreno&&o.tot?['Terreno: '+num(o.terreno)+' m²']:[],o.aptoCredito?['Apto crédito']:[]),fotos:o.fotos||[],lat:o.lat,lng:o.lng};
+  return desdeCopia(c);
+}
+
 /* ---------- Pegar ficha copiada con el botón «Copiar ficha» (Argenprop / RE/MAX) ---------- */
 const BML="javascript:(function(){var s=document.createElement('script');s.src='https://fiorebuonook-sketch.github.io/asistia-panel/assets/copiar-ficha.js?v='+Date.now();s.onerror=function(){alert('No se pudo cargar Asistia. Revisá internet y probá de nuevo.')};document.body.appendChild(s)})();";
 function desdeCopia(o){const d=nuevo();const nom=(o.nombres||[]).flatMap(n=>[n,String(n).split(/[-–|(,]/)[0]]);
@@ -352,8 +367,12 @@ $('#bTraer').onclick=async()=>{
   if(!links.length){est('err','Pegá al menos un link de un aviso.');return}
   const nuevos=links.filter(l=>!P.some(d=>d.link===l));
   if(!nuevos.length){est('ok','Esas propiedades ya están cargadas.');cargarEditor();return}
-  const b=$('#bTraer');b.disabled=true;const errores=[],otros=[],copiables=[];let ok=0;const ini=P.length;
+  const b=$('#bTraer');b.disabled=true;const errores=[],otros=[],copiables=[];let ok=0,okA=0;const ini=P.length;
   for(let i=0;i<nuevos.length;i++){const link=nuevos[i];
+    if(ADINCO.test(link)){est('load',`Leyendo ${nuevos.length>1?'el aviso '+(i+1)+' de '+nuevos.length:'el aviso'} de Adinco…`);
+      try{const d=await desdeAdinco(link);P.push(d);ok++;okA++;
+        try{AsistiaLog.add({tipo:'ficha',agente:agente().nombre.split(' ')[0],titulo:'Ficha · '+(d.dir||d.titulo),detalle:d.precio||''})}catch(e){}}
+      catch(e){errores.push('Aviso '+(i+1)+': '+e.message)}continue}
     if(!/zonaprop\.com\.ar/i.test(link)){if(/argenprop\.com|remax\.com\.ar/i.test(link)){copiables.push(link);continue}const d=nuevo();d.link=link;P.push(d);otros.push(P.length);continue}
     est('load',`Leyendo ${nuevos.length>1?'el aviso '+(i+1)+' de '+nuevos.length:'el aviso'} de Zonaprop… tarda unos 20 segundos cada uno.`);
     try{const id=(link.match(/-(\d{6,})\.html/)||[])[1];const items=await apify(link);
@@ -365,7 +384,7 @@ $('#bTraer').onclick=async()=>{
   }
   b.disabled=false;
   if(P.length){cur=Math.min(ini,P.length-1);cargarEditor()}
-  const msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'} de Zonaprop.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',copiables.length?`${copiables.length===1?'Ese link es':'Hay '+copiables.length+' links'} de Argenprop o RE/MAX: abrí el aviso, tocá «Copiar ficha» en tus favoritos y pegá acá con Ctrl+V.`:'',errores.join(' ')].filter(Boolean).join(' ');
+  const okZ=ok-okA,msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'}${okA&&okZ?'':okA?' de Adinco':' de Zonaprop'}.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',copiables.length?`${copiables.length===1?'Ese link es':'Hay '+copiables.length+' links'} de Argenprop o RE/MAX: abrí el aviso, tocá «Copiar ficha» en tus favoritos y pegá acá con Ctrl+V.`:'',errores.join(' ')].filter(Boolean).join(' ');
   est(errores.length?'err':'ok',msg||'Listo.');
   programarGeo();
   if(errores.some(e=>/Falta la clave/.test(e))){$('#bAjustes').click();return}
