@@ -9,6 +9,7 @@
       <button type="button" data-t="" aria-pressed="true">Todo</button>
       <button type="button" data-t="acm" aria-pressed="false">ACM</button>
       <button type="button" data-t="ficha" aria-pressed="false">Fichas</button>
+      <button type="button" data-t="revision" aria-pressed="false">Bajas de precio</button>
       <button type="button" data-t="honorarios" aria-pressed="false">Honorarios</button>
       <button type="button" data-t="escaneo" aria-pressed="false">Escaneos</button>
       <button type="button" data-t="pdf" aria-pressed="false">PDF</button>
@@ -73,6 +74,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const T = {
   acm: { n: 'ACM', bg: '#e6f1fb', fg: '#0c447c', i: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
   ficha: { n: 'Ficha', bg: '#e7f3ee', fg: '#0e3430', i: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/>' },
+  revision: { n: 'Revisión de precio', bg: '#fbf3e4', fg: '#7a5418', i: '<path d="M3 7h9l9 9-5 5-9-9V3"/><circle cx="7.5" cy="7.5" r="1.3"/>' },
   honorarios: { n: 'Honorarios', bg: '#faeeda', fg: '#633806', i: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/>' },
   escaneo: { n: 'Escaneo', bg: '#e1f5ee', fg: '#085041', i: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>' },
   pdf: { n: 'PDF', bg: '#eeedfe', fg: '#3c3489', i: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' }
@@ -149,6 +151,8 @@ function detalle(e, t, ak) {
          ${acm ? `<a class="btn${cop ? '' : ' pri'}" href="acm/${ak}.html#${encodeURIComponent(e.ref)}">Abrir ACM</a>` : ''}
          ${e.archivo ? `<button class="btn${acm ? '' : ' pri'}" data-a="dl" data-id="${esc(e.id)}">Descargar</button>` : ''}
          ${e.tipo === 'ficha' ? `<a class="btn" href="ficha.html">Ir a Fichas</a>` : ''}
+         ${e.url ? `<a class="btn${e.tipo === 'revision' ? ' pri' : ''}" href="${esc(e.url)}" target="_blank" rel="noopener">Ver el link</a>` : ''}
+         ${e.tipo === 'revision' && e.ref ? `<a class="btn" href="revision.html#${encodeURIComponent(e.ref)}">Abrir la revisión</a>` : ''}
          <button class="btn del" data-a="del" data-id="${esc(e.id)}">Borrar</button>`}</div>
     <div class="prev" id="pv-${esc(e.id)}"></div>
     ${!e.archivo && !acm ? '<p class="nota">De este movimiento no quedó guardada una copia del archivo.</p>' : ''}
