@@ -34,6 +34,14 @@
 
   <div id="editor" class="fx-grid" hidden>
     <section class="card fx-ed">
+      <div id="portBox" class="fx-port" hidden>
+        <h2>Portada</h2>
+        <label class="fx-l">Título de la portada<input id="f_portTit" placeholder="Tu próximo hogar"></label>
+        <div class="fx-portimg"><span id="portPrev" class="fx-portprev"></span>
+          <div class="fx-portbtns"><label class="btn sm">Elegir imagen<input id="portFile" type="file" accept="image/*" hidden></label>
+            <button class="btn sm" id="portQuitar" type="button" hidden>Quitar</button></div></div>
+        <p class="fx-hint">Imagen opcional: una foto del barrio, del club o la que más te guste. Si no elegís ninguna, la portada queda del color de la agente.</p>
+      </div>
       <div id="tabs" class="fx-tabs"></div>
       <div class="fx-tabacts"><h2 id="edTit">Propiedad 1</h2><span class="sp"></span>
         <button class="btn sm" id="bIzq" type="button" title="Mover antes">←</button><button class="btn sm" id="bDer" type="button" title="Mover después">→</button><button class="btn sm" id="bQuitar" type="button" style="color:#a32d2d">Quitar</button></div>
@@ -125,6 +133,12 @@
 .fx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
 .fx-form{padding:20px;display:grid;grid-template-columns:2fr 1fr auto;gap:14px;align-items:end}
 .fx-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.fx-port{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;margin-bottom:6px;border-bottom:1px solid #ece6e4}
+.fx-portimg{display:flex;gap:12px;align-items:flex-start}
+.fx-portprev{width:120px;height:80px;border-radius:10px;flex:none;background:#eee center/cover no-repeat;border:1px dashed #ccc}
+.fx-portprev.on{border:0}
+.fx-portbtns{display:flex;flex-direction:column;gap:8px;align-items:flex-start;flex:1;min-width:0}
+.fx-portbtns .btn{white-space:normal;text-align:left}
 .fx-tabs button{border:1px solid #dcdcd8;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
 .fx-tabs button.add{border-style:dashed;color:var(--g)}
@@ -264,6 +278,7 @@ function pintarTabs(){
   $('#tabs').innerHTML=P.map((d,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}">${esc(nombreCorto(d,i))}</button>`).join('')+'<button type="button" class="add" data-add="1">+ Agregar propiedad</button>';
   $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.add){P.push(nuevo());cur=P.length-1;est('ok','Completá los datos de la propiedad '+P.length+' y agregá sus fotos.')}else cur=+b.dataset.i;cargarEditor()});
   $('#edTit').textContent='Propiedad '+(cur+1)+(P.length>1?' de '+P.length:'');
+  pintarPortada();
   $('#bIzq').disabled=cur===0;$('#bDer').disabled=cur===P.length-1;
 }
 $('#bIzq').onclick=()=>{if(cur>0){[P[cur-1],P[cur]]=[P[cur],P[cur-1]];cur--;cargarEditor()}};
@@ -271,7 +286,16 @@ $('#bDer').onclick=()=>{if(cur<P.length-1){[P[cur+1],P[cur]]=[P[cur],P[cur+1]];c
 $('#bQuitar').onclick=e=>{const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='Quitar'},3000);return}
   b.dataset.c='';b.textContent='Quitar';P.splice(cur,1);if(!P.length){cerrarEditor();return}cur=Math.max(0,cur-1);cargarEditor()};
 CAMPOS.forEach(k=>$('#f_'+k).addEventListener('input',()=>{const d=D();if(!d)return;d[k]=$('#f_'+k).value;if(k==='dir'||k==='zona'){if(!d.geoManual){d.lat=d.lng=null}programarGeo()}if(k==='dir'||k==='titulo')pintarTabs();render()}));
-function cerrarEditor(){$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;P=[];cur=0;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus()}
+/* ---------- Portada (cuando hay varias propiedades) ---------- */
+const PORT_DEF='Tu próximo hogar';let PORT={titulo:'',foto:''};
+const tituloPortada=()=>PORT.titulo.trim()||PORT_DEF;
+function pintarPortada(){$('#portBox').hidden=P.length<2;if(document.activeElement!==$('#f_portTit'))$('#f_portTit').value=PORT.titulo;
+  const pv=$('#portPrev');pv.style.backgroundImage=PORT.foto?`url("${PORT.foto}")`:'';pv.classList.toggle('on',!!PORT.foto);$('#portQuitar').hidden=!PORT.foto}
+$('#f_portTit').addEventListener('input',()=>{PORT.titulo=$('#f_portTit').value;render()});
+$('#portFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image'))return;
+  try{PORT.foto=await comprimir(f,1600)}catch(err){est('err','No pude abrir esa imagen. Probá con otra (JPG o PNG).');return}pintarPortada();render()});
+$('#portQuitar').onclick=()=>{PORT.foto='';pintarPortada();render()};
+function cerrarEditor(){PORT={titulo:'',foto:''};$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;P=[];cur=0;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus()}
 $('#bVolver').onclick=()=>{if(history.state&&history.state.ficha)history.back();else cerrarEditor()};
 window.addEventListener('popstate',()=>{if(!$('#editor').hidden)cerrarEditor()});
 $('#bManual').onclick=()=>{P.push(nuevo());cur=P.length-1;est('ok','Completá los datos y agregá las fotos (arrastrándolas o con Ctrl+V).');cargarEditor();setTimeout(()=>$('#editor').scrollIntoView({behavior:'smooth',block:'start'}),200)};
@@ -469,10 +493,11 @@ function cierre(a,unica){const d=unica;
 function portadaGeneral(a){const n=P.length;const f=P.map(d=>d.fotos[0]).slice(0,6);const cols=f.length>4?3:2,rows=Math.ceil(f.length/cols);const hh=Math.floor((693-420-74-8)/Math.max(rows,1))-4;
   const fecha=new Date().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
   return `<div class="pg fixed">
-    <div style="background:${a.color};height:420px;color:#fff;padding:34px 26px;display:flex;flex-direction:column;justify-content:flex-end">
-      <div style="font-size:12px;letter-spacing:2px;font-weight:800;opacity:.8">SELECCIÓN DE PROPIEDADES</div>
-      <div style="font-size:40px;font-weight:800;line-height:1.05;margin-top:10px">${n} propiedades<br>seleccionadas</div>
-      <div style="font-size:16px;opacity:.85;margin-top:10px">${fecha}</div>
+    <div style="position:relative;overflow:hidden;background:${a.color};height:420px;color:#fff;padding:34px 26px;display:flex;flex-direction:column;justify-content:flex-end">
+      ${PORT.foto?`<img src="${esc(PORT.foto)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.18) 40%,${a.color} 100%)"></div>`:''}
+      <div style="position:relative;font-size:12px;letter-spacing:2px;font-weight:800;opacity:.9;${PORT.foto?'text-shadow:0 1px 6px rgba(0,0,0,.4)':''}">SELECCIÓN DE PROPIEDADES</div>
+      <div style="position:relative;font-size:40px;font-weight:800;line-height:1.05;margin-top:10px;${PORT.foto?'text-shadow:0 2px 12px rgba(0,0,0,.45)':''}">${esc(tituloPortada())}</div>
+      <div style="position:relative;font-size:16px;opacity:.9;margin-top:10px">${n} propiedades · ${fecha}</div>
     </div>
     <div class="p-mosaic" style="grid-template-columns:repeat(${cols},1fr)">${f.map((u,i)=>`<div style="height:${hh}px">${u?`<img src="${esc(u)}" referrerpolicy="no-referrer" alt="">`:''}<span class="p-fnum" style="background:${a.color};left:6px;top:6px">${i+1}</span></div>`).join('')}</div>
     ${strip(a)}
@@ -504,6 +529,7 @@ const absUrl=u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.href).href:u
 $('#l_ok').onclick=async()=>{const id=$('#l_modo').value,nom=$('#l_nom').value.trim();
   if(!id&&!nom){$('#l_err').hidden=false;$('#l_err').textContent='Escribí el nombre del cliente.';return}
   const a=agente();const data={agente:{nombre:a.nombre,oficina:a.oficina,tel:a.tel,mail:a.mail,foto:absUrl(a.foto),color:a.color},
+    ...(P.length>1?{titulo:tituloPortada(),portada:PORT.foto||''}:{}),
     props:P.map(d=>({op:d.op,tipo:d.tipo,titulo:d.titulo,dir:d.dir,zona:d.zona,precio:d.precio,exp:d.exp,cub:d.cub,tot:d.tot,amb:d.amb,dorm:d.dorm,banos:d.banos,coch:d.coch,ant:d.ant,or:d.or,desc:d.desc,extra:d.extra,fotos:d.fotos.map(absUrl),lat:d.lat,lng:d.lng}))};
   $('#l_ok').disabled=true;$('#l_ok').textContent='Guardando…';$('#l_err').hidden=true;
   try{const r=await fetch(SEL_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,nombre:nom,data})});
@@ -522,7 +548,7 @@ $('#p_cancel').onclick=()=>$('#mPdf').hidden=true;
 $('#p_ok').onclick=()=>{$('#mPdf').hidden=true;
   let r=document.querySelector('.print-root');if(!r){r=document.createElement('div');r.className='print-root';r.style.display='none';document.body.appendChild(r)}
   $('#doc').innerHTML='';r.innerHTML=html();
-  const d=P[0];const base=P.length===1?'Ficha '+[d.dir,(d.zona||'').split(',')[0]].filter(Boolean).join(' '):'Propiedades seleccionadas '+new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
+  const d=P[0];const base=P.length===1?'Ficha '+[d.dir,(d.zona||'').split(',')[0]].filter(Boolean).join(' '):tituloPortada()+' '+new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
   const nom=base.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s-]/g,'').replace(/\s+/g,' ').trim();
   const t=document.title;document.title=nom;
   const imgs=[...r.querySelectorAll('img')];
