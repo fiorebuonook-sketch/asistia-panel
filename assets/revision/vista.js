@@ -8,9 +8,11 @@
   R.setProperty('--c', V); R.setProperty('--o', O); R.setProperty('--o2', '#e2c88f');
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (x) { return Math.round(x).toLocaleString('es-AR'); };
-  var mon = P.moneda === '$' ? '$' : 'USD';
-  var plata = function (x, m) { return (m || mon) + ' ' + fmt(x); };
-  var ppm = function (o) { return o.precio > 0 && o.sup > 0 && (o.moneda || 'USD') === (P.moneda || 'USD') ? o.precio / o.sup : null; };
+  var monP = P.moneda === '$' ? '$' : 'USD', mon = D.sugMoneda === '$' || D.sugMoneda === 'USD' ? D.sugMoneda : monP, TC = +D.tc > 0 ? +D.tc : null;
+  var conv = function (x, m) { m = m === '$' ? '$' : 'USD'; if (!(x > 0)) return null; if (m === mon) return x; if (!TC) return null; return m === 'USD' ? x * TC : x / TC; };
+  var mezcla = TC && (monP !== mon || (D.comps || []).some(function (c) { return c.precio > 0 && (c.moneda === '$' ? '$' : 'USD') !== mon; }));
+  var plata = function (x, m) { return (m || mon) + ' ' + fmt(x); }, plataM = function (x) { return mon + ' ' + (x < 100 ? x.toFixed(1).replace('.', ',') : fmt(x)); };
+  var ppm = function (o) { var v = conv(o.precio, o.moneda); return v && o.sup > 0 ? v / o.sup : null; };
   var prom = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
   var oficina = A.oficina || 'Veltri Propiedades', pal = oficina.split(' ');
   var brand = '<div class="brand">' + esc(pal[0].toUpperCase()) + (pal.length > 1 ? '<span>' + esc(pal.slice(1).join(' ').toUpperCase()) + '</span>' : '') + '</div>';
@@ -30,7 +32,7 @@
 
   /* 1. Tu publicación */
   var k = [];
-  if (P.precio > 0) k.push([plata(P.precio), ALQ ? 'alquiler mensual publicado' : 'precio publicado']);
+  if (P.precio > 0) k.push([plata(P.precio, monP), ALQ ? 'alquiler mensual publicado' : 'precio publicado']);
   if (P.sup > 0) k.push([fmt(P.sup) + ' m²', 'superficie']);
   if (P.dias > 0) k.push([fmt(P.dias), P.dias === 1 ? 'día publicada' : 'días publicada']);
   if (P.vis > 0) k.push([fmt(P.vis), 'visualizaciones']);
@@ -56,8 +58,8 @@
     var mx = Math.max.apply(0, filas.map(function (f) { return f.v; }));
     h += '<section class="sec" id="mercado"><div class="h">' + nro() + 'EL MERCADO</div><div class="h2">Tu precio contra las propiedades parecidas</div>' +
       '<p class="lead">Comparamos el <b>precio por metro cuadrado</b>: es la forma más justa de comparar propiedades de distinto tamaño.</p><div class="bars">' +
-      filas.sort(function (a, b) { return b.v - a.v; }).map(function (f) { return '<div class="bar' + (f.yo ? ' yo' : '') + '"><div class="t"><span>' + esc(f.t) + '</span><b>' + plata(f.v) + '/m²</b></div><div class="r"><i style="width:' + Math.max(4, f.v / mx * 100) + '%"></i></div></div>'; }).join('') +
-      '</div><p class="prom">Promedio de los comparables: <b>' + plata(pC) + '/m²</b></p>';
+      filas.sort(function (a, b) { return b.v - a.v; }).map(function (f) { return '<div class="bar' + (f.yo ? ' yo' : '') + '"><div class="t"><span>' + esc(f.t) + '</span><b>' + plataM(f.v) + '/m²</b></div><div class="r"><i style="width:' + Math.max(4, f.v / mx * 100) + '%"></i></div></div>'; }).join('') +
+      '</div><p class="prom">Promedio de los comparables: <b>' + plataM(pC) + '/m²</b></p>';
     if (dif != null) {
       var orden = ppmC.concat([ppmP]).sort(function (a, b) { return b - a; }).indexOf(ppmP) + 1;
       h += '<div class="dest">' + (dif > 3 ? 'Hoy tu propiedad está publicada <b>un ' + Math.round(dif) + ' % por encima</b> del promedio de la zona.' : dif < -3 ? 'Hoy tu propiedad está publicada <b>un ' + Math.round(-dif) + ' % por debajo</b> del promedio de la zona.' : 'Hoy tu propiedad está publicada <b>en línea</b> con el promedio de la zona.') +
@@ -74,7 +76,7 @@
     C.forEach(function (c, i) {
       var v = ppm(c), ch = [];
       if (c.sup > 0) ch.push([fmt(c.sup), 'm²']);
-      if (v) ch.push([plata(v, c.moneda), 'por m²']);
+      if (v) ch.push([plataM(v), 'por m²']);
       if (c.dias > 0) ch.push([fmt(c.dias), 'días publicada']);
       if (c.vis > 0) ch.push([fmt(c.vis), 'visualizaciones']);
       if (tieneLL(P) && tieneLL(c)) ch.push([distTxt(dist(P, c)), 'de tu propiedad']);
@@ -95,18 +97,18 @@
 
   /* 5. Propuesta */
   if (sug) {
-    var baja = P.precio > 0 ? P.precio - sug : 0, pb = P.precio > 0 ? baja / P.precio * 100 : 0, ppmS = P.sup > 0 ? sug / P.sup : null;
+    var pAct = conv(P.precio, monP), baja = pAct ? pAct - sug : 0, pb = pAct ? baja / pAct * 100 : 0, ppmS = P.sup > 0 ? sug / P.sup : null;
     var res = [];
     if (ppmS && pC) {
       var dS = (ppmS / pC - 1) * 100;
-      res.push('Queda a ' + plata(ppmS) + '/m², ' + (dS > 3 ? 'un ' + Math.round(dS) + ' % arriba del promedio' : dS < -3 ? 'un ' + Math.round(-dS) + ' % debajo del promedio' : 'en línea con el promedio') + ' de los comparables.');
+      res.push('Queda a ' + plataM(ppmS) + '/m², ' + (dS > 3 ? 'un ' + Math.round(dS) + ' % arriba del promedio' : dS < -3 ? 'un ' + Math.round(-dS) + ' % debajo del promedio' : 'en línea con el promedio') + ' de los comparables.');
       var masBar = ppmC.filter(function (x) { return x > ppmS; }).length;
       if (masBar) res.push('Pasa a estar más conveniente que ' + masBar + ' de las ' + ppmC.length + ' propiedades que compiten con la tuya.');
     }
     res.push(ALQ ? 'Aparece en más búsquedas filtradas por precio y genera más consultas y visitas, para alquilarla antes.' : 'Aparece en más búsquedas filtradas por precio y genera más consultas y visitas.');
     h += '<section class="sec" id="propuesta"><div class="h">' + nro() + 'LA PROPUESTA</div><div class="h2">' + (ALQ ? 'Nuestro alquiler sugerido' : 'Nuestro precio sugerido') + '</div><div class="prop">' +
-      (P.precio > 0 ? '<div class="a"><span>' + (ALQ ? 'ALQUILER ACTUAL' : 'PRECIO ACTUAL') + '</span><s>' + plata(P.precio) + '</s></div>' : '') +
-      '<div class="b"><span>' + (ALQ ? 'ALQUILER SUGERIDO' : 'PRECIO SUGERIDO') + '</span><strong>' + plata(sug) + (ALQ ? '<small> por mes</small>' : '') + '</strong>' + (baja > 0 ? '<p>Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).</p>' : '') + '</div></div>' +
+      (P.precio > 0 ? '<div class="a"><span>' + (ALQ ? 'ALQUILER ACTUAL' : 'PRECIO ACTUAL') + '</span><s>' + plata(P.precio, monP) + '</s>' + (monP !== mon && pAct ? '<small class="eq">equivale a ' + plata(pAct) + '</small>' : '') + '</div>' : '') +
+      '<div class="b"><span>' + (ALQ ? 'ALQUILER SUGERIDO' : 'PRECIO SUGERIDO') + '</span><strong>' + plata(sug) + (ALQ ? '<small> por mes</small>' : '') + '</strong>' + (baja > 0 ? '<p>Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).</p>' : '') + (monP !== mon ? '<p>Proponemos publicarla en ' + (mon === '$' ? 'pesos' : 'dólares') + '.</p>' : '') + '</div></div>' + (mezcla ? '<p class="tc">Para comparar pasamos los precios a ' + (mon === '$' ? 'pesos' : 'dólares') + ' con el <b>dólar blue a $ ' + fmt(TC) + '</b>' + (D.tcFecha ? ' (cotización del ' + new Date(D.tcFecha).toLocaleDateString('es-AR') + ')' : '') + '. <a href="https://dolarhoy.com/cotizaciondolarblue" target="_blank" rel="noopener">Ver la cotización de hoy en DolarHoy →</a></p>' : '') +
       '<div class="res">' + res.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + '</div>' +
       (T.mensaje ? '<div class="msg">' + esc(T.mensaje) + '</div>' : '') + '</section>';
   } else if (T.mensaje) h += '<section class="sec"><div class="msg">' + esc(T.mensaje) + '</div></section>';
