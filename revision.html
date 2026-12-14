@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612141131">
-<script src="assets/historial.js?v=202612141131"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612141141">
+<script src="assets/historial.js?v=202612141141"></script>
 
 </head>
 <body>
@@ -56,7 +56,7 @@
       <section class="card rv-c">
         <h2><span>1</span>La propiedad</h2>
         <div class="rv-row"><label class="rv-l">Agente<select id="ag"></select></label><label class="rv-l">Operación<select id="op"><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></label></div>
-        <label class="rv-l">Link de la publicación (Zonaprop o veltripropiedades.com.ar)
+        <label class="rv-l">Link de la publicación (Zonaprop, Veltri o Adinco)
           <span class="rv-lr"><input id="pLink" placeholder="https://www.zonaprop.com.ar/propiedades/..."><button class="btn pri" id="pTraer" type="button">Traer datos</button></span></label>
         <div id="pEst"></div>
         <label class="rv-l">O usá un ACM que ya le hiciste<span class="rv-lr"><select id="acmSel"><option value="">Elegí un ACM…</option></select><button class="btn" id="acmUsar" type="button">Usar</button></span></label>
@@ -70,7 +70,7 @@
 
       <section class="card rv-c">
         <h2><span>2</span>Comparables</h2>
-        <p class="rv-h">Pegá los links de Zonaprop o de veltripropiedades.com.ar (uno por renglón) o buscalos. Los de Argenprop y RE/MAX quedan con su link para completarlos a mano. Cada comparable lleva su link real para que el propietario pueda verlo.</p>
+        <p class="rv-h">Pegá los links de Zonaprop, Veltri o Adinco (uno por renglón) o buscalos. Los de Argenprop y RE/MAX quedan con su link para completarlos a mano. Cada comparable lleva su link real para que el propietario pueda verlo.</p>
         <textarea id="cLinks" rows="3" placeholder="https://www.zonaprop.com.ar/propiedades/...&#10;https://www.zonaprop.com.ar/propiedades/..."></textarea>
         <div class="rv-b"><button class="btn pri" id="cTraer" type="button">Traer todos</button><button class="btn" id="cBuscar" type="button">Buscar comparables en Zonaprop</button><button class="btn" id="cMano" type="button">+ Agregar a mano</button></div>
         <div id="cEst"></div>
@@ -353,13 +353,15 @@ function leer(o, link) {
   const nb = L.neighborhood, barrio = typeof nb === 'string' ? nb : (nb && (nb.name || nb.label)) || '';
   return { dir: String(L.streetAddress || (p.location && p.location.address) || '').trim(), zona: String(barrio).trim(), moneda: pm && pm[1] === '$' ? '$' : 'USD', precio: pm ? num(pm[2]) : null, sup: num(m2(/m².*tot/i) || m2(/m².*cub/i)), dias, vis: vis ? num(vis) : null, foto: fotos[0] || '', fotos, link: limpio(p.url || o.url || link), lat: la != null ? +la : null, lng: lo != null ? +lo : null };
 }
-const esVeltri = l => /^https?:\/\/(www\.)?veltripropiedades\.com\.ar\/propiedad\//i.test(l);
-const errLink = l => esVeltri(l) ? '' : /remax\.com\.ar/i.test(l) ? 'RE/MAX no deja leer sus avisos: completalo a mano.' : /argenprop\.com/i.test(l) ? 'Argenprop no deja leer sus avisos: completalo a mano.' : !/zonaprop\.com\.ar/i.test(l) ? 'Solo puedo leer avisos de Zonaprop y de Veltri: completalo a mano.' : '';
+const esVeltri = l => /^https?:\/\/((www\.)?veltripropiedades\.com\.ar\/propiedad\/|propiedades\.adinco\.net\/aviso\/)/i.test(l);
+const errLink = l => esVeltri(l) ? '' : /remax\.com\.ar/i.test(l) ? 'RE/MAX no deja leer sus avisos: completalo a mano.' : /argenprop\.com/i.test(l) ? 'Argenprop no deja leer sus avisos: completalo a mano.' : !/zonaprop\.com\.ar/i.test(l) ? 'Solo puedo leer avisos de Zonaprop, Veltri y Adinco: completalo a mano.' : '';
 async function traerUno(l) {
   if (esVeltri(l)) {
-    let r; try { r = await fetch(SERV + '/api/leer?url=' + encodeURIComponent(l.replace(/^http:/, 'https:'))); } catch (e) { throw new Error('No me pude conectar para leer el aviso de Veltri.'); }
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No pude leer el aviso de Veltri.');
-    delete j.titulo; delete j.amb; j.fotos = j.foto ? [j.foto] : []; return j;
+    let r; try { r = await fetch(SERV + '/api/leer?url=' + encodeURIComponent(l.replace(/^http:/, 'https:'))); } catch (e) { throw new Error('No me pude conectar para leer el aviso.'); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No pude leer el aviso.');
+    const d = {}; ['dir', 'zona', 'moneda', 'precio', 'sup', 'dias', 'vis', 'foto', 'lat', 'lng', 'link', 'op'].forEach(k => d[k] = j[k] != null ? j[k] : null);
+    if (d.op) d.op = d.op === 'venta' ? 'venta' : 'alquiler';
+    d.fotos = (j.fotos && j.fotos.length ? j.fotos : j.foto ? [j.foto] : []).slice(0, 12); return d;
   }
   const id = (l.match(/-(\d{6,})\.html/) || [])[1]; const it = await apify({ startUrls: [{ url: l }], maxItems: 1 }, 170);
   const o = it.find(x => !id || String(x.listingId || x.postingId || '') === id) || it[0]; if (!o) throw new Error('Zonaprop no devolvió datos para este aviso.');
@@ -367,7 +369,7 @@ async function traerUno(l) {
 }
 $('pTraer').onclick = async () => {
   const l = limpio($('pLink').value); const err = l ? errLink(l) : 'Pegá primero el link.'; if (err) { est('pEst', 'err', esc(err)); return; }
-  $('pTraer').disabled = true; est('pEst', 'load', esVeltri(l) ? 'Leyendo el aviso de Veltri…' : 'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'); const r0 = R;
+  $('pTraer').disabled = true; est('pEst', 'load', esVeltri(l) ? 'Leyendo el aviso…' : 'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'); const r0 = R;
   try {
     const d = await traerUno(l); if (r0 !== R) return; const P = R.prop;
     ponerOp(d.op || (esAlq(l) ? 'alquiler' : 'venta'));
@@ -465,7 +467,7 @@ function datos() {
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141131')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141131')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141141')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141141')}"><\/script></body></html>`;
 }, 350); }
 function cambio() { recalcular(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
 
