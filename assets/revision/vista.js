@@ -28,7 +28,7 @@
   var hayMapa = tieneLL(P) || C.some(tieneLL);
   var an = String(T.analisis || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
   var num = 0, nro = function () { num++; return (num < 10 ? '0' : '') + num + ' · '; };
-  h += '<nav class="tabs"><a href="#publicacion" class="on">Tu publicación</a>' + (pC ? '<a href="#mercado">El mercado</a>' : '') + (C.length ? '<a href="#comparables">Comparables</a>' : '') + (an.length ? '<a href="#analisis">Análisis</a>' : '') + (sug ? '<a href="#propuesta">Propuesta</a>' : '') + '<a href="#contacto">Contacto</a></nav>';
+  h += '<nav class="tabs"><a href="#publicacion" class="on">Tu publicación</a>' +(C.length ? '<a href="#comparables">Comparables</a>' : '') + (an.length ? '<a href="#analisis">Análisis</a>' : '') + (sug ? '<a href="#propuesta">Propuesta</a>' : '') + '<a href="#contacto">Contacto</a></nav>';
 
   /* 1. Tu publicación */
   var k = [];
@@ -50,8 +50,8 @@
   }
   h += '</section>';
 
-  /* 2. El mercado */
-  if (pC) {
+  /* 2. El mercado (desactivado a pedido: no se muestran las barras de precio por m²) */
+  if (false && pC) {
     var filas = [];
     if (ppmP) filas.push({ t: 'Tu propiedad', v: ppmP, yo: 1 });
     C.forEach(function (c, i) { var v = ppm(c); if (v) filas.push({ t: (i + 1) + '. ' + (c.dir || 'Comparable ' + (i + 1)), v: v }); });
