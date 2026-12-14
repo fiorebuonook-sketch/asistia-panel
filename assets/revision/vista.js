@@ -2,7 +2,7 @@
 (function () {
   var D = JSON.parse(document.getElementById('data').textContent);
   var A = D.agente || {}, P = D.prop || {}, C = (D.comps || []).filter(function (c) { return c.precio > 0 || c.dir; });
-  var T = D.textos || {};
+  var T = D.textos || {}, ALQ = D.op === 'alquiler', gente = ALQ ? 'interesados' : 'compradores';
   var V = A.color || '#0e3430', O = '#b38a42';
   var R = document.documentElement.style;
   R.setProperty('--c', V); R.setProperty('--o', O); R.setProperty('--o2', '#e2c88f');
@@ -22,7 +22,7 @@
   var ppmP = ppm(P), ppmC = C.map(ppm).filter(function (x) { return x; }), pC = ppmC.length ? prom(ppmC) : null;
   var dif = ppmP && pC ? (ppmP / pC - 1) * 100 : null;
   var sug = D.sugerido > 0 ? D.sugerido : null;
-  var h = '<header class="hero">' + brand + '<small>REVISIÓN DE PRECIO</small><h1>' + esc(P.dir || 'Tu propiedad') + '</h1>' + (P.zona ? '<div class="z">' + esc(P.zona) + '</div>' : '') + '<div class="fecha">' + esc(fecha) + '</div></header>';
+  var h = '<header class="hero">' + brand + '<small>' + (ALQ ? 'REVISIÓN DEL ALQUILER' : 'REVISIÓN DE PRECIO') + '</small><h1>' + esc(P.dir || 'Tu propiedad') + '</h1>' + (P.zona ? '<div class="z">' + esc(P.zona) + '</div>' : '') + '<div class="fecha">' + esc(fecha) + '</div></header>';
   var hayMapa = tieneLL(P) || C.some(tieneLL);
   var an = String(T.analisis || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
   var num = 0, nro = function () { num++; return (num < 10 ? '0' : '') + num + ' · '; };
@@ -30,7 +30,7 @@
 
   /* 1. Tu publicación */
   var k = [];
-  if (P.precio > 0) k.push([plata(P.precio), 'precio publicado']);
+  if (P.precio > 0) k.push([plata(P.precio), ALQ ? 'alquiler mensual publicado' : 'precio publicado']);
   if (P.sup > 0) k.push([fmt(P.sup) + ' m²', 'superficie']);
   if (P.dias > 0) k.push([fmt(P.dias), P.dias === 1 ? 'día publicada' : 'días publicada']);
   if (P.vis > 0) k.push([fmt(P.vis), 'visualizaciones']);
@@ -44,7 +44,7 @@
     var vd = P.vis / P.dias, nv = vd > 8 ? ['Interés alto', '#1f8a2e', '#e3f3e6'] : vd >= 5 ? ['Interés medio', '#a7820f', '#faf1d6'] : ['Interés bajo', '#c0392b', '#fbe9e7'];
     var vt = vd.toFixed(1).replace('.', ',');
     h += '<div class="sem" style="background:' + nv[2] + '"><i style="background:' + nv[1] + '"></i><p><b style="color:' + nv[1] + '">' + nv[0] + ':</b> ' + vt + ' visualizaciones por día. ' +
-      (vd < 5 ? 'Los compradores ven la propiedad en el listado, pero pocos entran a mirarla: es la señal típica de un precio por encima del mercado.' : vd <= 8 ? 'Hay interés, pero no alcanza para convertirse en visitas y ofertas.' : 'La propiedad llama la atención; si no llegan ofertas, el precio es lo que frena la decisión.') + '</p></div>';
+      (vd < 5 ? 'Los ' + gente + ' ven la propiedad en el listado, pero pocos entran a mirarla: es la señal típica de un precio por encima del mercado.' : vd <= 8 ? 'Hay interés, pero no alcanza para convertirse en visitas y ofertas.' : 'La propiedad llama la atención; si no llegan ofertas, el precio es lo que frena la decisión.') + '</p></div>';
   }
   h += '</section>';
 
@@ -91,7 +91,7 @@
 
   /* 4. Qué ve el comprador */
   var cv = String(T.comprador || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-  if (cv.length) h += '<section class="sec"><div class="h">' + nro() + 'EL COMPRADOR</div><div class="h2">Qué mira el que busca comprar</div><ul class="lst">' + cv.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></section>';
+  if (cv.length) h += '<section class="sec"><div class="h">' + nro() + (ALQ ? 'EL INTERESADO' : 'EL COMPRADOR') + '</div><div class="h2">' + (ALQ ? 'Qué mira el que busca alquilar' : 'Qué mira el que busca comprar') + '</div><ul class="lst">' + cv.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></section>';
 
   /* 5. Propuesta */
   if (sug) {
@@ -103,17 +103,17 @@
       var masBar = ppmC.filter(function (x) { return x > ppmS; }).length;
       if (masBar) res.push('Pasa a estar más conveniente que ' + masBar + ' de las ' + ppmC.length + ' propiedades que compiten con la tuya.');
     }
-    res.push('Aparece en más búsquedas filtradas por precio y genera más consultas y visitas.');
-    h += '<section class="sec" id="propuesta"><div class="h">' + nro() + 'LA PROPUESTA</div><div class="h2">Nuestro precio sugerido</div><div class="prop">' +
-      (P.precio > 0 ? '<div class="a"><span>PRECIO ACTUAL</span><s>' + plata(P.precio) + '</s></div>' : '') +
-      '<div class="b"><span>PRECIO SUGERIDO</span><strong>' + plata(sug) + '</strong>' + (baja > 0 ? '<p>Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).</p>' : '') + '</div></div>' +
+    res.push(ALQ ? 'Aparece en más búsquedas filtradas por precio y genera más consultas y visitas, para alquilarla antes.' : 'Aparece en más búsquedas filtradas por precio y genera más consultas y visitas.');
+    h += '<section class="sec" id="propuesta"><div class="h">' + nro() + 'LA PROPUESTA</div><div class="h2">' + (ALQ ? 'Nuestro alquiler sugerido' : 'Nuestro precio sugerido') + '</div><div class="prop">' +
+      (P.precio > 0 ? '<div class="a"><span>' + (ALQ ? 'ALQUILER ACTUAL' : 'PRECIO ACTUAL') + '</span><s>' + plata(P.precio) + '</s></div>' : '') +
+      '<div class="b"><span>' + (ALQ ? 'ALQUILER SUGERIDO' : 'PRECIO SUGERIDO') + '</span><strong>' + plata(sug) + (ALQ ? '<small> por mes</small>' : '') + '</strong>' + (baja > 0 ? '<p>Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).</p>' : '') + '</div></div>' +
       '<div class="res">' + res.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + '</div>' +
       (T.mensaje ? '<div class="msg">' + esc(T.mensaje) + '</div>' : '') + '</section>';
   } else if (T.mensaje) h += '<section class="sec"><div class="msg">' + esc(T.mensaje) + '</div></section>';
 
   /* 6. Contacto */
   var tel = String(A.tel || '').replace(/\D/g, '');
-  var wa = tel.length >= 8 ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent('Hola ' + String(A.nombre || '').split(' ')[0] + ', vi la revisión de precio de ' + (P.dir || 'mi propiedad') + '.') : '';
+  var wa = tel.length >= 8 ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent('Hola ' + String(A.nombre || '').split(' ')[0] + ', vi la ' + (ALQ ? 'revisión del alquiler' : 'revisión de precio') + ' de ' + (P.dir || 'mi propiedad') + '.') : '';
   h += '<section class="sec" id="contacto"><div class="h">TU ASESORA</div><div class="ag">' + (A.foto ? '<img src="' + esc(A.foto) + '" alt="">' : '') + '<div><b>' + esc(A.nombre || '') + '</b><div class="o">' + esc(oficina) + '</div>' +
     (A.tel ? '<a href="tel:' + esc(String(A.tel).replace(/[^\d+]/g, '')) + '">' + esc(A.tel) + '</a>' : '') + (A.mail ? '<a href="mailto:' + esc(A.mail) + '">' + esc(A.mail) + '</a>' : '') + '</div></div>' +
     (wa ? '<a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">Escribime por WhatsApp</a>' : '') +
