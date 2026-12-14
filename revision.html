@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612141122">
-<script src="assets/historial.js?v=202612141122"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612141131">
+<script src="assets/historial.js?v=202612141131"></script>
 
 </head>
 <body>
@@ -79,6 +79,9 @@
 
       <section class="card rv-c">
         <h2><span>3</span>La propuesta</h2>
+        <div class="rv-row"><label class="rv-l">Moneda del precio sugerido<select id="sugMon"><option value="">La misma de la publicación</option><option value="USD">Dólares (USD)</option><option value="$">Pesos ($)</option></select></label>
+          <label class="rv-l">Dólar blue (para pasar de una moneda a otra)<span class="rv-lr"><input id="tc" inputmode="numeric" placeholder="Cotización"><button class="btn" id="tcRe" type="button" title="Traer la cotización de hoy">↻ Hoy</button></span></label></div>
+        <div id="tcEst" class="rv-h"></div>
         <div class="rv-row"><label class="rv-l">Precio sugerido<input id="sug" inputmode="numeric"></label><div class="rv-calc" id="calc"></div></div>
         <button class="btn sm" id="sugRe" type="button">↻ Volver a calcular</button>
         <label class="rv-l">Análisis de la propiedad frente a los comparables (se escribe solo; podés cambiarlo o borrar lo que no quieras)<textarea id="tAn" rows="7" placeholder="Se escribe solo cuando la propiedad y los comparables tienen precio y m² en la misma moneda."></textarea></label>
@@ -168,6 +171,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 const aNum = v => { const s = String(v == null ? '' : v).replace(/[^\d.,]/g, ''); if (!s) return null; const m = s.match(/^(.*)[.,](\d{1,2})$/); const x = m ? parseFloat((m[1].replace(/[.,]/g, '') || '0') + '.' + m[2]) : parseFloat(s.replace(/[.,]/g, '')); return isFinite(x) && x > 0 ? x : null; };
 const fmt = x => x > 0 ? Math.round(x).toLocaleString('es-AR') : '';
+const fm2 = x => x > 0 && x < 100 ? x.toFixed(1).replace('.', ',') : fmt(x);
 const prom = a => a.reduce((x, y) => x + y, 0) / a.length;
 const limpio = l => String(l || '').trim().split('?')[0].split('#')[0];
 const ABS = p => new URL(p, location.href).href;
@@ -209,6 +213,7 @@ $('ag').innerHTML = AG.map(a => `<option value="${a.id}">${a.nombre.split(' ')[0
 const agente = () => AG.find(a => a.id === R.ag) || AG[0];
 function abrirRev(x) {
   R = x; R.prop = R.prop || {}; R.comps = R.comps || []; R.textos = R.textos || { comprador: COMPRADOR, mensaje: '' };
+  $('sugMon').value = R.sugMon || ''; $('tc').value = R.tc > 0 ? fmt(R.tc) : ''; pintarTc(); traerBlue(false);
   $('ag').value = R.ag; R.op = R.op || 'venta'; $('op').value = R.op; $('lPrecio').textContent = ALQ() ? 'Alquiler mensual publicado hoy' : 'Precio publicado hoy';
   document.querySelectorAll('[data-p]').forEach(el => { const v = R.prop[el.dataset.p]; el.value = el.dataset.n !== undefined ? ver(v) : (v || (el.tagName === 'SELECT' ? 'USD' : '')); });
   $('pLink').value = R.prop.link || ''; pintarGeoProp();
@@ -269,10 +274,15 @@ $('pFotos').onclick = e => { const im = e.target.closest('img'); if (!im) return
 const est = (id, t, m) => { $(id).className = t ? 'rv-est ' + t : ''; $(id).innerHTML = m || ''; };
 
 /* ---------- precio sugerido ---------- */
-function redondeo(v, mon) { const paso = mon === '$' ? (v >= 1e8 ? 1e6 : v >= 1e7 ? 1e5 : 1e4) : (v >= 1e6 ? 10000 : v >= 3e5 ? 5000 : 1000); return Math.max(paso, Math.round(v / paso) * paso); }
+function redondeo(v, mon) { const paso = mon === '$' ? (v >= 1e8 ? 1e6 : v >= 1e7 ? 1e5 : v >= 1e6 ? 1e4 : v >= 1e5 ? 5000 : 1000) : (v >= 1e6 ? 10000 : v >= 3e5 ? 5000 : v >= 2e4 ? 1000 : v >= 2000 ? 100 : 10); return Math.max(paso, Math.round(v / paso) * paso); }
+/* monedas: todo se compara en la moneda del precio sugerido, pasando con el dólar blue */
+const monM = x => x === '$' ? '$' : 'USD';
+const monBase = () => R.sugMon === '$' || R.sugMon === 'USD' ? R.sugMon : monM(R.prop.moneda);
+function conv(x, de) { const a = monBase(); de = monM(de); if (!(x > 0)) return null; if (de === a) return x; if (!(R.tc > 0)) return null; return de === 'USD' ? x * R.tc : x / R.tc; }
+const hayMezcla = () => R.tc > 0 && (monM(R.prop.moneda) !== monBase() || R.comps.some(c => c.precio > 0 && monM(c.moneda) !== monBase()));
 function calculo() {
-  const P = R.prop, mon = P.moneda || 'USD';
-  const v = R.comps.filter(c => (c.moneda || 'USD') === mon && c.precio > 0 && c.sup > 0).map(c => c.precio / c.sup).sort((a, b) => a - b);
+  const P = R.prop, mon = monBase();
+  const v = R.comps.filter(c => c.sup > 0 && conv(c.precio, c.moneda)).map(c => conv(c.precio, c.moneda) / c.sup).sort((a, b) => a - b);
   if (!(P.sup > 0) || !v.length) return null;
   const rec = v.length >= 4, p = prom(rec ? v.slice(1, -1) : v);
   return { n: v.length, ppm: p, rec, valor: redondeo(p * P.sup, mon), mon };
@@ -281,18 +291,28 @@ function recalcular() {
   const c = calculo(), m = c ? (c.mon === '$' ? '$ ' : 'USD ') : '';
   if (!R.sugEdit) R.sugerido = c ? c.valor : null;
   if (document.activeElement !== $('sug')) $('sug').value = fmt(R.sugerido);
-  const P = R.prop, baja = P.precio > 0 && R.sugerido > 0 ? (1 - R.sugerido / P.precio) * 100 : null;
-  $('calc').innerHTML = c ? `Promedio de ${c.n === 1 ? 'el comparable' : 'los ' + c.n + ' comparables'}${c.rec ? ' (sin el más caro ni el más barato)' : ''}: <b>${m}${fmt(c.ppm)}/m²</b> × ${fmt(P.sup)} m² = ${m}${fmt(c.ppm * P.sup)}.` + (baja != null ? `<br>Baja propuesta: <b>${baja.toFixed(1).replace('.', ',')} %</b>.` : '')
+  const P = R.prop, act = conv(P.precio, P.moneda), baja = act && R.sugerido > 0 ? (1 - R.sugerido / act) * 100 : null;
+  $('calc').innerHTML = c ? `Promedio de ${c.n === 1 ? 'el comparable' : 'los ' + c.n + ' comparables'}${c.rec ? ' (sin el más caro ni el más barato)' : ''}: <b>${m}${fm2(c.ppm)}/m²</b> × ${fmt(P.sup)} m² = ${m}${fmt(c.ppm * P.sup)}.` + (baja != null ? `<br>Baja propuesta: <b>${baja.toFixed(1).replace('.', ',')} %</b>${monM(P.moneda) !== c.mon ? ' (el precio actual equivale a ' + m + fmt(act) + ')' : ''}.` : '') + (hayMezcla() ? `<br>Precios pasados a ${c.mon === '$' ? 'pesos' : 'dólares'} con el blue a $ ${fmt(R.tc)}.` : '')
     : faltaCalculo();
 }
 function faltaCalculo() {
-  const P = R.prop, mon = P.moneda || 'USD', mL = x => x === '$' ? 'pesos' : 'dólares';
-  const conDatos = R.comps.filter(c => c.precio > 0 && c.sup > 0), otra = conDatos.filter(c => (c.moneda || 'USD') !== mon);
+  const P = R.prop, mL = x => x === '$' ? 'pesos' : 'dólares';
+  const conDatos = R.comps.filter(c => c.precio > 0 && c.sup > 0), otra = conDatos.filter(c => monM(c.moneda) !== monBase());
   if (!(P.sup > 0)) return '<b style="color:#a32d2d">Falta completar los m² de la propiedad.</b>';
   if (!(P.precio > 0)) return '<b style="color:#a32d2d">Falta completar el ' + (ALQ() ? 'alquiler' : 'precio') + ' publicado de la propiedad.</b>';
-  if (conDatos.length && otra.length === conDatos.length) return '<b style="color:#a32d2d">La propiedad está en ' + mL(mon) + ' y los comparables en ' + mL(otra[0].moneda || 'USD') + '. Poné la misma moneda arriba, en «Moneda».</b>';
+  if (conDatos.length && otra.length === conDatos.length && !(R.tc > 0)) return '<b style="color:#a32d2d">Hay precios en ' + mL(monBase()) + ' y en ' + mL(monM(otra[0].moneda)) + ': completá la cotización del dólar blue para poder compararlos.</b>';
   return 'Se calcula solo cuando los comparables tengan precio y m².';
 }
+async function traerBlue(forzar) {
+  if (R.tc > 0 && !forzar) return; const r0 = R; $('tcEst').textContent = 'Buscando la cotización del dólar blue…';
+  try { const r = await fetch('https://dolarapi.com/v1/dolares/blue'); const j = await r.json(); if (!(+j.venta > 0)) throw 0;
+    if (r0 !== R) return; R.tc = +j.venta; R.tcFecha = j.fechaActualizacion || new Date().toISOString(); $('tc').value = fmt(R.tc); pintarTc(); cambio(); }
+  catch (e) { $('tcEst').textContent = 'No pude traer la cotización: escribila a mano.'; }
+}
+function pintarTc() { $('tcEst').textContent = R.tc > 0 ? (R.tcFecha ? 'Dólar blue (venta) del ' + new Date(R.tcFecha).toLocaleDateString('es-AR') + '. Podés cambiarlo a mano.' : 'Cotización cargada a mano.') : ''; }
+$('tc').oninput = () => { R.tc = aNum($('tc').value); R.tcFecha = null; pintarTc(); cambio(); };
+$('tcRe').onclick = () => traerBlue(true);
+$('sugMon').onchange = () => { R.sugMon = $('sugMon').value; R.sugEdit = false; cambio(); };
 
 /* ---------- comparables ---------- */
 const compVacio = () => ({ dir: '', moneda: 'USD', precio: null, sup: null, dias: null, vis: null, foto: '', link: '', lat: null, lng: null });
@@ -440,35 +460,40 @@ function datos() {
   return { tipo: 'revision', op: R.op || 'venta', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: a.mail, foto: ABS(a.foto), color: a.color },
     prop: { dir: P.dir || '', zona: P.zona || '', moneda: P.moneda || 'USD', precio: P.precio || null, sup: P.sup || null, dias: P.dias || null, vis: P.vis || null, consultas: P.consultas != null ? P.consultas : '', visitas: P.visitas != null ? P.visitas : '', foto: P.foto || '', link: P.link || '', lat: P.lat != null ? P.lat : null, lng: P.lng != null ? P.lng : null },
     comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng })),
-    sugerido: R.sugerido || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '' }, actualizado: new Date().toISOString() };
+    sugerido: R.sugerido || null, sugMoneda: monBase(), tc: R.tc > 0 ? R.tc : null, tcFecha: R.tcFecha || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '' }, actualizado: new Date().toISOString() };
 }
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141122')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141122')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141131')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141131')}"><\/script></body></html>`;
 }, 350); }
 function cambio() { recalcular(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
 
 /* ---------- análisis automático (se puede editar) ---------- */
 function analizar() {
-  const P = R.prop, mon = P.moneda || 'USD', m = mon === '$' ? '$ ' : 'USD ', dec1 = x => x.toFixed(1).replace('.', ',');
-  const C = R.comps.filter(c => (c.moneda || 'USD') === mon && c.precio > 0 && c.sup > 0);
-  if (!C.length || !(P.precio > 0) || !(P.sup > 0)) return '';
-  const pp = P.precio / P.sup, pc = C.map(c => c.precio / c.sup), avg = prom(pc), dif = (pp / avg - 1) * 100, L = [];
-  L.push(`Tu propiedad está publicada a ${m}${fmt(pp)} por m². El promedio de ${C.length === 1 ? 'la propiedad parecida' : 'las ' + C.length + ' propiedades parecidas'} que comparamos es ${m}${fmt(avg)} por m², así que hoy está ${Math.abs(dif) <= 3 ? 'en línea con el mercado' : 'un ' + Math.round(Math.abs(dif)) + ' % ' + (dif > 0 ? 'por encima' : 'por debajo') + ' del mercado'}.`);
+  const P = R.prop, mon = monBase(), m = mon === '$' ? '$ ' : 'USD ', dec1 = x => x.toFixed(1).replace('.', ',');
+  const sm = c => (monM(c.moneda) === '$' ? '$ ' : 'USD ') + fmt(c.precio);
+  const C = R.comps.filter(c => c.sup > 0 && conv(c.precio, c.moneda)).map(c => Object.assign({}, c, { pb: conv(c.precio, c.moneda) }));
+  const act = conv(P.precio, P.moneda);
+  if (!C.length || !act || !(P.sup > 0)) return '';
+  const pp = act / P.sup, pc = C.map(c => c.pb / c.sup), avg = prom(pc), dif = (pp / avg - 1) * 100, L = [];
+  L.push(`Tu propiedad está publicada a ${m}${fm2(pp)} por m². El promedio de ${C.length === 1 ? 'la propiedad parecida' : 'las ' + C.length + ' propiedades parecidas'} que comparamos es ${m}${fm2(avg)} por m², así que hoy está ${Math.abs(dif) <= 3 ? 'en línea con el mercado' : 'un ' + Math.round(Math.abs(dif)) + ' % ' + (dif > 0 ? 'por encima' : 'por debajo') + ' del mercado'}.`);
   const menos = pc.filter(x => x < pp).length;
   if (dif > 3 && C.length > 1) L.push(menos === C.length ? 'Es la más cara por metro cuadrado de todas las comparadas.' : `Es más cara por metro cuadrado que ${menos} de las ${C.length} comparadas.`);
-  const par = C.filter(c => Math.abs(c.sup - P.sup) <= Math.max(10, P.sup * .2) && c.precio < P.precio);
-  if (par.length) L.push(`${par.length === 1 ? 'Hay 1 propiedad de tamaño parecido publicada' : 'Hay ' + par.length + ' propiedades de tamaño parecido publicadas'} por menos plata${par.length > 3 ? ', por ejemplo' : ''}: ${par.slice(0, 3).map(c => (c.dir || 'sin dirección') + ' (' + fmt(c.sup) + ' m², ' + m + fmt(c.precio) + ')').join(', ')}. ${ALQ() ? 'El interesado' : 'El comprador'} que mira la tuya también ve ${par.length === 1 ? 'esa' : 'esas'}.`);
+  const par = C.filter(c => Math.abs(c.sup - P.sup) <= Math.max(10, P.sup * .2) && c.pb < act);
+  if (par.length) L.push(`${par.length === 1 ? 'Hay 1 propiedad de tamaño parecido publicada' : 'Hay ' + par.length + ' propiedades de tamaño parecido publicadas'} por menos plata${par.length > 3 ? ', por ejemplo' : ''}: ${par.slice(0, 3).map(c => (c.dir || 'sin dirección') + ' (' + fmt(c.sup) + ' m², ' + sm(c) + ')').join(', ')}. ${ALQ() ? 'El interesado' : 'El comprador'} que mira la tuya también ve ${par.length === 1 ? 'esa' : 'esas'}.`);
   if (P.lat != null) { const cc = C.filter(c => c.lat != null).map(c => ({ c, d: distM(P, c) })).sort((a, b) => a.d - b.d)[0];
-    if (cc && cc.d < 3000) L.push(`La más cercana, ${cc.c.dir || 'un comparable'} (a ${cc.d < 1000 ? Math.round(cc.d / 10) * 10 + ' m' : dec1(cc.d / 1000) + ' km'}), está publicada a ${m}${fmt(cc.c.precio / cc.c.sup)} por m².`); }
+    if (cc && cc.d < 3000) L.push(`La más cercana, ${cc.c.dir || 'un comparable'} (a ${cc.d < 1000 ? Math.round(cc.d / 10) * 10 + ' m' : dec1(cc.d / 1000) + ' km'}), está publicada a ${m}${fm2(cc.c.pb / cc.c.sup)} por m².`); }
   const cd = R.comps.filter(c => c.dias > 0).map(c => c.dias);
   if (P.dias > 0 && cd.length && P.dias > prom(cd) * 1.2) L.push(`Lleva ${fmt(P.dias)} días publicada, contra ${fmt(prom(cd))} días en promedio de las comparadas: cuanto más tiempo pasa, más pierde interés el aviso.`);
   const cv = R.comps.filter(c => c.vis > 0 && c.dias > 0).map(c => c.vis / c.dias);
   if (P.vis > 0 && P.dias > 0 && cv.length && P.vis / P.dias < prom(cv) * .85) L.push(`Recibe ${dec1(P.vis / P.dias)} visualizaciones por día; las comparadas, ${dec1(prom(cv))} en promedio. ${ALQ() ? 'Los interesados' : 'Los compradores'} la ven en el listado pero eligen entrar a otras.`);
   const n0 = v => v != null && v !== '';
   if (P.dias > 0 && n0(P.consultas) && n0(P.visitas)) L.push(`En ${fmt(P.dias)} días tuvo ${+P.consultas} ${+P.consultas === 1 ? 'consulta' : 'consultas'} y ${+P.visitas} ${+P.visitas === 1 ? 'visita' : 'visitas'}.`);
-  if (R.sugerido > 0 && R.sugerido < P.precio) L.push(ALQ() ? `Por eso proponemos llevar el alquiler a ${m}${fmt(R.sugerido)} por mes (${m}${fmt(R.sugerido / P.sup)} por m²), en línea con lo que hoy se pide en la zona.` : `Por eso proponemos llevarla a ${m}${fmt(R.sugerido)} (${m}${fmt(R.sugerido / P.sup)} por m²), un valor en línea con lo que hoy ofrece la zona.`);
+  if (monM(P.moneda) !== mon) { const enM = R.comps.filter(c => c.precio > 0 && monM(c.moneda) === mon).length, tot = R.comps.filter(c => c.precio > 0).length;
+    L.push(`Además proponemos publicarla en ${mon === '$' ? 'pesos' : 'dólares'}${enM ? ': ' + (enM === tot ? 'todas las propiedades comparadas se publican' : enM + ' de las ' + tot + ' propiedades comparadas se publican') + ' en ' + (mon === '$' ? 'pesos' : 'dólares') : ''}, y así queda a la vista de quienes buscan con precio en ${mon === '$' ? 'pesos' : 'dólares'}.`); }
+  if (hayMezcla()) L.push(`Para comparar pasamos los precios a ${mon === '$' ? 'pesos' : 'dólares'} con el dólar blue a $ ${fmt(R.tc)}.`);
+  if (R.sugerido > 0 && R.sugerido < act) L.push(ALQ() ? `Por eso proponemos llevar el alquiler a ${m}${fmt(R.sugerido)} por mes (${m}${fm2(R.sugerido / P.sup)} por m²), en línea con lo que hoy se pide en la zona.` : `Por eso proponemos llevarla a ${m}${fmt(R.sugerido)} (${m}${fm2(R.sugerido / P.sup)} por m²), un valor en línea con lo que hoy ofrece la zona.`);
   return L.join('\n');
 }
 
