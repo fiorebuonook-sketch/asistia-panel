@@ -9,9 +9,12 @@ export async function onRequestGet({params,env,request,next}){
   const n=d.props.length;
   const tit=d.titulo||(n===1?(d.props[0].titulo||'Propiedad seleccionada'):n+' propiedades seleccionadas');
   const of=(d.agente&&d.agente.oficina)||'Veltri Propiedades';
-  const img=(d.props.map(p=>(p.fotos||[])[0]).find(u=>u&&/^https?:/.test(u)))||'';
+  const origen=new URL(request.url).origin;
+  // si la asesora eligió una imagen de portada, esa es la que se ve al compartir el link
+  const conPortada=n>1&&/^data:image\/(jpeg|png|webp);base64,/.test(d.portada||'');
+  const img=conPortada?origen+'/img/'+id+'?v='+encodeURIComponent(d.actualizado||''):((d.props.map(p=>(p.fotos||[])[0]).find(u=>u&&/^https?:/.test(u)))||'');
   const desc=[d.props.map(p=>p.zona||p.dir).filter(Boolean)[0],(d.agente&&d.agente.nombre)].filter(Boolean).join(' · ');
-  const url=new URL(request.url).origin+'/'+id;
+  const url=origen+'/'+id;
   const head=`<title>${esc(tit)} · ${esc(of)}</title>
 <meta property="og:type" content="website"><meta property="og:url" content="${esc(url)}">
 <meta property="og:title" content="${esc(tit)} · ${esc(of)}"><meta property="og:description" content="${esc(desc)}">
