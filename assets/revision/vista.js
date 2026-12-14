@@ -77,6 +77,10 @@
     C.forEach(function (c, i) {
       var v = ppm(c), ch = [];
       if (c.sup > 0) ch.push([fmt(c.sup), 'm²']);
+      if (c.amb > 0) ch.push([fmt(c.amb), +c.amb === 1 ? 'ambiente' : 'ambientes']);
+      if (c.banos > 0) ch.push([fmt(c.banos), +c.banos === 1 ? 'baño' : 'baños']);
+      if (c.coch > 0) ch.push([fmt(c.coch), +c.coch === 1 ? 'cochera' : 'cocheras']);
+      if (c.ant === 0) ch.push(['A estrenar', '']); else if (c.ant > 0) ch.push([fmt(c.ant), +c.ant === 1 ? 'año' : 'años']);
       if (v) ch.push([plataM(v), 'por m²']);
       if (c.dias > 0) ch.push([fmt(c.dias), 'días publicada']);
       if (c.vis > 0) ch.push([fmt(c.vis), 'visualizaciones']);
