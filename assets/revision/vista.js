@@ -70,7 +70,8 @@
 
   /* 3. Comparables */
   if (C.length) {
-    h += '<section class="sec" id="comparables"><div class="h">' + nro() + 'COMPARABLES</div><div class="h2">Propiedades parecidas publicadas hoy</div><p class="lead">Son avisos reales: tocá <b>Ver publicación</b> para verlos en el portal.</p>';
+    var cTit = String(T.compTit || '').trim(), cTxt = String(T.compTxt || '').trim();
+    h += '<section class="sec" id="comparables"><div class="h">' + nro() + 'COMPARABLES</div><div class="h2">' + (cTit ? esc(cTit) : 'Propiedades parecidas publicadas hoy') + '</div><p class="lead">' + (cTxt ? esc(cTxt).replace(/«Ver publicación»|Ver publicación/, '<b>Ver publicación</b>') : 'Son avisos reales: tocá <b>Ver publicación</b> para verlos en el portal.') + '</p>';
     if (hayMapa) { var sinU = C.filter(function (c) { return !tieneLL(c); }).length;
       h += '<div class="map mp"></div><p class="ley">' + (tieneLL(P) ? 'El pin dorado es tu propiedad; los números, los comparables.' : 'Los números son los comparables.') + (sinU ? ' ' + (sinU === 1 ? '1 comparable no tiene' : sinU + ' comparables no tienen') + ' ubicación exacta y no aparece' + (sinU === 1 ? '' : 'n') + ' en el mapa.' : '') + '</p>'; }
     C.forEach(function (c, i) {
@@ -82,6 +83,7 @@
       if (tieneLL(P) && tieneLL(c)) ch.push([distTxt(dist(P, c)), 'de tu propiedad']);
       h += '<article class="card"><div class="im">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '') + '<span class="n">' + (i + 1) + '</span></div><div class="bd"><div class="dir">' + esc(c.dir || 'Comparable ' + (i + 1)) + '</div>' +
         (c.precio > 0 ? '<div class="pr">' + plata(c.precio, c.moneda) + '</div>' : '') +
+        (String(c.nota || '').trim() ? '<div class="plus"><i>✓</i>' + esc(String(c.nota).trim()) + '</div>' : '') +
         '<div class="chips">' + ch.map(function (x) { return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join('') + '</div>' +
         (c.link ? '<a class="ver" href="' + esc(c.link) + '" target="_blank" rel="noopener">Ver publicación →</a>' : '') + '</div></article>';
     });
