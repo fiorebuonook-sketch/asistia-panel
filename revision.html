@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f6e56">
+<meta name="robots" content="noindex,nofollow">
+<title>Revisión de precio · Asistia</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/panel.css?v=202612141038">
+<script src="assets/historial.js?v=202612141038"></script>
+
+</head>
+<body>
+<aside class="side">
+  <a class="logo" href="index.html"><i>A</i><b>asistia</b></a>
+  <nav class="menu" aria-label="Secciones">
+    <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></a>
+    <a href="acm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ACM</span></a>
+    <a href="ficha.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/><rect x="9" y="8.5" width="6" height="4" rx=".8"/></svg><span>Fichas</span></a>
+    <a href="revision.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h9l9 9-5 5-9-9V3"/><circle cx="7.5" cy="7.5" r="1.3"/><path d="M14 6l2-2M17 9l2-2"/></svg><span>Baja de precio</span></a>
+    <a href="honorarios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Honorarios</span></a>
+    <a href="escaner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span>Escáner</span></a>
+    <a href="pdf.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>PDF</span></a>
+    <a href="historial.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historial</span></a>
+  </nav>
+  <div class="side-ag">
+    <p class="side-t">Agentes</p>
+    <a href="acm.html#lorena"><i style="background:#eaf3de;color:#27500a">L</i>Lorena<small>Veltri</small></a>
+    <a href="acm.html#moni"><i style="background:#fbeaf0;color:#72243e">M</i>Moni<small>Veltri</small></a>
+    <a href="honorarios/patricia.html#hf-7q2k"><i style="background:#e6f1fb;color:#0c447c">P</i>Patricia<small>RE/MAX</small></a>
+    <a href="acm.html"><i style="background:#e7ecf6;color:#012169">R</i>Romina<small>Coldwell</small></a>
+  </div>
+  <div class="side-me"><span class="me" aria-hidden="true">FB</span><div><b>Fiorella Buono</b><small>Asistia</small></div></div>
+</aside>
+<main class="wrap rv">
+  <div class="rv-top">
+    <div>
+      <h1>Revisión de precio</h1>
+      <p class="lead">Para mostrarle al propietario, con comparables reales, por qué conviene bajar el precio. Se manda como un link para abrir en el celular.</p>
+    </div>
+    <div class="rv-acts">
+      <label class="sr" for="rvLista">Mis revisiones</label>
+      <select id="rvLista"></select>
+      <button class="btn" id="rvNueva" type="button">+ Nueva</button>
+    </div>
+  </div>
+
+  <div class="rv-grid">
+    <div class="rv-form">
+      <section class="card rv-c">
+        <h2><span>1</span>La propiedad</h2>
+        <div class="rv-row"><label class="rv-l">Agente<select id="ag"></select></label></div>
+        <label class="rv-l">Link de la publicación en Zonaprop
+          <span class="rv-lr"><input id="pLink" placeholder="https://www.zonaprop.com.ar/propiedades/..."><button class="btn pri" id="pTraer" type="button">Traer datos</button></span></label>
+        <div id="pEst"></div>
+        <label class="rv-l">O usá un ACM que ya le hiciste<span class="rv-lr"><select id="acmSel"><option value="">Elegí un ACM…</option></select><button class="btn" id="acmUsar" type="button">Usar</button></span></label>
+        <div class="rv-row"><label class="rv-l">Dirección<input data-p="dir" placeholder="Alsina 450"></label><label class="rv-l">Localidad o barrio<input data-p="zona" placeholder="Quilmes"></label></div>
+        <div class="rv-row3"><label class="rv-l">Moneda<select data-p="moneda"><option>USD</option><option>$</option></select></label><label class="rv-l">Precio publicado hoy<input data-p="precio" data-n inputmode="numeric" placeholder="130.000"></label><label class="rv-l">m²<input data-p="sup" data-n inputmode="numeric" placeholder="70"></label></div>
+        <div class="rv-row4"><label class="rv-l">Días publicada<input data-p="dias" data-n inputmode="numeric"></label><label class="rv-l">Visualizaciones<input data-p="vis" data-n inputmode="numeric"></label><label class="rv-l">Consultas<input data-p="consultas" data-n inputmode="numeric" placeholder="a mano"></label><label class="rv-l">Visitas<input data-p="visitas" data-n inputmode="numeric" placeholder="a mano"></label></div>
+        <div class="rv-row"><label class="rv-l">Foto (link de la imagen)<input data-p="foto" placeholder="Se completa sola con el aviso"></label><label class="rv-l">Ubicación en el mapa<input id="pGeo" placeholder="latitud, longitud o link de Google Maps"></label></div>
+        <div class="rv-fotos" id="pFotos"></div>
+      </section>
+
+      <section class="card rv-c">
+        <h2><span>2</span>Comparables</h2>
+        <p class="rv-h">Pegá los links de Zonaprop (uno por renglón) o buscalos. Cada comparable lleva su link real para que el propietario pueda verlo en el portal.</p>
+        <textarea id="cLinks" rows="3" placeholder="https://www.zonaprop.com.ar/propiedades/...&#10;https://www.zonaprop.com.ar/propiedades/..."></textarea>
+        <div class="rv-b"><button class="btn pri" id="cTraer" type="button">Traer todos</button><button class="btn" id="cBuscar" type="button">Buscar comparables en Zonaprop</button><button class="btn" id="cMano" type="button">+ Agregar a mano</button></div>
+        <div id="cEst"></div>
+        <div id="cLista" class="rv-cl"></div>
+      </section>
+
+      <section class="card rv-c">
+        <h2><span>3</span>La propuesta</h2>
+        <div class="rv-row"><label class="rv-l">Precio sugerido<input id="sug" inputmode="numeric"></label><div class="rv-calc" id="calc"></div></div>
+        <button class="btn sm" id="sugRe" type="button">↻ Volver a calcular</button>
+        <label class="rv-l">Qué mira el comprador (un punto por renglón)<textarea id="tComp" rows="5"></textarea></label>
+        <label class="rv-l">Mensaje de la asesora (opcional, va debajo del precio sugerido)<textarea id="tMsg" rows="3" placeholder="Te propongo ajustar el precio para volver a estar en las búsquedas…"></textarea></label>
+      </section>
+
+      <section class="card rv-c rv-fin">
+        <div><b>¿Listo?</b><p class="rv-h">Se crea un link para mandarle al propietario. Queda activo 4 meses desde la última vez que lo actualizás.</p></div>
+        <button class="btn pri" id="bLink" type="button">Crear link</button>
+        <div id="lRes" hidden class="rv-res"><p id="lMsg"><b>¡Listo! Este es el link:</b></p><input id="lUrl" readonly><div class="rv-b"><button class="btn pri" id="lCopy" type="button">Copiar link</button><a class="btn" id="lOpen" target="_blank" rel="noopener">Abrir</a></div></div>
+        <div id="lErr" class="rv-est err" hidden></div>
+      </section>
+    </div>
+
+    <aside class="rv-prev">
+      <div class="rv-pt">Así lo ve el propietario</div>
+      <iframe id="prev" title="Vista previa"></iframe>
+    </aside>
+  </div>
+</main>
+
+<div class="rv-modal" id="mBus" hidden><div class="card rv-box">
+  <h2 style="margin:0">Buscar comparables en Zonaprop</h2>
+  <p class="rv-h">Busca avisos en venta parecidos. Tildá los que quieras sumar. Usa un poquito del crédito de Apify (unos US$ 0,01 cada 10 avisos).</p>
+  <div class="rv-row3"><label class="rv-l">Tipo<select id="bTipo"><option value="departamentos">Departamento</option><option value="casas">Casa</option><option value="ph">PH</option><option value="locales-comerciales">Local</option><option value="oficinas">Oficina</option><option value="terrenos">Terreno o lote</option></select></label>
+  <label class="rv-l">Localidad o barrio<input id="bLoc"></label><label class="rv-l">Ambientes<input id="bAmb" placeholder="Cualquiera" inputmode="numeric"></label></div>
+  <div class="rv-row3"><label class="rv-l">m² desde<input id="bMin" inputmode="numeric"></label><label class="rv-l">m² hasta<input id="bMax" inputmode="numeric"></label><label class="rv-l">Cuántos<select id="bCant"><option>10</option><option>15</option><option>20</option></select></label></div>
+  <div class="rv-b" style="justify-content:flex-end"><button class="btn" id="bCerrar" type="button">Cerrar</button><button class="btn pri" id="bIr" type="button">Buscar</button></div>
+  <div id="bEst"></div><div id="bRes" class="rv-br"></div>
+</div></div>
+
+<style>
+.rv{max-width:1400px}
+.rv-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.rv-acts{display:flex;gap:8px}
+.rv-acts select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;max-width:280px;background:#fff}
+.rv-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.rv-form{display:flex;flex-direction:column;gap:16px}
+.rv-c{display:flex;flex-direction:column;gap:12px;padding:18px}
+.rv-c h2{margin:0;font-size:17px;display:flex;align-items:center;gap:10px}
+.rv-c h2 span{width:26px;height:26px;border-radius:50%;background:var(--g);color:#fff;font-size:13px;display:grid;place-items:center}
+.rv-l{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--mute);flex:1;min-width:0}
+.rv-l input,.rv-l select,.rv-l textarea,.rv-c>textarea,.rv-res input{font:inherit;font-size:15px;font-weight:500;color:var(--ink);border:1px solid #dcdcd8;border-radius:10px;padding:9px 11px;background:#fff;width:100%;min-width:0}
+.rv-lr{display:flex;gap:8px}.rv-lr input,.rv-lr select{flex:1}
+.rv-row,.rv-row3,.rv-row4{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.rv-row3{grid-template-columns:110px 1fr 1fr}.rv-row4{grid-template-columns:repeat(4,1fr)}
+.rv-h{margin:0;font-size:13.5px;color:var(--mute);line-height:1.5}
+.rv-b{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{min-height:34px;font-size:13px;padding:0 12px;align-self:flex-start}
+.rv-est{font-size:13px;padding:9px 11px;border-radius:9px;line-height:1.45}
+.rv-est.ok{background:#e1f5ee;color:#085041}.rv-est.err{background:#fcebeb;color:#791f1f}.rv-est.load{background:#faeeda;color:#633806}
+.rv-fotos{display:flex;gap:6px;overflow-x:auto}.rv-fotos img{width:84px;height:62px;object-fit:cover;border-radius:7px;cursor:pointer;border:2px solid transparent;flex:none}.rv-fotos img.on{border-color:var(--g)}
+.rv-cl{display:flex;flex-direction:column;gap:10px}
+.rv-cp{display:grid;grid-template-columns:80px 1fr;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.rv-cp img,.rv-cp .ph{width:80px;height:60px;object-fit:cover;border-radius:8px;background:#eee}
+.rv-cp .f{display:grid;grid-template-columns:1.6fr 70px 1fr .8fr .8fr .9fr;gap:6px}
+.rv-cp .f input,.rv-cp .f select{font:inherit;font-size:13px;border:1px solid #dcdcd8;border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+.rv-cp .m{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--mute)}
+.rv-cp .m input{flex:1;font:inherit;font-size:12.5px;border:1px solid #dcdcd8;border-radius:8px;padding:5px 8px;min-width:0}
+.rv-cp .m button{border:0;background:none;color:#a32d2d;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
+.rv-cp .lab{grid-column:1/-1;display:grid;grid-template-columns:1.6fr 70px 1fr .8fr .8fr .9fr;gap:6px;font-size:11px;color:var(--mute);font-weight:700;margin-bottom:-6px}
+.rv-calc{font-size:13px;color:var(--mute);line-height:1.5;align-self:end;padding-bottom:6px}
+.rv-fin{gap:12px}
+.rv-res{display:flex;flex-direction:column;gap:8px}
+.rv-prev{position:sticky;top:20px;display:flex;flex-direction:column;gap:8px}
+.rv-pt{font-size:13px;font-weight:700;color:var(--mute);text-align:center}
+.rv-prev iframe{width:400px;height:calc(100vh - 80px);border:8px solid #1d2321;border-radius:28px;background:#fff}
+.rv-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.rv-modal[hidden]{display:none}
+.rv-box{width:min(820px,96vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:20px}
+.rv-br{display:flex;flex-direction:column;gap:8px}
+.rv-bi{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13px}
+.rv-bi:has(input:checked){border-color:var(--g);background:var(--gl)}
+.rv-bi.ya{opacity:.5;cursor:default}
+.rv-bi img,.rv-bi .ph{width:92px;height:64px;object-fit:cover;border-radius:7px;background:#eee;flex:none}
+.rv-bi span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.rv-bi b{font-size:14px}.rv-bi small{color:var(--mute);font-size:12.5px}
+.rv-bi a{font-size:12px;color:var(--g);font-weight:700;white-space:nowrap}
+@media(max-width:1180px){.rv-grid{grid-template-columns:1fr}.rv-prev{position:static;align-items:center}.rv-prev iframe{height:720px;max-width:100%}}
+@media(max-width:640px){.rv-row,.rv-row3,.rv-row4{grid-template-columns:1fr 1fr}.rv-cp .f,.rv-cp .lab{grid-template-columns:1fr 1fr}.rv-cp .lab{display:none}}
+</style>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const aNum = v => { const s = String(v == null ? '' : v).replace(/[^\d.,]/g, ''); if (!s) return null; const m = s.match(/^(.*)[.,](\d{1,2})$/); const x = m ? parseFloat((m[1].replace(/[.,]/g, '') || '0') + '.' + m[2]) : parseFloat(s.replace(/[.,]/g, '')); return isFinite(x) && x > 0 ? x : null; };
+const fmt = x => x > 0 ? Math.round(x).toLocaleString('es-AR') : '';
+const prom = a => a.reduce((x, y) => x + y, 0) / a.length;
+const limpio = l => String(l || '').trim().split('?')[0].split('#')[0];
+const ABS = p => new URL(p, location.href).href;
+const SERV = 'https://veltri-revision.pages.dev';
+const AG = [
+  { id: 'moni', nombre: 'Mónica Feltrinelli', oficina: 'Veltri Propiedades', tel: '+54 9 11 5045-3972', mail: 'moni@veltripropiedades.com.ar', foto: 'assets/moni.jpg', color: '#0e3430', db: 'acm-veltri-moni', fb: 'acm_fallback_moni' },
+  { id: 'lorena', nombre: 'Lorena Becker', oficina: 'Veltri Propiedades', tel: '+54 9 11 5144-8875', mail: 'lorena@veltripropiedades.com.ar', foto: 'assets/lorena.jpg', color: '#0e3430', db: 'acm-veltri', fb: 'acm_fallback' }];
+const COMPRADOR = 'Antes de decidir, compara varias propiedades parecidas: casi nunca mira una sola.\nFiltra las búsquedas por precio: si la propiedad queda arriba de su tope, directamente no la ve.\nMira el precio por metro cuadrado para saber si algo está caro o barato.\nLas propiedades que quedan caras frente a la competencia suman días publicadas y pierden interés.';
+const token = () => ls('ficha_token') || (ls('acm_ajustes') || {}).token || ls('acm_token') || '';
+
+/* ---------- guardado local (en esta compu) ---------- */
+let dbp = null;
+const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('asistia-revisiones', 1); q.onupgradeneeded = () => q.result.createObjectStore('rev', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (e) { r(null); } }));
+async function todas() { const d = await db(); if (!d) return []; return new Promise(r => { const q = d.transaction('rev').objectStore('rev').getAll(); q.onsuccess = () => r((q.result || []).sort((a, b) => b.actualizado - a.actualizado)); q.onerror = () => r([]); }); }
+async function poner(o) { const d = await db(); if (!d) return; await new Promise(r => { const t = d.transaction('rev', 'readwrite'); t.objectStore('rev').put(o); t.oncomplete = r; t.onerror = r; }); }
+const nueva = () => ({ id: 'rev' + Date.now(), ag: 'moni', prop: { moneda: 'USD' }, comps: [], sugerido: null, sugEdit: false, textos: { comprador: COMPRADOR, mensaje: '' }, link: null, actualizado: Date.now() });
+let R = null, guardT = null;
+function guardar() { R.actualizado = Date.now(); clearTimeout(guardT); guardT = setTimeout(async () => { await poner(JSON.parse(JSON.stringify(R))); pintarLista(); }, 500); }
+async function pintarLista() {
+  const L = await todas(); const s = $('rvLista');
+  s.innerHTML = '<option value="">Mis revisiones (' + L.length + ')</option>' + L.map(x => `<option value="${esc(x.id)}"${x.id === R.id ? ' selected' : ''}>${esc((x.prop.dir || 'Sin dirección') + ' · ' + new Date(x.actualizado).toLocaleDateString('es-AR'))}</option>`).join('');
+}
+$('rvLista').onchange = async () => { const x = (await todas()).find(o => o.id === $('rvLista').value); if (x) abrirRev(x); };
+$('rvNueva').onclick = () => { abrirRev(nueva()); history.replaceState(null, '', '#' + R.id); };
+
+/* ---------- formulario ---------- */
+$('ag').innerHTML = AG.map(a => `<option value="${a.id}">${a.nombre.split(' ')[0] === 'Mónica' ? 'Moni' : a.nombre.split(' ')[0]} · ${a.oficina}</option>`).join('');
+const agente = () => AG.find(a => a.id === R.ag) || AG[0];
+function abrirRev(x) {
+  R = x; R.prop = R.prop || {}; R.comps = R.comps || []; R.textos = R.textos || { comprador: COMPRADOR, mensaje: '' };
+  $('ag').value = R.ag;
+  document.querySelectorAll('[data-p]').forEach(el => { const v = R.prop[el.dataset.p]; el.value = el.dataset.n !== undefined ? fmt(v) : (v || (el.tagName === 'SELECT' ? 'USD' : '')); });
+  $('pLink').value = R.prop.link || ''; $('pGeo').value = R.prop.lat != null ? (+R.prop.lat).toFixed(6) + ', ' + (+R.prop.lng).toFixed(6) : '';
+  $('tComp').value = R.textos.comprador || ''; $('tMsg').value = R.textos.mensaje || '';
+  $('pEst').innerHTML = $('cEst').innerHTML = ''; $('lRes').hidden = true; $('lErr').hidden = true;
+  $('bLink').textContent = R.link ? 'Actualizar el link' : 'Crear link';
+  if (R.link) mostrarLink(R.link.url, 'Este informe ya tiene link. Si cambiás algo, tocá «Actualizar el link» y el propietario lo ve en el mismo link.');
+  cargarAcms(); pintarFotos(); pintarComps(); recalcular(); pintarLista();
+}
+$('ag').onchange = () => { R.ag = $('ag').value; cargarAcms(); cambio(); };
+document.querySelectorAll('[data-p]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { R.prop[el.dataset.p] = el.dataset.n !== undefined ? aNum(el.value) : el.value.trim(); if (el.dataset.p === 'foto') pintarFotos(); cambio(); }));
+$('pLink').oninput = () => { R.prop.link = limpio($('pLink').value); guardar(); };
+function coords(s) { s = String(s || ''); const m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/); return m ? { lat: +m[1], lng: +m[2] } : null; }
+$('pGeo').onchange = () => { const k = coords($('pGeo').value); if (k) { R.prop.lat = k.lat; R.prop.lng = k.lng; } else if (!$('pGeo').value.trim()) R.prop.lat = R.prop.lng = null; cambio(); };
+$('tComp').oninput = () => { R.textos.comprador = $('tComp').value; cambio(); };
+$('tMsg').oninput = () => { R.textos.mensaje = $('tMsg').value; cambio(); };
+$('sug').oninput = () => { R.sugerido = aNum($('sug').value); R.sugEdit = true; cambio(false); };
+$('sugRe').onclick = () => { R.sugEdit = false; recalcular(); cambio(); };
+function pintarFotos() { const f = R.prop.fotos || []; $('pFotos').innerHTML = f.length > 1 ? f.map(u => `<img src="${esc(u)}" referrerpolicy="no-referrer" class="${u === R.prop.foto ? 'on' : ''}" title="Usar esta foto">`).join('') : ''; }
+$('pFotos').onclick = e => { const im = e.target.closest('img'); if (!im) return; R.prop.foto = im.getAttribute('src'); document.querySelector('[data-p=foto]').value = R.prop.foto; pintarFotos(); cambio(); };
+const est = (id, t, m) => { $(id).className = t ? 'rv-est ' + t : ''; $(id).innerHTML = m || ''; };
+
+/* ---------- precio sugerido ---------- */
+function redondeo(v, mon) { const paso = mon === '$' ? (v >= 1e8 ? 1e6 : v >= 1e7 ? 1e5 : 1e4) : (v >= 1e6 ? 10000 : v >= 3e5 ? 5000 : 1000); return Math.max(paso, Math.round(v / paso) * paso); }
+function calculo() {
+  const P = R.prop, mon = P.moneda || 'USD';
+  const v = R.comps.filter(c => (c.moneda || 'USD') === mon && c.precio > 0 && c.sup > 0).map(c => c.precio / c.sup).sort((a, b) => a - b);
+  if (!(P.sup > 0) || !v.length) return null;
+  const rec = v.length >= 4, p = prom(rec ? v.slice(1, -1) : v);
+  return { n: v.length, ppm: p, rec, valor: redondeo(p * P.sup, mon), mon };
+}
+function recalcular() {
+  const c = calculo(), m = c ? (c.mon === '$' ? '$ ' : 'USD ') : '';
+  if (!R.sugEdit) R.sugerido = c ? c.valor : null;
+  if (document.activeElement !== $('sug')) $('sug').value = fmt(R.sugerido);
+  const P = R.prop, baja = P.precio > 0 && R.sugerido > 0 ? (1 - R.sugerido / P.precio) * 100 : null;
+  $('calc').innerHTML = c ? `Promedio de ${c.n === 1 ? 'el comparable' : 'los ' + c.n + ' comparables'}${c.rec ? ' (sin el más caro ni el más barato)' : ''}: <b>${m}${fmt(c.ppm)}/m²</b> × ${fmt(P.sup)} m² = ${m}${fmt(c.ppm * P.sup)}.` + (baja != null ? `<br>Baja propuesta: <b>${baja.toFixed(1).replace('.', ',')} %</b>.` : '')
+    : 'Se calcula solo cuando tengas los m² de la propiedad y el precio y los m² de los comparables.';
+}
+
+/* ---------- comparables ---------- */
+const compVacio = () => ({ dir: '', moneda: 'USD', precio: null, sup: null, dias: null, vis: null, foto: '', link: '', lat: null, lng: null });
+function pintarComps() {
+  $('cLista').innerHTML = R.comps.length ? '<div class="rv-cp" style="border:0;padding:0 10px"><span></span><div class="lab"><span>Dirección</span><span>Moneda</span><span>Precio</span><span>m²</span><span>Días</span><span>Visualiz.</span></div></div>' + R.comps.map((c, i) => `<div class="rv-cp" data-i="${i}">
+    ${c.foto ? `<img src="${esc(c.foto)}" referrerpolicy="no-referrer" alt="">` : '<span class="ph"></span>'}
+    <div class="f"><input data-c="dir" value="${esc(c.dir)}" placeholder="${i + 1}. Dirección"><select data-c="moneda"><option${c.moneda !== '$' ? ' selected' : ''}>USD</option><option${c.moneda === '$' ? ' selected' : ''}>$</option></select>
+    <input data-c="precio" data-n value="${fmt(c.precio)}" placeholder="Precio"><input data-c="sup" data-n value="${fmt(c.sup)}" placeholder="m²"><input data-c="dias" data-n value="${fmt(c.dias)}" placeholder="Días"><input data-c="vis" data-n value="${fmt(c.vis)}" placeholder="Visualiz."></div>
+    <div class="m"><input data-c="link" value="${esc(c.link)}" placeholder="Link de la publicación"><input data-c="foto" value="${esc(c.foto)}" placeholder="Link de la foto"><button type="button" data-q>Quitar</button></div></div>`).join('') : '<p class="rv-h">Todavía no hay comparables.</p>';
+}
+$('cLista').addEventListener('input', e => { const el = e.target.closest('[data-c]'); if (!el) return; const c = R.comps[+el.closest('[data-i]').dataset.i]; c[el.dataset.c] = el.dataset.n !== undefined ? aNum(el.value) : el.value.trim(); if (el.dataset.c === 'link') c.link = limpio(el.value); cambio(); });
+$('cLista').addEventListener('change', e => { if (e.target.dataset.c === 'foto') pintarComps(); });
+$('cLista').addEventListener('click', e => { if (!e.target.closest('[data-q]')) return; R.comps.splice(+e.target.closest('[data-i]').dataset.i, 1); pintarComps(); cambio(); });
+$('cMano').onclick = () => { R.comps.push(compVacio()); pintarComps(); cambio(); };
+
+/* ---------- Zonaprop (Apify) ---------- */
+async function apify(input, seg) {
+  const tok = token(); if (!tok) throw new Error('Falta la clave de Apify. Cargala en Ajustes del ACM o de Fichas (es la misma).');
+  let r; try { r = await fetch('https://api.apify.com/v2/acts/memo23~zonaprop-scraper/run-sync-get-dataset-items?token=' + encodeURIComponent(tok) + '&timeout=' + seg + '&clean=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }); }
+  catch (e) { throw new Error('No me pude conectar con Apify. Revisá tu conexión a internet.'); }
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (!r.ok) { const m = (j && j.error && j.error.message) || t.slice(0, 160); if (r.status === 401) throw new Error('La clave de Apify no es válida o se venció.'); if (r.status === 402 || /monthly usage|credit|exceed/i.test(m)) throw new Error('Se terminó el crédito gratis de Apify de este mes.'); throw new Error('Apify: ' + m); }
+  return (Array.isArray(j) ? j : []).filter(o => o && o.source !== 'zonaprop_list_page' && (o.posting || o.title));
+}
+function leer(o, link) {
+  const p = o.posting || {}, num = s => aNum(s);
+  const precioTxt = ((o.prices && o.prices.displayLines) || []).concat((p.prices || []).map(x => x.price)).find(Boolean) || '';
+  const pm = precioTxt.match(/(USD|U\$S|\$)\s*([\d\.]+)/);
+  const feats = (o.mainFeatures || p.main_features || []).map(f => String(f.value || ''));
+  const m2 = re => { const f = feats.find(v => re.test(v)); return f ? (f.match(/[\d\.,]+/) || [''])[0] : ''; };
+  const st = String(o.publicationStatistics || p.publication_statistics || '');
+  const vis = (st.match(/([\d\.]+)\s+visualizaci/i) || [])[1];
+  let dias = null; const h1 = st.match(/hace\s+(\d+)\s+(d[ií]as?|mes(?:es)?|años?)/i);
+  if (h1) { const n = +h1[1]; dias = /mes/i.test(h1[2]) ? n * 30 : /año/i.test(h1[2]) ? n * 365 : n; } else if (/más de un año/i.test(st)) dias = 365; else if (/hace un mes/i.test(st)) dias = 30; else if (/hoy|ayer/i.test(st)) dias = 1;
+  const fotos = [...new Set(((o.media && o.media.pictureUrls) || p.pictures_urls || []).map(x => typeof x === 'string' ? x : (x && (x.url || x.src)) || '').filter(u => /^https?:/.test(u)))].slice(0, 12).map(u => u.replace(/\/\d+x\d+\//, '/1200x1200/'));
+  const L = o.location || {}, la = L.latitude != null ? L.latitude : p.location && p.location.geolocation && p.location.geolocation.latitude, lo = L.longitude != null ? L.longitude : p.location && p.location.geolocation && p.location.geolocation.longitude;
+  const nb = L.neighborhood, barrio = typeof nb === 'string' ? nb : (nb && (nb.name || nb.label)) || '';
+  return { dir: String(L.streetAddress || (p.location && p.location.address) || '').trim(), zona: String(barrio).trim(), moneda: pm && pm[1] === '$' ? '$' : 'USD', precio: pm ? num(pm[2]) : null, sup: num(m2(/m².*tot/i) || m2(/m².*cub/i)), dias, vis: vis ? num(vis) : null, foto: fotos[0] || '', fotos, link: limpio(p.url || o.url || link), lat: la != null ? +la : null, lng: lo != null ? +lo : null };
+}
+const errLink = l => /remax\.com\.ar/i.test(l) ? 'RE/MAX no deja traer los datos: completalo a mano.' : !/zonaprop\.com\.ar/i.test(l) ? 'Solo puedo traer datos de Zonaprop: completalo a mano.' : '';
+$('pTraer').onclick = async () => {
+  const l = limpio($('pLink').value); const err = l ? errLink(l) : 'Pegá primero el link.'; if (err) { est('pEst', 'err', esc(err)); return; }
+  $('pTraer').disabled = true; est('pEst', 'load', 'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'); const r0 = R;
+  try {
+    const id = (l.match(/-(\d{6,})\.html/) || [])[1]; const it = await apify({ startUrls: [{ url: l }], maxItems: 1 }, 170);
+    const o = it.find(x => !id || String(x.listingId || x.postingId || '') === id) || it[0]; if (!o) throw new Error('Zonaprop no devolvió datos para este aviso.');
+    if (r0 !== R) return; const d = leer(o, l), P = R.prop;
+    ['dir', 'zona', 'moneda', 'precio', 'sup', 'dias', 'vis', 'lat', 'lng'].forEach(k => { if (d[k] != null && d[k] !== '') P[k] = d[k]; });
+    P.fotos = d.fotos; if (d.foto) P.foto = d.foto; P.link = d.link;
+    abrirRev(R); cambio(); est('pEst', 'ok', 'Listo. Revisá los datos y completá las consultas y visitas a mano.');
+  } catch (e) { est('pEst', 'err', esc(e.message)); }
+  $('pTraer').disabled = false;
+};
+let trayendo = false;
+async function traerLinks(links) {
+  if (trayendo) return; const ya = new Set(R.comps.map(c => limpio(c.link)).concat([limpio(R.prop.link)]));
+  links = [...new Set(links.map(limpio))].filter(l => l && !ya.has(l)); if (!links.length) { est('cEst', 'err', 'Esos avisos ya están cargados.'); return; }
+  trayendo = true; $('cTraer').disabled = true; let ok = 0, fallas = []; const r0 = R; let i = 0, corte = '';
+  const uno = async l => {
+    if (corte) { fallas.push(l); return; }
+    const err = errLink(l); if (err) { const c = compVacio(); c.link = l; R.comps.push(c); fallas.push(l); return; }
+    try { const id = (l.match(/-(\d{6,})\.html/) || [])[1]; const it = await apify({ startUrls: [{ url: l }], maxItems: 1 }, 170); const o = it.find(x => !id || String(x.listingId || x.postingId || '') === id) || it[0]; if (!o) throw new Error('sin datos');
+      if (r0 !== R) return; const d = leer(o, l); delete d.fotos; delete d.zona; R.comps.push(d); ok++; }
+    catch (e) { if (/clave|crédito/i.test(e.message)) corte = e.message; const c = compVacio(); c.link = l; if (r0 === R) R.comps.push(c); fallas.push(l); }
+    if (r0 === R) { est('cEst', 'load', 'Trayendo avisos… ' + (ok + fallas.length) + ' de ' + links.length); pintarComps(); cambio(); }
+  };
+  est('cEst', 'load', 'Trayendo ' + links.length + (links.length === 1 ? ' aviso' : ' avisos') + ' de Zonaprop… tarda unos 20 segundos cada uno.');
+  const obrero = async () => { while (i < links.length) await uno(links[i++]); };
+  try { await Promise.all([obrero(), obrero()]); } finally { trayendo = false; $('cTraer').disabled = false; }
+  if (r0 !== R) return; $('cLinks').value = '';
+  est('cEst', fallas.length ? 'err' : 'ok', corte ? esc(corte) : (ok ? 'Listo: se sumaron ' + ok + (ok === 1 ? ' comparable.' : ' comparables.') : '') + (fallas.length ? ' ' + fallas.length + (fallas.length === 1 ? ' no se pudo leer: quedó con su link para completarlo a mano.' : ' no se pudieron leer: quedaron con su link para completarlos a mano.') : ''));
+}
+$('cTraer').onclick = () => { const l = $('cLinks').value.match(/https?:\/\/[^\s,;]+/g) || []; if (!l.length) { est('cEst', 'err', 'Pegá al menos un link.'); return; } traerLinks(l); };
+
+/* buscador */
+let resBus = [];
+$('cBuscar').onclick = () => {
+  const P = R.prop, t = (P.dir + ' ' + (P.tipo || '')).toLowerCase();
+  if (!$('bLoc').value) $('bLoc').value = P.zona || '';
+  if (P.sup > 0 && !$('bMin').value) { $('bMin').value = Math.round(P.sup * .75); $('bMax').value = Math.round(P.sup * 1.3); }
+  $('mBus').hidden = false; pintarBus();
+};
+$('bCerrar').onclick = () => $('mBus').hidden = true;
+$('mBus').onclick = e => { if (e.target === $('mBus')) $('mBus').hidden = true; };
+$('bIr').onclick = async () => {
+  const loc = $('bLoc').value.trim(); if (!loc) { est('bEst', 'err', 'Escribí la localidad o el barrio.'); return; }
+  const inp = { filterOperation: 'venta', filterPropertyType: $('bTipo').value, filterLocation: loc, maxItems: +$('bCant').value, descriptionFormat: 'text' };
+  const mi = aNum($('bMin').value), ma = aNum($('bMax').value), am = aNum($('bAmb').value);
+  if (mi) inp.minTotalArea = mi; if (ma) inp.maxTotalArea = ma; if (am) { inp.minRooms = am; inp.maxRooms = am; }
+  $('bIr').disabled = true; est('bEst', 'load', 'Buscando en Zonaprop… puede tardar uno o dos minutos.'); $('bRes').innerHTML = '';
+  try { resBus = (await apify(inp, 240)).map(o => leer(o, o.url || o.propertyUrl || '')).filter(r => r.link);
+    est('bEst', resBus.length ? 'ok' : 'err', resBus.length ? 'Encontré ' + resBus.length + ' avisos. Tildá los que quieras sumar.' : 'No encontré avisos con esos datos. Probá ampliar los m² o sacar los ambientes.'); pintarBus(); }
+  catch (e) { est('bEst', 'err', esc(e.message)); }
+  $('bIr').disabled = false;
+};
+function distM(a, b) { const t = Math.PI / 180, dLa = (b.lat - a.lat) * t, dLo = (b.lng - a.lng) * t; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLo / 2) ** 2; return 2 * 6371000 * Math.asin(Math.sqrt(h)); }
+function pintarBus() {
+  const P = R.prop, ya = new Set(R.comps.map(c => limpio(c.link)).concat([limpio(P.link)]));
+  const L = resBus.map(r => Object.assign({}, r, { d: P.lat != null && r.lat != null ? distM(P, r) : null })).sort((a, b) => (a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d));
+  $('bRes').innerHTML = L.map((r, k) => { const e = ya.has(limpio(r.link)), m = r.moneda === '$' ? '$ ' : 'USD ';
+    return `<label class="rv-bi${e ? ' ya' : ''}"><input type="checkbox" data-k="${k}"${e ? ' disabled' : ''}>${r.foto ? `<img src="${esc(r.foto)}" referrerpolicy="no-referrer" alt="">` : '<i class="ph"></i>'}<span><b>${esc(r.dir || 'Sin dirección')}</b><small>${[r.precio ? m + fmt(r.precio) : '', r.sup ? fmt(r.sup) + ' m²' : '', r.precio && r.sup ? m + fmt(r.precio / r.sup) + '/m²' : ''].filter(Boolean).join(' · ')}</small><small>${[r.d != null ? (r.d < 1000 ? Math.round(r.d / 10) * 10 + ' m' : (r.d / 1000).toFixed(1).replace('.', ',') + ' km') + ' de la propiedad' : '', r.dias ? r.dias + ' días publicada' : '', e ? 'ya está cargado' : ''].filter(Boolean).join(' · ')}</small></span><a href="${esc(r.link)}" target="_blank" rel="noopener">Ver aviso</a></label>`; }).join('') +
+    (L.length ? '<div class="rv-b" style="justify-content:flex-end"><button class="btn pri" id="bSumar" type="button">Sumar los elegidos</button></div>' : '');
+  const s = $('bSumar'); if (s) s.onclick = () => { const el = [...$('bRes').querySelectorAll('input:checked')].map(i => L[+i.dataset.k]); if (!el.length) return;
+    el.forEach(r => { const x = Object.assign({}, r); delete x.d; delete x.fotos; delete x.zona; R.comps.push(x); }); $('mBus').hidden = true; pintarComps(); cambio(); est('cEst', 'ok', el.length === 1 ? 'Se sumó 1 comparable.' : 'Se sumaron ' + el.length + ' comparables.'); };
+}
+
+/* ---------- usar un ACM ---------- */
+let ACMS = [];
+function abrirAcmDb(n) { return new Promise(r => { try { const q = indexedDB.open(n); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('acms')) { d.close(); r(null); return; } r(d); }; q.onerror = () => r(null); } catch (e) { r(null); } }); }
+async function cargarAcms() {
+  const a = agente(); const d = await abrirAcmDb(a.db);
+  ACMS = d ? await new Promise(r => { const q = d.transaction('acms').objectStore('acms').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); }) : (ls(a.fb) || []);
+  ACMS.sort((x, y) => (y.actualizado || 0) - (x.actualizado || 0));
+  $('acmSel').innerHTML = '<option value="">' + (ACMS.length ? 'Elegí un ACM de ' + (a.id === 'moni' ? 'Moni' : 'Lorena') + '…' : 'No hay ACM guardados en esta compu') + '</option>' + ACMS.map(x => `<option value="${esc(x.id)}">${esc(((x.portada || {}).direccion || 'Sin dirección') + ((x.portada || {}).localidad ? ', ' + x.portada.localidad : '') + (x.estado === 'terminado' ? ' · entregado' : ''))}</option>`).join('');
+}
+$('acmUsar').onclick = () => {
+  const x = ACMS.find(o => o.id === $('acmSel').value); if (!x) return;
+  const po = x.portada || {}, pr = x.propiedad || {}, pc = x.precios || {}, P = R.prop;
+  P.dir = po.direccion || P.dir; P.zona = po.localidad || P.zona; P.sup = aNum(pr.sup) || P.sup; P.moneda = pc.moneda === '$' ? '$' : 'USD';
+  if (!P.precio) P.precio = aNum(pc.publicacion) || aNum(pc.prueba) || null;
+  const f = po.foto || pr.foto; if (f && !P.foto && (/^https?:/.test(f) || f.length < 600000)) P.foto = f;
+  if (x.ubicacion && x.ubicacion.lat != null) { P.lat = x.ubicacion.lat; P.lng = x.ubicacion.lng; }
+  if (pr.link) P.link = pr.link;
+  const ya = new Set(R.comps.map(c => limpio(c.link)));
+  (x.comparables || []).filter(c => c.precio || c.direccion).forEach(c => { if (c.link && ya.has(limpio(c.link))) return;
+    R.comps.push({ dir: c.direccion || '', moneda: c.moneda === '$' ? '$' : 'USD', precio: aNum(c.precio), sup: aNum(c.sup), dias: aNum(c.dias), vis: aNum(c.visualizaciones), foto: (c.imagenes || [])[(c.elegidas || [])[0] || 0] || '', link: limpio(c.link), lat: c.lat != null ? +c.lat : null, lng: c.lng != null ? +c.lng : null }); });
+  abrirRev(R); cambio(); est('pEst', 'ok', 'Se cargaron los datos y los comparables del ACM. Actualizá el precio publicado hoy, los días y las visualizaciones.');
+};
+
+/* ---------- vista previa ---------- */
+function datos() {
+  const a = agente(), P = R.prop;
+  return { tipo: 'revision', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: a.mail, foto: ABS(a.foto), color: a.color },
+    prop: { dir: P.dir || '', zona: P.zona || '', moneda: P.moneda || 'USD', precio: P.precio || null, sup: P.sup || null, dias: P.dias || null, vis: P.vis || null, consultas: P.consultas != null ? P.consultas : '', visitas: P.visitas != null ? P.visitas : '', foto: P.foto || '', link: P.link || '', lat: P.lat != null ? P.lat : null, lng: P.lng != null ? P.lng : null },
+    comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng })),
+    sugerido: R.sugerido || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '' }, actualizado: new Date().toISOString() };
+}
+let prevT = null;
+function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
+  const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141038')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141038')}"><\/script></body></html>`;
+}, 350); }
+function cambio(recalc = true) { if (recalc) recalcular(); else recalcular(); guardar(); vista(); }
+
+/* ---------- crear el link ---------- */
+function mostrarLink(url, msg) { $('lRes').hidden = false; $('lUrl').value = url; $('lOpen').href = url; $('lMsg').innerHTML = '<b>' + esc(msg) + '</b>'; }
+$('bLink').onclick = async () => {
+  const d = datos(); $('lErr').hidden = true;
+  if (!d.prop.dir) { $('lErr').hidden = false; $('lErr').textContent = 'Completá al menos la dirección de la propiedad.'; return; }
+  const b = $('bLink'); b.disabled = true; b.textContent = 'Guardando…';
+  try {
+    const r = await fetch(SERV + '/api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: R.link && R.link.id, nombre: d.prop.dir, data: d }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || 'el servicio respondió ' + r.status);
+    const era = !!(R.link && R.link.id === j.id); R.link = { id: j.id, url: j.url }; guardar();
+    mostrarLink(j.url, era ? '¡Listo! Se actualizó el mismo link de siempre:' : '¡Listo! Este es el link para mandarle:');
+    try { AsistiaLog.add({ tipo: 'revision', agente: R.ag, titulo: 'Revisión de precio · ' + d.prop.dir, detalle: (era ? 'Link actualizado' : 'Link creado') + (d.sugerido ? ' · sugerido ' + d.prop.moneda + ' ' + fmt(d.sugerido) : ''), ref: R.id, url: j.url }); } catch (e) {}
+  } catch (e) { $('lErr').hidden = false; $('lErr').textContent = 'No se pudo guardar el link (' + e.message + '). Probá de nuevo en un rato.'; }
+  b.disabled = false; b.textContent = R.link ? 'Actualizar el link' : 'Crear link';
+};
+$('lCopy').onclick = async () => { const u = $('lUrl').value; try { await navigator.clipboard.writeText(u); } catch (e) { $('lUrl').select(); document.execCommand('copy'); } $('lCopy').textContent = '¡Copiado!'; setTimeout(() => $('lCopy').textContent = 'Copiar link', 1500); };
+
+/* ---------- inicio ---------- */
+(async () => {
+  const h = decodeURIComponent(location.hash.slice(1)); const L = await todas();
+  const x = (h && L.find(o => o.id === h)) || (h === 'nueva' ? null : null);
+  abrirRev(x || nueva()); if (!x) history.replaceState(null, '', '#' + R.id); vista();
+})();
+}
+</script>
+</body>
+</html>
