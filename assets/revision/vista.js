@@ -24,7 +24,9 @@
   var sug = D.sugerido > 0 ? D.sugerido : null;
   var h = '<header class="hero">' + brand + '<small>REVISIÓN DE PRECIO</small><h1>' + esc(P.dir || 'Tu propiedad') + '</h1>' + (P.zona ? '<div class="z">' + esc(P.zona) + '</div>' : '') + '<div class="fecha">' + esc(fecha) + '</div></header>';
   var hayMapa = tieneLL(P) || C.some(tieneLL);
-  h += '<nav class="tabs"><a href="#publicacion" class="on">Tu publicación</a>' + (pC ? '<a href="#mercado">El mercado</a>' : '') + (C.length ? '<a href="#comparables">Comparables</a>' : '') + (sug ? '<a href="#propuesta">Propuesta</a>' : '') + '<a href="#contacto">Contacto</a></nav>';
+  var an = String(T.analisis || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  var num = 0, nro = function () { num++; return (num < 10 ? '0' : '') + num + ' · '; };
+  h += '<nav class="tabs"><a href="#publicacion" class="on">Tu publicación</a>' + (pC ? '<a href="#mercado">El mercado</a>' : '') + (C.length ? '<a href="#comparables">Comparables</a>' : '') + (an.length ? '<a href="#analisis">Análisis</a>' : '') + (sug ? '<a href="#propuesta">Propuesta</a>' : '') + '<a href="#contacto">Contacto</a></nav>';
 
   /* 1. Tu publicación */
   var k = [];
@@ -34,8 +36,9 @@
   if (P.vis > 0) k.push([fmt(P.vis), 'visualizaciones']);
   if (P.consultas !== '' && P.consultas != null) k.push([fmt(+P.consultas), +P.consultas === 1 ? 'consulta' : 'consultas']);
   if (P.visitas !== '' && P.visitas != null) k.push([fmt(+P.visitas), +P.visitas === 1 ? 'visita' : 'visitas']);
-  h += '<section class="sec" id="publicacion"><div class="h">01 · TU PUBLICACIÓN</div><div class="h2">Cómo le fue a tu propiedad</div>';
+  h += '<section class="sec" id="publicacion"><div class="h">' + nro() + 'TU PUBLICACIÓN</div><div class="h2">Cómo le fue a tu propiedad</div>';
   if (P.foto) h += '<div class="foto"><img src="' + esc(P.foto) + '" alt="" referrerpolicy="no-referrer"></div>';
+  if (tieneLL(P)) h += '<div class="map mp chico" data-solo="1"></div><p class="ley">Dónde está tu propiedad' + (P.zona ? ', en ' + esc(P.zona) : '') + '.</p>';
   h += '<div class="kp">' + k.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>';
   if (P.vis > 0 && P.dias > 0) {
     var vd = P.vis / P.dias, nv = vd > 8 ? ['Interés alto', '#1f8a2e', '#e3f3e6'] : vd >= 5 ? ['Interés medio', '#a7820f', '#faf1d6'] : ['Interés bajo', '#c0392b', '#fbe9e7'];
@@ -51,7 +54,7 @@
     if (ppmP) filas.push({ t: 'Tu propiedad', v: ppmP, yo: 1 });
     C.forEach(function (c, i) { var v = ppm(c); if (v) filas.push({ t: (i + 1) + '. ' + (c.dir || 'Comparable ' + (i + 1)), v: v }); });
     var mx = Math.max.apply(0, filas.map(function (f) { return f.v; }));
-    h += '<section class="sec" id="mercado"><div class="h">02 · EL MERCADO</div><div class="h2">Tu precio contra las propiedades parecidas</div>' +
+    h += '<section class="sec" id="mercado"><div class="h">' + nro() + 'EL MERCADO</div><div class="h2">Tu precio contra las propiedades parecidas</div>' +
       '<p class="lead">Comparamos el <b>precio por metro cuadrado</b>: es la forma más justa de comparar propiedades de distinto tamaño.</p><div class="bars">' +
       filas.sort(function (a, b) { return b.v - a.v; }).map(function (f) { return '<div class="bar' + (f.yo ? ' yo' : '') + '"><div class="t"><span>' + esc(f.t) + '</span><b>' + plata(f.v) + '/m²</b></div><div class="r"><i style="width:' + Math.max(4, f.v / mx * 100) + '%"></i></div></div>'; }).join('') +
       '</div><p class="prom">Promedio de los comparables: <b>' + plata(pC) + '/m²</b></p>';
@@ -65,8 +68,9 @@
 
   /* 3. Comparables */
   if (C.length) {
-    h += '<section class="sec" id="comparables"><div class="h">03 · COMPARABLES</div><div class="h2">Propiedades parecidas publicadas hoy</div><p class="lead">Son avisos reales: tocá <b>Ver publicación</b> para verlos en el portal.</p>';
-    if (hayMapa) h += '<div class="map mp"></div><p class="ley">El pin es tu propiedad; los números, los comparables.</p>';
+    h += '<section class="sec" id="comparables"><div class="h">' + nro() + 'COMPARABLES</div><div class="h2">Propiedades parecidas publicadas hoy</div><p class="lead">Son avisos reales: tocá <b>Ver publicación</b> para verlos en el portal.</p>';
+    if (hayMapa) { var sinU = C.filter(function (c) { return !tieneLL(c); }).length;
+      h += '<div class="map mp"></div><p class="ley">' + (tieneLL(P) ? 'El pin dorado es tu propiedad; los números, los comparables.' : 'Los números son los comparables.') + (sinU ? ' ' + (sinU === 1 ? '1 comparable no tiene' : sinU + ' comparables no tienen') + ' ubicación exacta y no aparece' + (sinU === 1 ? '' : 'n') + ' en el mapa.' : '') + '</p>'; }
     C.forEach(function (c, i) {
       var v = ppm(c), ch = [];
       if (c.sup > 0) ch.push([fmt(c.sup), 'm²']);
@@ -82,9 +86,12 @@
     h += '</section>';
   }
 
+  /* Análisis */
+  if (an.length) h += '<section class="sec" id="analisis"><div class="h">' + nro() + 'EL ANÁLISIS</div><div class="h2">Qué nos dicen los números</div><div class="an">' + an.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div></section>';
+
   /* 4. Qué ve el comprador */
   var cv = String(T.comprador || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-  if (cv.length) h += '<section class="sec"><div class="h">04 · EL COMPRADOR</div><div class="h2">Qué mira el que busca comprar</div><ul class="lst">' + cv.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></section>';
+  if (cv.length) h += '<section class="sec"><div class="h">' + nro() + 'EL COMPRADOR</div><div class="h2">Qué mira el que busca comprar</div><ul class="lst">' + cv.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></section>';
 
   /* 5. Propuesta */
   if (sug) {
@@ -97,7 +104,7 @@
       if (masBar) res.push('Pasa a estar más conveniente que ' + masBar + ' de las ' + ppmC.length + ' propiedades que compiten con la tuya.');
     }
     res.push('Aparece en más búsquedas filtradas por precio y genera más consultas y visitas.');
-    h += '<section class="sec" id="propuesta"><div class="h">05 · LA PROPUESTA</div><div class="h2">Nuestro precio sugerido</div><div class="prop">' +
+    h += '<section class="sec" id="propuesta"><div class="h">' + nro() + 'LA PROPUESTA</div><div class="h2">Nuestro precio sugerido</div><div class="prop">' +
       (P.precio > 0 ? '<div class="a"><span>PRECIO ACTUAL</span><s>' + plata(P.precio) + '</s></div>' : '') +
       '<div class="b"><span>PRECIO SUGERIDO</span><strong>' + plata(sug) + '</strong>' + (baja > 0 ? '<p>Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).</p>' : '') + '</div></div>' +
       '<div class="res">' + res.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + '</div>' +
@@ -133,7 +140,7 @@
     document.querySelectorAll('.mp').forEach(function (m) {
       var W = m.clientWidth, H = m.clientHeight; if (!W || m.dataset.ok === String(W)) return; m.dataset.ok = W;
       var pts = []; if (tieneLL(P)) pts.push({ lat: P.lat, lng: P.lng });
-      C.forEach(function (c, i) { if (tieneLL(c)) pts.push({ lat: c.lat, lng: c.lng, n: i + 1 }); });
+      if (!m.dataset.solo) C.forEach(function (c, i) { if (tieneLL(c)) pts.push({ lat: c.lat, lng: c.lng, n: i + 1 }); });
       m.innerHTML = pts.length ? mapa(W, H, pts) : '';
     });
   }
@@ -143,6 +150,6 @@
   var tabs = document.querySelectorAll('.tabs a');
   if (tabs.length && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) tabs.forEach(function (t) { t.classList.toggle('on', t.getAttribute('href') === '#' + e.target.id); }); }); }, { rootMargin: '-45% 0px -50% 0px' });
-    ['publicacion', 'mercado', 'comparables', 'propuesta', 'contacto'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    ['publicacion', 'mercado', 'comparables', 'analisis', 'propuesta', 'contacto'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 })();
