@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612141038">
-<script src="assets/historial.js?v=202612141038"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612141108">
+<script src="assets/historial.js?v=202612141108"></script>
 
 </head>
 <body>
@@ -56,7 +56,7 @@
       <section class="card rv-c">
         <h2><span>1</span>La propiedad</h2>
         <div class="rv-row"><label class="rv-l">Agente<select id="ag"></select></label></div>
-        <label class="rv-l">Link de la publicación en Zonaprop
+        <label class="rv-l">Link de la publicación (Zonaprop o veltripropiedades.com.ar)
           <span class="rv-lr"><input id="pLink" placeholder="https://www.zonaprop.com.ar/propiedades/..."><button class="btn pri" id="pTraer" type="button">Traer datos</button></span></label>
         <div id="pEst"></div>
         <label class="rv-l">O usá un ACM que ya le hiciste<span class="rv-lr"><select id="acmSel"><option value="">Elegí un ACM…</option></select><button class="btn" id="acmUsar" type="button">Usar</button></span></label>
@@ -65,11 +65,12 @@
         <div class="rv-row4"><label class="rv-l">Días publicada<input data-p="dias" data-n inputmode="numeric"></label><label class="rv-l">Visualizaciones<input data-p="vis" data-n inputmode="numeric"></label><label class="rv-l">Consultas<input data-p="consultas" data-n inputmode="numeric" placeholder="a mano"></label><label class="rv-l">Visitas<input data-p="visitas" data-n inputmode="numeric" placeholder="a mano"></label></div>
         <div class="rv-row"><label class="rv-l">Foto (link de la imagen)<input data-p="foto" placeholder="Se completa sola con el aviso"></label><label class="rv-l">Ubicación en el mapa<input id="pGeo" placeholder="latitud, longitud o link de Google Maps"></label></div>
         <div class="rv-fotos" id="pFotos"></div>
+        <div id="geoEst"></div>
       </section>
 
       <section class="card rv-c">
         <h2><span>2</span>Comparables</h2>
-        <p class="rv-h">Pegá los links de Zonaprop (uno por renglón) o buscalos. Cada comparable lleva su link real para que el propietario pueda verlo en el portal.</p>
+        <p class="rv-h">Pegá los links de Zonaprop o de veltripropiedades.com.ar (uno por renglón) o buscalos. Los de Argenprop y RE/MAX quedan con su link para completarlos a mano. Cada comparable lleva su link real para que el propietario pueda verlo.</p>
         <textarea id="cLinks" rows="3" placeholder="https://www.zonaprop.com.ar/propiedades/...&#10;https://www.zonaprop.com.ar/propiedades/..."></textarea>
         <div class="rv-b"><button class="btn pri" id="cTraer" type="button">Traer todos</button><button class="btn" id="cBuscar" type="button">Buscar comparables en Zonaprop</button><button class="btn" id="cMano" type="button">+ Agregar a mano</button></div>
         <div id="cEst"></div>
@@ -80,6 +81,8 @@
         <h2><span>3</span>La propuesta</h2>
         <div class="rv-row"><label class="rv-l">Precio sugerido<input id="sug" inputmode="numeric"></label><div class="rv-calc" id="calc"></div></div>
         <button class="btn sm" id="sugRe" type="button">↻ Volver a calcular</button>
+        <label class="rv-l">Análisis de la propiedad frente a los comparables (se escribe solo; podés cambiarlo o borrar lo que no quieras)<textarea id="tAn" rows="7"></textarea></label>
+        <button class="btn sm" id="anRe" type="button">↻ Volver a escribirlo solo</button>
         <label class="rv-l">Qué mira el comprador (un punto por renglón)<textarea id="tComp" rows="5"></textarea></label>
         <label class="rv-l">Mensaje de la asesora (opcional, va debajo del precio sugerido)<textarea id="tMsg" rows="3" placeholder="Te propongo ajustar el precio para volver a estar en las búsquedas…"></textarea></label>
       </section>
@@ -180,7 +183,9 @@ let dbp = null;
 const db = () => dbp || (dbp = new Promise(r => { try { const q = indexedDB.open('asistia-revisiones', 1); q.onupgradeneeded = () => q.result.createObjectStore('rev', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch (e) { r(null); } }));
 async function todas() { const d = await db(); if (!d) return []; return new Promise(r => { const q = d.transaction('rev').objectStore('rev').getAll(); q.onsuccess = () => r((q.result || []).sort((a, b) => b.actualizado - a.actualizado)); q.onerror = () => r([]); }); }
 async function poner(o) { const d = await db(); if (!d) return; await new Promise(r => { const t = d.transaction('rev', 'readwrite'); t.objectStore('rev').put(o); t.oncomplete = r; t.onerror = r; }); }
-const nueva = () => ({ id: 'rev' + Date.now(), ag: 'moni', prop: { moneda: 'USD' }, comps: [], sugerido: null, sugEdit: false, textos: { comprador: COMPRADOR, mensaje: '' }, link: null, actualizado: Date.now() });
+const nueva = () => ({ id: 'rev' + Date.now(), ag: 'moni', prop: { moneda: 'USD' }, comps: [], sugerido: null, sugEdit: false, textos: { comprador: COMPRADOR, mensaje: '', analisis: '', anEdit: false }, link: null, actualizado: Date.now() });
+const num0 = v => /^\s*0+\s*$/.test(String(v == null ? '' : v)) ? 0 : aNum(v);
+const ver = v => v === 0 ? '0' : fmt(v);
 let R = null, guardT = null;
 function guardar() { R.actualizado = Date.now(); clearTimeout(guardT); guardT = setTimeout(async () => { await poner(JSON.parse(JSON.stringify(R))); pintarLista(); }, 500); }
 async function pintarLista() {
@@ -196,20 +201,56 @@ const agente = () => AG.find(a => a.id === R.ag) || AG[0];
 function abrirRev(x) {
   R = x; R.prop = R.prop || {}; R.comps = R.comps || []; R.textos = R.textos || { comprador: COMPRADOR, mensaje: '' };
   $('ag').value = R.ag;
-  document.querySelectorAll('[data-p]').forEach(el => { const v = R.prop[el.dataset.p]; el.value = el.dataset.n !== undefined ? fmt(v) : (v || (el.tagName === 'SELECT' ? 'USD' : '')); });
-  $('pLink').value = R.prop.link || ''; $('pGeo').value = R.prop.lat != null ? (+R.prop.lat).toFixed(6) + ', ' + (+R.prop.lng).toFixed(6) : '';
-  $('tComp').value = R.textos.comprador || ''; $('tMsg').value = R.textos.mensaje || '';
+  document.querySelectorAll('[data-p]').forEach(el => { const v = R.prop[el.dataset.p]; el.value = el.dataset.n !== undefined ? ver(v) : (v || (el.tagName === 'SELECT' ? 'USD' : '')); });
+  $('pLink').value = R.prop.link || ''; pintarGeoProp();
+  $('tComp').value = R.textos.comprador || ''; $('tMsg').value = R.textos.mensaje || ''; $('tAn').value = R.textos.analisis || '';
   $('pEst').innerHTML = $('cEst').innerHTML = ''; $('lRes').hidden = true; $('lErr').hidden = true;
   $('bLink').textContent = R.link ? 'Actualizar el link' : 'Crear link';
   if (R.link) mostrarLink(R.link.url, 'Este informe ya tiene link. Si cambiás algo, tocá «Actualizar el link» y el propietario lo ve en el mismo link.');
-  cargarAcms(); pintarFotos(); pintarComps(); recalcular(); pintarLista();
+  cargarAcms(); pintarFotos(); pintarComps(); recalcular(); pintarLista(); pintarGeo(); ubicarLuego();
+  if (!R.textos.anEdit) $('tAn').value = R.textos.analisis = analizar();
 }
 $('ag').onchange = () => { R.ag = $('ag').value; cargarAcms(); cambio(); };
-document.querySelectorAll('[data-p]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { R.prop[el.dataset.p] = el.dataset.n !== undefined ? aNum(el.value) : el.value.trim(); if (el.dataset.p === 'foto') pintarFotos(); cambio(); }));
+document.querySelectorAll('[data-p]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { R.prop[el.dataset.p] = el.dataset.n !== undefined ? num0(el.value) : el.value.trim(); if (el.dataset.p === 'foto') pintarFotos(); if (el.dataset.p === 'dir' || el.dataset.p === 'zona') { olvidarAprox(R.prop); pintarGeoProp(); ubicarLuego(); } cambio(); }));
 $('pLink').oninput = () => { R.prop.link = limpio($('pLink').value); guardar(); };
 function coords(s) { s = String(s || ''); const m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/) || s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/); return m ? { lat: +m[1], lng: +m[2] } : null; }
-$('pGeo').onchange = () => { const k = coords($('pGeo').value); if (k) { R.prop.lat = k.lat; R.prop.lng = k.lng; } else if (!$('pGeo').value.trim()) R.prop.lat = R.prop.lng = null; cambio(); };
+const geoTxt = o => o.lat != null ? (+o.lat).toFixed(6) + ', ' + (+o.lng).toFixed(6) : '';
+function pintarGeoProp() { $('pGeo').value = geoTxt(R.prop); }
+$('pGeo').onchange = () => { const k = coords($('pGeo').value); if (k) { R.prop.lat = k.lat; R.prop.lng = k.lng; R.prop.geoAprox = false; } else if (!$('pGeo').value.trim()) { R.prop.lat = R.prop.lng = null; ubicarLuego(); } cambio(); };
 $('tComp').oninput = () => { R.textos.comprador = $('tComp').value; cambio(); };
+$('tAn').oninput = () => { R.textos.analisis = $('tAn').value; R.textos.anEdit = true; cambio(); };
+$('anRe').onclick = () => { R.textos.anEdit = false; cambio(); };
+
+/* ---------- ubicación en el mapa (si falta, se busca por la dirección) ---------- */
+const geoCache = {};
+async function geo(dir, zona) {
+  const q = [dir, zona, 'Buenos Aires', 'Argentina'].filter(Boolean).join(', ');
+  if (q in geoCache) return geoCache[q];
+  try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q=' + encodeURIComponent(q)); const j = await r.json(); geoCache[q] = j && j[0] ? { lat: +j[0].lat, lng: +j[0].lon } : null; }
+  catch (e) { geoCache[q] = null; }
+  return geoCache[q];
+}
+function olvidarAprox(o) { if (o.geoAprox) { o.lat = o.lng = null; o.geoAprox = false; } o.geoNo = null; }
+let ubicando = false, ubiT = null;
+function ubicarLuego() { clearTimeout(ubiT); ubiT = setTimeout(ubicar, 1500); }
+async function ubicar() {
+  if (ubicando) { ubicarLuego(); return; } ubicando = true; const r0 = R;
+  const falta = [R.prop].concat(R.comps).filter(o => o.lat == null && o.dir && o.geoNo !== o.dir);
+  if (falta.length) est('geoEst', 'load', 'Ubicando en el mapa ' + (falta.length === 1 ? '1 dirección' : falta.length + ' direcciones') + '…');
+  for (const o of falta) {
+    const k = await geo(o.dir, o === R.prop ? R.prop.zona : (o.zona || R.prop.zona)); if (r0 !== R) break;
+    if (k) { o.lat = k.lat; o.lng = k.lng; o.geoAprox = true; } else o.geoNo = o.dir;
+    await new Promise(s => setTimeout(s, 1100));
+  }
+  ubicando = false; if (r0 !== R) return;
+  if (falta.length) { pintarGeoProp(); pintarComps(); cambio(); }
+  pintarGeo();
+}
+function pintarGeo() {
+  const sinP = !!R.prop.dir && R.prop.lat == null, sinC = R.comps.filter(c => (c.dir || c.precio) && c.lat == null).length;
+  const q = [sinP ? 'la propiedad' : '', sinC ? (sinC === 1 ? '1 comparable' : sinC + ' comparables') : ''].filter(Boolean).join(' y ');
+  est('geoEst', q ? 'err' : '', q ? 'No encontré en el mapa ' + esc(q) + '. Revisá la dirección o pegá la ubicación (latitud, longitud o link de Google Maps) en el casillero «Ubicación».' : '');
+}
 $('tMsg').oninput = () => { R.textos.mensaje = $('tMsg').value; cambio(); };
 $('sug').oninput = () => { R.sugerido = aNum($('sug').value); R.sugEdit = true; cambio(false); };
 $('sugRe').onclick = () => { R.sugEdit = false; recalcular(); cambio(); };
@@ -242,10 +283,11 @@ function pintarComps() {
     ${c.foto ? `<img src="${esc(c.foto)}" referrerpolicy="no-referrer" alt="">` : '<span class="ph"></span>'}
     <div class="f"><input data-c="dir" value="${esc(c.dir)}" placeholder="${i + 1}. Dirección"><select data-c="moneda"><option${c.moneda !== '$' ? ' selected' : ''}>USD</option><option${c.moneda === '$' ? ' selected' : ''}>$</option></select>
     <input data-c="precio" data-n value="${fmt(c.precio)}" placeholder="Precio"><input data-c="sup" data-n value="${fmt(c.sup)}" placeholder="m²"><input data-c="dias" data-n value="${fmt(c.dias)}" placeholder="Días"><input data-c="vis" data-n value="${fmt(c.vis)}" placeholder="Visualiz."></div>
-    <div class="m"><input data-c="link" value="${esc(c.link)}" placeholder="Link de la publicación"><input data-c="foto" value="${esc(c.foto)}" placeholder="Link de la foto"><button type="button" data-q>Quitar</button></div></div>`).join('') : '<p class="rv-h">Todavía no hay comparables.</p>';
+    <div class="m"><input data-c="link" value="${esc(c.link)}" placeholder="Link de la publicación"><input data-c="foto" value="${esc(c.foto)}" placeholder="Link de la foto"><input data-c="geo" value="${esc(geoTxt(c))}" placeholder="Ubicación (lat, long o link de Maps)" title="Ubicación en el mapa"><button type="button" data-q>Quitar</button></div></div>`).join('') : '<p class="rv-h">Todavía no hay comparables.</p>';
 }
-$('cLista').addEventListener('input', e => { const el = e.target.closest('[data-c]'); if (!el) return; const c = R.comps[+el.closest('[data-i]').dataset.i]; c[el.dataset.c] = el.dataset.n !== undefined ? aNum(el.value) : el.value.trim(); if (el.dataset.c === 'link') c.link = limpio(el.value); cambio(); });
-$('cLista').addEventListener('change', e => { if (e.target.dataset.c === 'foto') pintarComps(); });
+$('cLista').addEventListener('input', e => { const el = e.target.closest('[data-c]'); if (!el || el.dataset.c === 'geo') return; const c = R.comps[+el.closest('[data-i]').dataset.i]; c[el.dataset.c] = el.dataset.n !== undefined ? num0(el.value) : el.value.trim(); if (el.dataset.c === 'link') c.link = limpio(el.value); if (el.dataset.c === 'dir') { olvidarAprox(c); ubicarLuego(); } cambio(); });
+$('cLista').addEventListener('change', e => { const el = e.target; if (el.dataset.c === 'foto') pintarComps();
+  if (el.dataset.c === 'geo') { const c = R.comps[+el.closest('[data-i]').dataset.i], k = coords(el.value); if (k) { c.lat = k.lat; c.lng = k.lng; c.geoAprox = false; } else if (!el.value.trim()) { c.lat = c.lng = null; ubicarLuego(); } el.value = geoTxt(c); pintarGeo(); cambio(); } });
 $('cLista').addEventListener('click', e => { if (!e.target.closest('[data-q]')) return; R.comps.splice(+e.target.closest('[data-i]').dataset.i, 1); pintarComps(); cambio(); });
 $('cMano').onclick = () => { R.comps.push(compVacio()); pintarComps(); cambio(); };
 
@@ -273,14 +315,24 @@ function leer(o, link) {
   const nb = L.neighborhood, barrio = typeof nb === 'string' ? nb : (nb && (nb.name || nb.label)) || '';
   return { dir: String(L.streetAddress || (p.location && p.location.address) || '').trim(), zona: String(barrio).trim(), moneda: pm && pm[1] === '$' ? '$' : 'USD', precio: pm ? num(pm[2]) : null, sup: num(m2(/m².*tot/i) || m2(/m².*cub/i)), dias, vis: vis ? num(vis) : null, foto: fotos[0] || '', fotos, link: limpio(p.url || o.url || link), lat: la != null ? +la : null, lng: lo != null ? +lo : null };
 }
-const errLink = l => /remax\.com\.ar/i.test(l) ? 'RE/MAX no deja traer los datos: completalo a mano.' : !/zonaprop\.com\.ar/i.test(l) ? 'Solo puedo traer datos de Zonaprop: completalo a mano.' : '';
+const esVeltri = l => /^https?:\/\/(www\.)?veltripropiedades\.com\.ar\/propiedad\//i.test(l);
+const errLink = l => esVeltri(l) ? '' : /remax\.com\.ar/i.test(l) ? 'RE/MAX no deja leer sus avisos: completalo a mano.' : /argenprop\.com/i.test(l) ? 'Argenprop no deja leer sus avisos: completalo a mano.' : !/zonaprop\.com\.ar/i.test(l) ? 'Solo puedo leer avisos de Zonaprop y de Veltri: completalo a mano.' : '';
+async function traerUno(l) {
+  if (esVeltri(l)) {
+    let r; try { r = await fetch(SERV + '/api/leer?url=' + encodeURIComponent(l.replace(/^http:/, 'https:'))); } catch (e) { throw new Error('No me pude conectar para leer el aviso de Veltri.'); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No pude leer el aviso de Veltri.');
+    delete j.titulo; delete j.amb; j.fotos = j.foto ? [j.foto] : []; return j;
+  }
+  const id = (l.match(/-(\d{6,})\.html/) || [])[1]; const it = await apify({ startUrls: [{ url: l }], maxItems: 1 }, 170);
+  const o = it.find(x => !id || String(x.listingId || x.postingId || '') === id) || it[0]; if (!o) throw new Error('Zonaprop no devolvió datos para este aviso.');
+  return leer(o, l);
+}
 $('pTraer').onclick = async () => {
   const l = limpio($('pLink').value); const err = l ? errLink(l) : 'Pegá primero el link.'; if (err) { est('pEst', 'err', esc(err)); return; }
-  $('pTraer').disabled = true; est('pEst', 'load', 'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'); const r0 = R;
+  $('pTraer').disabled = true; est('pEst', 'load', esVeltri(l) ? 'Leyendo el aviso de Veltri…' : 'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'); const r0 = R;
   try {
-    const id = (l.match(/-(\d{6,})\.html/) || [])[1]; const it = await apify({ startUrls: [{ url: l }], maxItems: 1 }, 170);
-    const o = it.find(x => !id || String(x.listingId || x.postingId || '') === id) || it[0]; if (!o) throw new Error('Zonaprop no devolvió datos para este aviso.');
-    if (r0 !== R) return; const d = leer(o, l), P = R.prop;
+    const d = await traerUno(l); if (r0 !== R) return; const P = R.prop;
+    if (d.lat != null) P.geoAprox = false;
     ['dir', 'zona', 'moneda', 'precio', 'sup', 'dias', 'vis', 'lat', 'lng'].forEach(k => { if (d[k] != null && d[k] !== '') P[k] = d[k]; });
     P.fotos = d.fotos; if (d.foto) P.foto = d.foto; P.link = d.link;
     abrirRev(R); cambio(); est('pEst', 'ok', 'Listo. Revisá los datos y completá las consultas y visitas a mano.');
@@ -293,11 +345,11 @@ async function traerLinks(links) {
   links = [...new Set(links.map(limpio))].filter(l => l && !ya.has(l)); if (!links.length) { est('cEst', 'err', 'Esos avisos ya están cargados.'); return; }
   trayendo = true; $('cTraer').disabled = true; let ok = 0, fallas = []; const r0 = R; let i = 0, corte = '';
   const uno = async l => {
-    if (corte) { fallas.push(l); return; }
+    if (corte && !esVeltri(l)) { fallas.push(l); return; }
     const err = errLink(l); if (err) { const c = compVacio(); c.link = l; R.comps.push(c); fallas.push(l); return; }
-    try { const id = (l.match(/-(\d{6,})\.html/) || [])[1]; const it = await apify({ startUrls: [{ url: l }], maxItems: 1 }, 170); const o = it.find(x => !id || String(x.listingId || x.postingId || '') === id) || it[0]; if (!o) throw new Error('sin datos');
-      if (r0 !== R) return; const d = leer(o, l); delete d.fotos; delete d.zona; R.comps.push(d); ok++; }
-    catch (e) { if (/clave|crédito/i.test(e.message)) corte = e.message; const c = compVacio(); c.link = l; if (r0 === R) R.comps.push(c); fallas.push(l); }
+    try { const d = await traerUno(l);
+      if (r0 !== R) return; delete d.fotos; R.comps.push(d); ok++; }
+    catch (e) { if (/clave|crédito/i.test(e.message) && !esVeltri(l)) corte = e.message; const c = compVacio(); c.link = l; if (r0 === R) R.comps.push(c); fallas.push(l); }
     if (r0 === R) { est('cEst', 'load', 'Trayendo avisos… ' + (ok + fallas.length) + ' de ' + links.length); pintarComps(); cambio(); }
   };
   est('cEst', 'load', 'Trayendo ' + links.length + (links.length === 1 ? ' aviso' : ' avisos') + ' de Zonaprop… tarda unos 20 segundos cada uno.');
@@ -369,14 +421,37 @@ function datos() {
   return { tipo: 'revision', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: a.mail, foto: ABS(a.foto), color: a.color },
     prop: { dir: P.dir || '', zona: P.zona || '', moneda: P.moneda || 'USD', precio: P.precio || null, sup: P.sup || null, dias: P.dias || null, vis: P.vis || null, consultas: P.consultas != null ? P.consultas : '', visitas: P.visitas != null ? P.visitas : '', foto: P.foto || '', link: P.link || '', lat: P.lat != null ? P.lat : null, lng: P.lng != null ? P.lng : null },
     comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng })),
-    sugerido: R.sugerido || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '' }, actualizado: new Date().toISOString() };
+    sugerido: R.sugerido || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '' }, actualizado: new Date().toISOString() };
 }
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141038')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141038')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612141108')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612141108')}"><\/script></body></html>`;
 }, 350); }
-function cambio(recalc = true) { if (recalc) recalcular(); else recalcular(); guardar(); vista(); }
+function cambio() { recalcular(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
+
+/* ---------- análisis automático (se puede editar) ---------- */
+function analizar() {
+  const P = R.prop, mon = P.moneda || 'USD', m = mon === '$' ? '$ ' : 'USD ', dec1 = x => x.toFixed(1).replace('.', ',');
+  const C = R.comps.filter(c => (c.moneda || 'USD') === mon && c.precio > 0 && c.sup > 0);
+  if (!C.length || !(P.precio > 0) || !(P.sup > 0)) return '';
+  const pp = P.precio / P.sup, pc = C.map(c => c.precio / c.sup), avg = prom(pc), dif = (pp / avg - 1) * 100, L = [];
+  L.push(`Tu propiedad está publicada a ${m}${fmt(pp)} por m². El promedio de ${C.length === 1 ? 'la propiedad parecida' : 'las ' + C.length + ' propiedades parecidas'} que comparamos es ${m}${fmt(avg)} por m², así que hoy está ${Math.abs(dif) <= 3 ? 'en línea con el mercado' : 'un ' + Math.round(Math.abs(dif)) + ' % ' + (dif > 0 ? 'por encima' : 'por debajo') + ' del mercado'}.`);
+  const menos = pc.filter(x => x < pp).length;
+  if (dif > 3 && C.length > 1) L.push(menos === C.length ? 'Es la más cara por metro cuadrado de todas las comparadas.' : `Es más cara por metro cuadrado que ${menos} de las ${C.length} comparadas.`);
+  const par = C.filter(c => Math.abs(c.sup - P.sup) <= Math.max(10, P.sup * .2) && c.precio < P.precio);
+  if (par.length) L.push(`${par.length === 1 ? 'Hay 1 propiedad de tamaño parecido publicada' : 'Hay ' + par.length + ' propiedades de tamaño parecido publicadas'} por menos plata${par.length > 3 ? ', por ejemplo' : ''}: ${par.slice(0, 3).map(c => (c.dir || 'sin dirección') + ' (' + fmt(c.sup) + ' m², ' + m + fmt(c.precio) + ')').join(', ')}. El comprador que mira la tuya también ve ${par.length === 1 ? 'esa' : 'esas'}.`);
+  if (P.lat != null) { const cc = C.filter(c => c.lat != null).map(c => ({ c, d: distM(P, c) })).sort((a, b) => a.d - b.d)[0];
+    if (cc && cc.d < 3000) L.push(`La más cercana, ${cc.c.dir || 'un comparable'} (a ${cc.d < 1000 ? Math.round(cc.d / 10) * 10 + ' m' : dec1(cc.d / 1000) + ' km'}), está publicada a ${m}${fmt(cc.c.precio / cc.c.sup)} por m².`); }
+  const cd = R.comps.filter(c => c.dias > 0).map(c => c.dias);
+  if (P.dias > 0 && cd.length && P.dias > prom(cd) * 1.2) L.push(`Lleva ${fmt(P.dias)} días publicada, contra ${fmt(prom(cd))} días en promedio de las comparadas: cuanto más tiempo pasa, más pierde interés el aviso.`);
+  const cv = R.comps.filter(c => c.vis > 0 && c.dias > 0).map(c => c.vis / c.dias);
+  if (P.vis > 0 && P.dias > 0 && cv.length && P.vis / P.dias < prom(cv) * .85) L.push(`Recibe ${dec1(P.vis / P.dias)} visualizaciones por día; las comparadas, ${dec1(prom(cv))} en promedio. Los compradores la ven en el listado pero eligen entrar a otras.`);
+  const n0 = v => v != null && v !== '';
+  if (P.dias > 0 && n0(P.consultas) && n0(P.visitas)) L.push(`En ${fmt(P.dias)} días tuvo ${+P.consultas} ${+P.consultas === 1 ? 'consulta' : 'consultas'} y ${+P.visitas} ${+P.visitas === 1 ? 'visita' : 'visitas'}.`);
+  if (R.sugerido > 0 && R.sugerido < P.precio) L.push(`Por eso proponemos llevarla a ${m}${fmt(R.sugerido)} (${m}${fmt(R.sugerido / P.sup)} por m²), un valor en línea con lo que hoy ofrece la zona.`);
+  return L.join('\n');
+}
 
 /* ---------- crear el link ---------- */
 function mostrarLink(url, msg) { $('lRes').hidden = false; $('lUrl').value = url; $('lOpen').href = url; $('lMsg').innerHTML = '<b>' + esc(msg) + '</b>'; }
