@@ -9,7 +9,10 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;color:#1d2321;background:#f4f1f0;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
 .w{max-width:560px;margin:0 auto;background:#fff;min-height:100vh;padding-bottom:20px}
-.hero{background:var(--c);color:#fff;padding:22px 20px 22px}
+.hero{background:var(--c);color:#fff;padding:22px 20px 22px;position:relative;overflow:hidden}
+.hero.foto>*{position:relative}.hero.foto>.hbg,.hero.foto>.hov{position:absolute;inset:0;width:100%;height:100%}.hbg{object-fit:cover}
+.hero.foto .hov{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.12) 35%,var(--c) 100%)}
+.hero.foto small{margin-top:120px}.hero.foto h1,.hero.foto small,.hero.foto .brand{text-shadow:0 2px 10px rgba(0,0,0,.4)}
 .brand{font-weight:800;letter-spacing:4px;font-size:14px}.brand span{display:block;font-size:8.5px;letter-spacing:5px;opacity:.75;font-weight:600;margin-top:2px}
 .hero small{display:block;margin-top:46px;font-size:10px;letter-spacing:2.5px;font-weight:700;opacity:.8}
 .hero h1{font-size:31px;line-height:1.08;margin-top:6px}
@@ -129,7 +132,8 @@ function comparar(){var ant=function(s){s=String(s||'').toLowerCase();return /es
     rows+='<tr><td class="l">'+r[0]+'</td>'+P.map(function(d,i){var t=r[3]?r[3](d):(v[i]!=null?fmt(v[i]):'—');return '<td class="'+(best!=null&&v[i]===best?'b':'')+'"><span>'+esc(t)+'</span></td>'}).join('')+'</tr>'});
   return '<section class="sec" id="comparar"><div class="h">COMPARATIVA</div><div class="cmpw"><table><tr><th></th>'+P.map(function(d,i){return '<th><a href="#prop-'+(i+1)+'">'+((d.fotos||[])[0]?'<img src="'+esc(d.fotos[0])+'" alt="" referrerpolicy="no-referrer">':'')+'<span class="n">'+(i+1)+'</span></a></th>'}).join('')+'</tr>'+rows+'</table></div><p class="ley">En verde, el mejor valor de cada fila.</p></section>'}
 var hayMapa=P.some(function(d){return d.lat!=null&&d.lat!==''});
-var h='<header class="hero">'+brand+'<small>'+(n>1?'SELECCIÓN DE PROPIEDADES':'PROPIEDAD SELECCIONADA')+'</small><h1>'+esc(titulo)+'</h1><div class="fecha">'+esc(fecha)+'</div></header>';
+var port=String(D.portada||'');port=n>1&&(port.indexOf('data:image/')===0||port.indexOf('https://')===0)?port:'';
+var h='<header class="hero'+(port?' foto':'')+'">'+(port?'<img class="hbg" src="'+esc(port)+'" alt=""><div class="hov"></div>':'')+brand+'<small>'+(n>1?'SELECCIÓN DE PROPIEDADES':'PROPIEDAD SELECCIONADA')+'</small><h1>'+esc(titulo)+'</h1><div class="fecha">'+esc(fecha)+'</div></header>';
 if(n>1)h+='<nav class="tabs"><a href="#props" class="on">Propiedades</a><a href="#comparar">Comparar</a>'+(hayMapa?'<a href="#mapa">Mapa</a>':'')+'<a href="#contacto">Contacto</a></nav>';
 h+='<section class="sec" id="props">'+(n>1?'<div class="h">'+n+' PROPIEDADES</div>':'')+P.map(prop).join('')+'</section>';
 if(n>1)h+=comparar();
