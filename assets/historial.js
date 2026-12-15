@@ -46,3 +46,16 @@
   }
   window.AsistiaLog = { add, all, del, quitarArchivo, honorarios };
 })();
+/* ACM vacío: se creó con «Nuevo» y no se le cargó nada. No se guarda ni se muestra. */
+window.acmVacio = function (x) {
+  if (!x || x.estado === 'terminado') return false;
+  var t = function (v) { return String(v == null ? '' : v).trim(); };
+  var po = x.portada || {}, p = x.propiedad || {}, f = x.foda || {}, pr = x.precios || {};
+  if (t(po.direccion) || t(po.localidad) || po.foto) return false;
+  if (t(p.descripcion) || t(p.sup) || p.foto || p.mapa || t(p.link)) return false;
+  if (['fortalezas', 'oportunidades', 'debilidades', 'amenazas'].some(function (k) { return t(f[k]) && t(f[k]) !== t((f._auto || {})[k]); })) return false;
+  if ((x.comparables || []).some(function (c) { return t(c.link) || t(c.direccion) || t(c.precio) || t(c.sup); })) return false;
+  if (t(pr.prueba) || t(pr.publicacion) || t(pr.cierre)) return false;
+  if (t(x.conclusiones && x.conclusiones.puntos)) return false;
+  return true;
+};
