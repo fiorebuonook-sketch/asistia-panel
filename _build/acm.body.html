@@ -152,7 +152,7 @@ function draw() {
     const sure = askDel === x.id;
     return `<div class="card row">
       <div class="av" style="background:${ag.bg};color:${ag.fg}">${ag.name[0]}</div>
-      <div class="tx"><b>${esc(dir)}${esc(loc)}</b><span>${ag.name} · ${when} · ${n} comparable${n === 1 ? '' : 's'}</span></div>
+      <div class="tx"><b>${esc(dir)}${esc(loc)}</b><span>${ag.name} · ${x.operacion === 'alquiler' ? 'Alquiler · ' : ''}${when} · ${n} comparable${n === 1 ? '' : 's'}</span></div>
       <span class="st ${ent ? 'e' : 'p'}">${ent ? 'Entregado' : 'Pendiente'}</span>
       <div class="acts">${sure
         ? `<span style="align-self:center;font-size:14px;font-weight:600">¿Borrarlo para siempre?</span><button class="btn del" data-a="delok" data-k="${k}" data-id="${esc(x.id)}">Sí, borrar</button><button class="btn" data-a="delno">No</button>`
