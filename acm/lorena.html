@@ -214,6 +214,13 @@ label{font-size:12px;color:#5f6b68;font-weight:500;display:flex;flex-direction:c
 @media(max-width:1000px){#app,#app.grande{grid-template-columns:1fr;grid-template-rows:64px 62px auto auto;height:auto}#panel,#preview{grid-column:1}#preview{grid-row:4}#panel{grid-row:3}}
 @media print{#pasosAcm,.pvbar{display:none!important}}
 </style>
+<style id="acmAlq">
+.opsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #e4dfd3;border-radius:12px;padding:8px 10px}
+.opsel span{font-size:13px;font-weight:600;color:#5f6b68;margin-right:auto}
+.opsel button{border-radius:999px;padding:7px 18px;font-weight:700}
+.opsel button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.subt{margin:8px 0 0;font-size:14px;color:var(--verde)}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1550,7 +1557,7 @@ function dbDel(id){return new Promise(r=>{if(!DB){ls('acm_fallback',(ls('acm_fal
 function nuevoComp(){return{link:'',direccion:'',supLabel:'SUP. TOTAL',sup:'',moneda:'USD',precio:'',visualizaciones:'',dias:'',descripcion:'',imagenes:[],elegidas:[],estado:null}}
 function nuevoAcm(){
   const a=AJ.asesora;
-  return{id:'acm'+Date.now(),creado:Date.now(),actualizado:Date.now(),estado:'pendiente',numero:nuevoNumero(),emitido:Date.now(),indice:true,mapa:{incluir:true},ubicacion:null,
+  return{id:'acm'+Date.now(),creado:Date.now(),actualizado:Date.now(),estado:'pendiente',numero:nuevoNumero(),emitido:Date.now(),indice:true,mapa:{incluir:true},ubicacion:null,operacion:'venta',condiciones:{plazo:'',ajuste:'',deposito:'',garantia:'',notas:''},
     portada:{direccion:'',localidad:''},
     asesora:{nombre:a.nombre,telefono:a.telefono,email:a.email,foto:a.foto||''},
     propiedad:{descripcion:'',supLabel:'SUP. PONDERADA',sup:'',foto:'',mapa:''},
@@ -1563,6 +1570,7 @@ function nuevoAcm(){
 }
 function nuevoNumero(){let n=(ls('acm_seq')||0)+1;ls('acm_seq',n);return 'ACM-'+new Date().getFullYear()+'-'+String(n).padStart(4,'0')}
 function migrar(x){
+  if(!x.operacion)x.operacion='venta';x.condiciones=Object.assign({plazo:'',ajuste:'',deposito:'',garantia:'',notas:''},x.condiciones);
   const b=nuevoAcm();
   x.estado=x.estado||'pendiente';x.creado=x.creado||x.actualizado||Date.now();
   x.foda=Object.assign({incluir:true},x.foda);x.precios=Object.assign({incluir:true,moneda:'USD'},x.precios);
@@ -1754,7 +1762,7 @@ let fodaT=null;function programarFoda(){clearTimeout(fodaT);fodaT=setTimeout(aut
    Igual que el FODA: se completan solos y lo que la usuaria edita no se vuelve a pisar. */
 let VER_COPIA=null;
 const PRE_K=['prueba','publicacion','cierre'];
-function redondeo(v,mon){const paso=mon==='$'?(v>=1e8?1e6:v>=1e7?1e5:1e4):(v>=1e6?10000:v>=3e5?5000:1000);return Math.max(paso,Math.round(v/paso)*paso)}
+function redondeo(v,mon){if(ALQ()){const q=mon==='$'?(v>=2e6?50000:v>=2e5?10000:1000):(v>=3000?100:50);return Math.max(q,Math.round(v/q)*q)}const paso=mon==='$'?(v>=1e8?1e6:v>=1e7?1e5:1e4):(v>=1e6?10000:v>=3e5?5000:1000);return Math.max(paso,Math.round(v/paso)*paso)}
 const fmtP=v=>Math.round(v).toLocaleString('es-AR');
 function calcPrecios(){
   if(!A)return null;
@@ -1786,7 +1794,7 @@ function calcConcl(){
   const c=calcPrecios(),dias=(A.comparables||[]).map(x=>aNum(x.dias)).filter(x=>x>0);
   if(c)out.push((c.n===1?'El comparable analizado publica a ':'Los '+c.n+' comparables analizados publican en promedio a ')+fmtM(c.ppm,c.mon)+' por m²'+(dias.length?(c.n===1?' y lleva ':' y llevan en promedio ')+fmtN(prom(dias))+' días publicados':'')+'.');
   const pub=aNum(pr.publicacion),ci=aNum(pr.cierre);
-  if(pub>0)out.push('Recomendamos un precio de publicación de '+mon+' '+fmtP(pub)+(ci>0&&ci<pub?', con margen de negociación para evaluar ofertas desde '+mon+' '+fmtP(ci):'')+'.');
+  if(pub>0)out.push((ALQ()?'Recomendamos publicar el alquiler en '+mon+' '+fmtP(pub)+' por mes':'Recomendamos un precio de publicación de '+mon+' '+fmtP(pub))+(ci>0&&ci<pub?', con margen de negociación para evaluar ofertas desde '+mon+' '+fmtP(ci):'')+'.');
   return out.length?out.join('\n'):null;
 }
 function aplicarConcl(forzar){if(!A||!A.conclusiones)return false;return autoCampos(A.conclusiones,['puntos'],{puntos:calcConcl()},forzar)}
@@ -1935,7 +1943,7 @@ function pintarResultados(box,res){
 
 /* ---------- Nombre del PDF ---------- */
 function nombrePdf(){const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],d=new Date(A.emitido||Date.now());
-  return ['ACM',A.portada.direccion||'sin dirección',A.portada.localidad,M[d.getMonth()]+' '+d.getFullYear()].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-')}
+  return ['ACM'+(ALQ()?' alquiler':''),A.portada.direccion||'sin dirección',A.portada.localidad,M[d.getMonth()]+' '+d.getFullYear()].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-')}
 
 /* ---------- Ver la copia guardada en el Historial ---------- */
 async function abrirCopia(evId){
@@ -1971,7 +1979,7 @@ function seccion(n,t,slideId,build,open,opcional){
 }
 function armarPanel(){
   const P=$('#panel');P.innerHTML='';
-  P.appendChild(seccion(1,'Portada','portada',s=>{
+  P.appendChild(seccion(1,'Portada','portada',s=>{s.append(opSel());
     s.append(fila(campo(A.portada,'direccion','Dirección',{ph:'Av. Mitre 3434'}),campo(A.portada,'localidad','Localidad',{ph:'Sarandí'})));
     {const det=document.createElement('details');det.className='asesoBox';
       const res=()=>{const a=A.asesora;det.querySelector('summary').innerHTML=`<img src="${esc(a.foto||ASSETS.asesora)}" alt=""><span><b>${esc(a.nombre||'Asesora')}</b><small>${esc([a.telefono,a.email].filter(Boolean).join(' · ')||'Sin WhatsApp ni mail')}</small></span><em>Cambiar</em>`};
@@ -1986,6 +1994,7 @@ function armarPanel(){
   P.appendChild(seccion(2,'Tu propiedad','prop',s=>{bloqueLinkProp(s);
     s.append(campo(A.propiedad,'descripcion','Descripción',{area:1,rows:4,ph:'Local comercial, ubicado sobre...'}));
     s.append(fila(campo(A.propiedad,'supLabel','Tipo de superficie',{select:['SUP. PONDERADA','SUP. TOTAL','SUP. CUBIERTA']}),campo(A.propiedad,'sup','m²',{ph:'89'})));
+    s.append(ALQ()?fila(campo(A.propiedad,'expensas','Expensas ($ por mes)',{ph:'85.000'}),campo(A.propiedad,'amoblado','Amoblado',{select:['','Sí','No']}),campo(A.propiedad,'mascotas','Acepta mascotas',{select:['','Sí','No']})):campo(A.propiedad,'expensas','Expensas ($ por mes, opcional)',{ph:'85.000'}));
     s.append(imgBox(()=>A.propiedad.foto,v=>A.propiedad.foto=v,'Foto de la propiedad'));
     s.append(imgBox(()=>A.propiedad.mapa,v=>A.propiedad.mapa=v,'Mapa (opcional)'));
     s.append(hint('Si no cargás un mapa, se muestra Google Maps con la dirección de la portada.'));
@@ -2014,17 +2023,17 @@ function armarPanel(){
     pintarGeoEstado();
     const cont=document.createElement('div');cont.className='compsCont';cont.style.cssText='display:flex;flex-direction:column;gap:12px';s.append(cont);
     A.comparables.forEach((c,i)=>cont.append(compForm(c,i)));
-    const b=document.createElement('button');b.textContent='+ Agregar comparable';b.onclick=()=>{A.comparables.push(nuevoComp());cambio();armarPanel();abrir(4)};s.append(b);
+    const b=document.createElement('button');b.textContent='+ Agregar comparable';b.onclick=()=>{A.comparables.push(Object.assign(nuevoComp(),ALQ()?{moneda:'$'}:{}));cambio();armarPanel();abrir(4)};s.append(b);
   }));
   P.appendChild(seccion(5,'Conclusiones','concl',s=>{
     s.append(hint('Se escriben solas con el FODA, los comparables y los precios sugeridos. Podés cambiarlas: lo que toques no se vuelve a pisar.'));const cpL=campo(A.conclusiones,'puntos','Puntos principales (uno por renglón)',{area:1,rows:6});marcarAuto(cpL,A.conclusiones,['puntos']);s.append(cpL);s.append(botonRehacer('↻ Volver a escribirlas',()=>{aplicarConcl(true);clearTimeout(rT);rT=setTimeout(render,120);guardar();toast('Conclusiones escritas de nuevo')}));
     s.append(campo(A.conclusiones,'cierre','Frase final',{area:1,rows:3}));
   }));
-  P.appendChild(seccion(6,'Precios sugeridos','precios',s=>{
+  P.appendChild(seccion(6,ALQ()?'Alquiler sugerido':'Precios sugeridos','precios',s=>{
     s.append(check(A.precios,'incluir','Incluir la lámina de precios','incl'));
     s.append(hint('Se calculan solos con los comparables y los m² de tu propiedad. Podés cambiarlos: lo que toques no se vuelve a pisar. Los que dejes vacíos no salen en el PDF.'));
     s.append(campo(A.precios,'moneda','Moneda',{select:['USD','$']}));
-    const fp=fila(campo(A.precios,'prueba','Prueba 30 días',{ph:'79.000'}),campo(A.precios,'publicacion','Publicación',{ph:'75.000'}),campo(A.precios,'cierre','Cierre',{ph:'73.000'}));marcarAuto(fp,A.precios,PRE_K);s.append(fp);const cpE=document.createElement('p');cpE.className='hint';cpE.id='calcPre';s.append(cpE);s.append(botonRehacer('↻ Volver a calcular los precios',()=>{aplicarPrecios(true);aplicarFoda(false);aplicarConcl(false);clearTimeout(rT);rT=setTimeout(render,120);guardar();toast('Precios calculados de nuevo')}));setTimeout(pintarCalc,0);
+    const fp=fila(campo(A.precios,'prueba',ALQ()?'Prueba 30 días (por mes)':'Prueba 30 días',{ph:ALQ()?'950.000':'79.000'}),campo(A.precios,'publicacion',ALQ()?'Publicación (por mes)':'Publicación',{ph:ALQ()?'900.000':'75.000'}),campo(A.precios,'cierre',ALQ()?'Alquiler esperado (por mes)':'Cierre',{ph:ALQ()?'870.000':'73.000'}));marcarAuto(fp,A.precios,PRE_K);s.append(fp);const cpE=document.createElement('p');cpE.className='hint';cpE.id='calcPre';s.append(cpE);s.append(botonRehacer('↻ Volver a calcular los precios',()=>{aplicarPrecios(true);aplicarFoda(false);aplicarConcl(false);clearTimeout(rT);rT=setTimeout(render,120);guardar();toast('Precios calculados de nuevo')}));setTimeout(pintarCalc,0);if(ALQ())condForm(s);
   },false,true));
   P.appendChild(seccion(7,'Cotización del dólar','dolar',s=>{
     s.append(check(A.dolar,'incluir','Incluir la lámina del dólar','incl'));
@@ -2061,7 +2070,7 @@ function compForm(c,i){
     cuerpo.innerHTML='';
     const cd=campo(c,'direccion','Ubicación',{ph:'Supisiche 100'});cd.querySelector('input').addEventListener('input',()=>{if(!c.geoManual&&!c.fecha){c.lat=c.lng=null}});cuerpo.append(cd);
     cuerpo.append(fila(campo(c,'supLabel','Superficie',{select:['SUP. TOTAL','SUP. CUBIERTA','SUP. PONDERADA']}),campo(c,'sup','m²')));
-    cuerpo.append(fila(campo(c,'moneda','Moneda',{select:['USD','$']}),campo(c,'precio','Precio publicación')));
+    cuerpo.append(fila(campo(c,'moneda','Moneda',{select:['USD','$']}),campo(c,'precio',ALQ()?'Alquiler mensual':'Precio publicación')));if(ALQ())cuerpo.append(campo(c,'expensas','Expensas ($ por mes)'));
     cuerpo.append(fila(campo(c,'visualizaciones','Visualizaciones'),campo(c,'dias','Días en mercado')));
     cuerpo.append(campo(c,'descripcion','Descripción corta (los renglones que empiezan con - salen como viñetas)',{area:1,rows:4}));
     const gl=document.createElement('label');gl.textContent='Ubicación en el mapa (se completa sola)';const gi=document.createElement('input');gi.placeholder='Pegá un link de Google Maps o «latitud, longitud»';gi.value=c.lat!=null?(+c.lat).toFixed(6)+', '+(+c.lng).toFixed(6):'';
@@ -2178,6 +2187,22 @@ const IC={
  casa:c=>`<svg viewBox="0 0 64 64" width="62" height="62"><path fill="${c}" d="M32 5 2 31l4.5 4.6L10 32.5V60h17V44h10v16h17V32.5l3.5 3.1L62 31 51 21.4V8h-8v6.4z"/><rect x="27" y="44" width="10" height="16" fill="#f5f4f0"/></svg>`
 };
 
+/* ---------- Venta o alquiler ---------- */
+function ALQ(){return !!(A&&A.operacion==='alquiler')}
+const COND_DEF={plazo:'24 meses',ajuste:'Cada 3 meses por ICL',deposito:'1 mes de alquiler',garantia:'Seguro de caución o garantía propietaria'};
+function opSel(){const d=document.createElement('div');d.className='opsel';
+  d.innerHTML='<span>Este ACM es para</span>'+[['venta','Venta'],['alquiler','Alquiler']].map(([k,t])=>`<button type="button" data-op="${k}" class="${(A.operacion||'venta')===k?'on':''}">${t}</button>`).join('');
+  d.onclick=e=>{const b=e.target.closest('[data-op]');if(b&&b.dataset.op!==(A.operacion||'venta'))cambiarOp(b.dataset.op)};return d}
+function cambiarOp(op){A.operacion=op;const alq=op==='alquiler';A.precios.moneda=alq?'$':'USD';
+  A.comparables.forEach(c=>{if(!String(c.precio||'').trim())c.moneda=A.precios.moneda});
+  if(alq){A.condiciones=A.condiciones||{};Object.entries(COND_DEF).forEach(([k,v])=>{if(!String(A.condiciones[k]||'').trim())A.condiciones[k]=v})}
+  cambio();armarPanel();autoTodo();toast(alq?'ACM de alquiler: los precios son por mes':'ACM de venta')}
+function condForm(s){const C=A.condiciones=A.condiciones||{};
+  const h=document.createElement('h4');h.className='subt';h.textContent='Condiciones sugeridas del alquiler';s.append(h);
+  s.append(hint('Salen en la lámina «Condiciones del alquiler». Los que dejes vacíos no se muestran.'));
+  s.append(fila(campo(C,'plazo','Plazo del contrato',{ph:'24 meses'}),campo(C,'ajuste','Actualización',{ph:'Cada 3 meses por ICL'})));
+  s.append(fila(campo(C,'deposito','Depósito',{ph:'1 mes de alquiler'}),campo(C,'garantia','Garantías',{ph:'Seguro de caución'})));
+  s.append(campo(C,'notas','Otras condiciones (una por renglón)',{area:1,rows:3}))}
 /* ---------- Láminas ---------- */
 const FOOT=(pg)=>`<div class="s-foot"><span>MARTILLERO RESPONSABLE MARTIN VELTRI COL 805</span><span>Buenos Aires, Argentina${pg?`<b class="pg">${pg}</b>`:''}</span></div>`;
 const LOGO=(x,y,w)=>`<div class="s-logo" style="left:${x}px;top:${y}px;width:${w}px"><img src="${ASSETS.logo}"></div>`;
@@ -2292,7 +2317,7 @@ const PL={
    :`<div style="position:absolute;left:880px;top:0;width:1040px;height:1023px;background:#0d342f;overflow:hidden"><img src="${ASSETS.logoW}" style="position:absolute;left:330px;top:330px;width:560px;opacity:.12"></div>`}
   <svg width="1920" height="1080" style="position:absolute;inset:0"><polygon points="760,0 1010,0 880,1023 640,1023" fill="#f5f4f0"/><line x1="1010" y1="0" x2="880" y2="1023" stroke="#c0a463" stroke-width="5"/></svg>
   ${LOGO(140,110,400)}
-  <div class="H" style="position:absolute;left:134px;top:340px;font-size:142px;color:#0d342f">ANÁLISIS DE<br>MERCADO</div>
+  <div class="H" style="position:absolute;left:134px;top:340px;font-size:142px;color:#0d342f">ANÁLISIS DE<br>MERCADO</div>${ALQ()?'<div class="L" style="position:absolute;left:138px;top:282px;font-size:26px;letter-spacing:.24em;color:#b38a42">PARA ALQUILER</div>':''}
   <div style="position:absolute;left:138px;top:640px;height:92px;background:#c0a463;color:#fff;display:flex;align-items:center;padding:0 26px;font-family:var(--fl);font-weight:700;font-size:30px;letter-spacing:.08em;white-space:nowrap">${up(A.portada.direccion||'DIRECCIÓN')}${A.portada.localidad?' &nbsp;|&nbsp; '+up(A.portada.localidad):''}</div>
   <div style="position:absolute;left:138px;top:790px;display:flex;align-items:center;gap:22px">
     <div style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid #c0a463;flex:none"><img src="${esc(A.asesora.foto||ASSETS.asesora)}" style="width:100%;height:100%;object-fit:cover"></div>
@@ -2325,7 +2350,7 @@ const PL={
   <div style="position:absolute;left:1005px;top:390px;width:760px;font-size:27px;line-height:1.5;color:#2b3331">${nl(p.descripcion||'Descripción de la propiedad.')}</div>
   <div style="position:absolute;left:1005px;top:${largo?770:720}px;width:820px">
    <div class="inforow" style="border:none;margin-bottom:22px;padding:0">${IC.pin}<span style="font-size:25px">Ubicación: ${up(A.portada.direccion)}${A.portada.localidad?', '+up(A.portada.localidad):''}</span></div>
-   <div class="inforow">${IC.sup}<span style="font-size:25px">${esc(p.supLabel)}: ${esc(p.sup)} M²</span></div>
+   <div class="inforow">${IC.sup}<span style="font-size:25px">${esc(p.supLabel)}: ${esc(p.sup)} M²${p.expensas?' · EXPENSAS $ '+esc(p.expensas):''}</span></div>
   </div>
   ${FOOT(pi.pg)}</div>`},
  foda:(pi)=>{const f=A.foda;
@@ -2396,7 +2421,7 @@ const PL={
   const rows=[];
   if(c.direccion)rows.push([IC.pin,'Ubicación: '+up(c.direccion)]);
   if(c.sup)rows.push([IC.sup,esc(c.supLabel)+': '+esc(c.sup)+' M²']);
-  if(c.precio)rows.push([IC.usd,'Precio publicación: '+esc(c.moneda)+' '+esc(c.precio)]);
+  if(c.precio)rows.push([IC.usd,(ALQ()?'Alquiler mensual: ':'Precio publicación: ')+esc(c.moneda)+' '+esc(c.precio)]);if(ALQ()&&c.expensas)rows.push([IC.usd,'Expensas: $ '+esc(c.expensas)]);
   if(c.visualizaciones)rows.push([IC.eye,'Visualizaciones: '+esc(c.visualizaciones)]);
   if(c.dias)rows.push([IC.clock,'Tiempo en mercado: '+up(c.dias)+' días']);
   const ls_=lineas(c.descripcion);const tit=ls_.filter(x=>!/^[-•]/.test(x)),bul=ls_.filter(x=>/^[-•]/.test(x)).map(x=>x.replace(/^[-•]\s*/,''));
@@ -2452,18 +2477,18 @@ const PL={
   <div style="position:absolute;left:110px;top:965px;font-size:20px;color:#6a706e">Martillero Colegiado Martin Veltri 805</div>
   ${FOOT(pi.pg)}</div>`},
  precios:(pi)=>{const p=A.precios,m=p.moneda==='$'?'$':'USD';
-  const B=[['#ed1c24','Precio de prueba <span style="font-weight:400">por 30 días</span>',p.prueba],['#fddd5c','Precio de publicación',p.publicacion],['#00b85a','Precio de cierre',p.cierre]].filter(b=>String(b[2]||'').trim());
+  const B=[['#ed1c24',(ALQ()?'Alquiler de prueba':'Precio de prueba')+' <span style="font-weight:400">por 30 días</span>',p.prueba],['#fddd5c',ALQ()?'Alquiler de publicación':'Precio de publicación',p.publicacion],['#00b85a',ALQ()?'Alquiler esperado':'Precio de cierre',p.cierre]].filter(b=>String(b[2]||'').trim());
   const alto=260,top0=Math.round(150+(780-B.length*alto)/2);
   return`<div class="slide" style="background:#fff">
   <div style="position:absolute;left:0;top:0;width:936px;height:1080px;background:var(--crema)"></div>
   ${LOGO_TR}
   ${EYE(CAP(3))}
-  <img src="${ASSETS.cuanto}" style="position:absolute;left:95px;top:150px;width:350px">
-  <div class="H" style="position:absolute;left:106px;top:278px;font-size:108px;line-height:.92;color:#0d342f">VALE MI<br>PROPIEDAD?</div>
+  ${ALQ()?'<div class="H" style="position:absolute;left:106px;top:170px;font-size:96px;line-height:.94;color:#0d342f">¿EN CUÁNTO<br><span style="color:#b38a42">ALQUILAR</span> MI<br>PROPIEDAD?</div>':`<img src="${ASSETS.cuanto}" style="position:absolute;left:95px;top:150px;width:350px">
+  <div class="H" style="position:absolute;left:106px;top:278px;font-size:108px;line-height:.92;color:#0d342f">VALE MI<br>PROPIEDAD?</div>`}
   <div style="position:absolute;left:110px;top:500px;width:620px;font-size:26px;line-height:1.5;color:#2b3331">Sabemos que cada propiedad tiene una historia y una expectativa detrás. Nuestro trabajo es ayudar a que ese valor sea reconocido por el mercado de la mejor manera posible.</div>
   <div style="position:absolute;left:110px;top:780px;width:164px;height:10px;background:#0d342f"></div>
   ${CORREDOR(110,850)}
-  ${B.map((b,i)=>`<div style="position:absolute;left:1073px;top:${top0+i*alto}px"><div style="width:150px;height:14px;border-radius:7px;background:${b[0]}"></div><div style="font-weight:700;font-size:38px;margin-top:18px;color:#111">${b[1]}</div><div class="num" style="font-weight:800;font-size:108px;line-height:1.05;letter-spacing:-.02em;color:#0b0f0e"><span style="font-size:50px;font-weight:700;letter-spacing:0;margin-right:12px;vertical-align:10px">${m}</span>${esc(b[2])}</div></div>`).join('')}
+  ${B.map((b,i)=>`<div style="position:absolute;left:1073px;top:${top0+i*alto}px"><div style="width:150px;height:14px;border-radius:7px;background:${b[0]}"></div><div style="font-weight:700;font-size:38px;margin-top:18px;color:#111">${b[1]}</div><div class="num" style="font-weight:800;font-size:108px;line-height:1.05;letter-spacing:-.02em;color:#0b0f0e"><span style="font-size:50px;font-weight:700;letter-spacing:0;margin-right:12px;vertical-align:10px">${m}</span>${esc(b[2])}${ALQ()?'<span style="font-size:40px;font-weight:600;letter-spacing:0;margin-left:12px">/ mes</span>':''}</div></div>`).join('')}
   <div style="position:absolute;left:1073px;top:950px;font-size:21px;color:#6a706e">Encontrar el punto justo es clave para generar interés real y concretar la operación.</div>
   ${FOOT(pi.pg)}</div>`},
  f13:(pi)=>{const dot='<span style="width:40px;height:40px;border-radius:50%;background:#0d342f;display:inline-flex;align-items:center;justify-content:center;flex:none"><span style="width:11px;height:11px;border-radius:50%;background:#fff"></span></span>';
@@ -2477,6 +2502,21 @@ const PL={
   <div style="position:absolute;left:1050px;top:360px">${li('Honorarios inmobiliarios: 3% más IVA',1)}<div style="height:24px"></div>${li('Estudio de títulos (no es costoso)')}<div style="height:24px"></div>${li('Estado parcelario (no es costoso)')}</div>
   ${CORREDOR(110,850)}
   <div style="position:absolute;left:110px;right:110px;top:948px;font-size:12.5px;line-height:1.4;font-style:italic;color:#9a7a3d">En cumplimiento de las leyes provinciales vigentes que regulan el corretaje inmobiliario, Ley Nacional 25.028, Ley 22.802 de Lealtad Comercial, Ley 24.240 de Defensa al Consumidor, las normas del Código Civil y Comercial de la Nación y Constitucionales, los agentes/gestores NO ejercen el corretaje inmobiliario. Todas las operaciones inmobiliarias son objeto de intermediación y conclusión por parte de los martilleros y corredores colegiados, cuyos datos se exhiben debajo del nombre de la inmobiliaria. col. 805 Martin Veltri</div>
+  ${FOOT(pi.pg)}</div>`},
+ condic:(pi)=>{const C=A.condiciones||{},p=A.propiedad;
+  const dot='<span style="width:40px;height:40px;border-radius:50%;background:#0d342f;display:inline-flex;align-items:center;justify-content:center;flex:none"><span style="width:11px;height:11px;border-radius:50%;background:#fff"></span></span>';
+  const li=(t,b)=>`<div style="display:flex;align-items:center;gap:28px;font-size:27px;color:#2b3331;margin-bottom:22px">${dot}<span style="${b?'font-weight:700;color:#0d342f':''}">${t}</span></div>`;
+  const R=[['Plazo del contrato',C.plazo],['Actualización',C.ajuste],['Depósito',C.deposito],['Garantías',C.garantia],['Expensas',p.expensas?'$ '+p.expensas+' por mes':''],['Amoblado',p.amoblado],['Acepta mascotas',p.mascotas]].filter(r=>String(r[1]||'').trim());
+  const notas=lineas(C.notas);
+  return`<div class="slide">${LOGO_TR}
+  ${EYE(CAP(4))}
+  <div class="H" style="position:absolute;left:106px;top:120px;font-size:76px;line-height:.92;color:#0d342f">CONDICIONES<br><span style="color:#b38a42">SUGERIDAS</span></div>
+  <div style="position:absolute;left:110px;top:320px;width:820px;display:flex;flex-direction:column">${R.map(r=>`<div style="display:flex;justify-content:space-between;gap:30px;padding:16px 0;border-bottom:1.5px solid #ddd7ca;font-size:27px"><span style="color:#6a706e">${r[0]}</span><b style="color:#0d342f;text-align:right">${esc(r[1])}</b></div>`).join('')||'<div style="font-size:26px;color:#8a8f8c">Completá las condiciones en el panel.</div>'}
+   ${notas.length?`<ul style="margin:22px 0 0;padding-left:26px;font-size:23px;line-height:1.45;color:#2b3331">${notas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+  <div style="position:absolute;left:1000px;top:120px;width:810px;height:640px;background:#fff;border:1.5px solid #e4dfd3;border-radius:22px"></div>
+  <div class="H" style="position:absolute;left:1050px;top:170px;font-size:68px;line-height:.92;color:#b38a42">DOCUMENTACIÓN<br>DEL PROPIETARIO</div>
+  <div style="position:absolute;left:1050px;top:360px;width:720px">${li('Copia de escritura y DNI de los titulares',1)}${li('Últimas boletas de impuestos y servicios')}${li('Reglamento y últimas expensas (si es PH o departamento)')}</div>
+  ${CORREDOR(110,850)}
   ${FOOT(pi.pg)}</div>`},
  contacto:(pi)=>{const a=A.asesora;const wa=waLink();return`<div class="slide">
   <div style="position:absolute;left:0;top:15px;width:1882px;height:12px;background:#0d342f"></div>
@@ -2496,6 +2536,7 @@ const PL={
   </div>`}
 };
 function laminas(){
+  CAPS[1][2]=ALQ()?'Contexto del mercado y dólar hoy.':'Contexto inmobiliario, crédito hipotecario y dólar hoy.';CAPS[4][2]=ALQ()?'Condiciones sugeridas, documentación y contacto.':'Documentación, costos y contacto.';
   const f=A.foda,p=A.precios;
   const fodaVacio=![f.fortalezas,f.oportunidades,f.debilidades,f.amenazas].some(x=>lineas(x).length);
   const preciosVacio=![p.prueba,p.publicacion,p.cierre].some(x=>String(x||'').trim());
@@ -2503,11 +2544,11 @@ function laminas(){
   // [id, etiqueta, función, excluida, capítulo]
   const L=[['portada','Portada',PL.portada,false,null],['indice','Índice',PL.indice,A.indice===false,null],
     ['prop','Tu propiedad',PL.prop,false,0],['foda','FODA'+(fodaVacio?' · vacío':''),PL.foda,f.incluir===false||fodaVacio,0],
-    ['f5',FIJAS[5],PL.f5,fx(5),1],['f4',FIJAS[4],PL.f4,fx(4),1],['dolar','Dólar hoy'+(A.dolar.datos?'':' · sin cotización'),PL.dolar,A.dolar.incluir===false||!A.dolar.datos,1],['f3',FIJAS[3],PL.f3,fx(3),1],
+    ['f5',FIJAS[5],PL.f5,fx(5)||ALQ(),1],['f4',FIJAS[4],PL.f4,fx(4)||ALQ(),1],['dolar','Dólar hoy'+(A.dolar.datos?'':' · sin cotización'),PL.dolar,A.dolar.incluir===false||!A.dolar.datos,1],['f3',FIJAS[3],PL.f3,fx(3)||ALQ(),1],
     ['mapa','Mapa de comparables'+(A.ubicacion?.lat!=null?'':' · sin ubicación'),PL.mapa,A.mapa.incluir===false||A.ubicacion?.lat==null||!A.comparables.length,2]];
   A.comparables.forEach((c,i)=>L.push(['comp'+i,'Comparable '+(i+1),pi=>PL.comp(c,i,pi),false,2]));
-  L.push(['f6',FIJAS[6],PL.f6,fx(6),3],['f7',FIJAS[7],PL.f7,fx(7),3],['concl','Conclusiones',PL.concl,false,3],['precios','Precios'+(preciosVacio?' · sin precios':''),PL.precios,p.incluir===false||preciosVacio,3],
-    ['f13',FIJAS[13],PL.f13,fx(13),4],['contacto','Contacto',PL.contacto,false,null]);
+  L.push(['f6',FIJAS[6],PL.f6,fx(6),3],['f7',FIJAS[7],PL.f7,fx(7)||ALQ(),3],['concl','Conclusiones',PL.concl,false,3],['precios','Precios'+(preciosVacio?' · sin precios':''),PL.precios,p.incluir===false||preciosVacio,3],
+    ALQ()?['condic','Condiciones del alquiler',PL.condic,false,4]:['f13',FIJAS[13],PL.f13,fx(13),4],['contacto','Contacto',PL.contacto,false,null]);
   let n=0;const tot=L.filter(x=>!x[3]).length;const caps=[];
   L.forEach(x=>{if(x[3])return;n++;x.pag=n;if(x[4]!=null&&!caps.find(c=>c.i===x[4]))caps.push({i:x[4],num:CAPS[x[4]][0],nombre:CAPS[x[4]][1],desc:CAPS[x[4]][2],pag:n})});
   return L.map(([id,tag,fn,off,cap],k)=>{const x=L[k];const pi={pg:x.pag?String(x.pag).padStart(2,'0')+' / '+String(tot).padStart(2,'0'):'',caps};return [id,tag,fn(pi),off,x.pag]});
