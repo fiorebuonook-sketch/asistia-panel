@@ -136,7 +136,7 @@ async function acms() {
       if (!db) { try { r(JSON.parse(localStorage.getItem(AG[k].fb)) || []); } catch (e) { r([]); } return; }
       const q = db.transaction('acms').objectStore('acms').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]);
     });
-    list.forEach(x => out.push({ k, x }));
+    list.forEach(x => { if (!(window.acmVacio && acmVacio(x))) out.push({ k, x }); });
   }
   return out;
 }

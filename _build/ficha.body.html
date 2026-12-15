@@ -3,13 +3,20 @@
     <div>
       <p class="chip" style="margin:0 0 12px">Ficha para cliente</p>
       <h1>Ficha de propiedad</h1>
-      <p class="lead">Pegá uno o varios links de avisos (uno por renglón), elegí la agente y descargá un solo PDF para mandar por WhatsApp. Siempre van todas las fotos y nunca los datos de la otra inmobiliaria.</p>
+      <p class="lead">Pegá los links, revisá cada propiedad y descargá un solo PDF para mandar por WhatsApp. Van todas las fotos y nunca los datos de la otra inmobiliaria.</p>
     </div>
-    <div class="fx-acts"><button class="btn" id="bVolver" type="button" hidden>← Volver</button><button class="btn" id="bAjustes" type="button">Ajustes</button></div>
+    <div class="fx-acts"><button class="btn" id="bVolver" type="button" hidden>← Empezar de nuevo</button><button class="btn" id="bAjustes" type="button">Ajustes</button></div>
   </div>
 
-  <section class="card fx-form">
-    <label class="fx-l">Links de los avisos (uno por renglón)
+  <ol class="fx-pasos" id="fxPasos">
+    <li data-ir="fxForm" class="on"><i>1</i>Links</li>
+    <li data-ir="fxEd"><i>2</i>Revisar propiedades</li>
+    <li data-ir="fxFin"><i>3</i>Portada y descargar</li>
+  </ol>
+
+  <section class="card fx-form" id="fxForm">
+    <h2 class="fx-ph"><i>1</i>Links de los avisos</h2>
+    <label class="fx-l">Uno por renglón (Zonaprop o Adinco)
       <textarea id="link" rows="3" placeholder="https://www.zonaprop.com.ar/propiedades/...&#10;https://www.zonaprop.com.ar/propiedades/..." autocomplete="off"></textarea>
     </label>
     <label class="fx-l">Agente
@@ -33,15 +40,9 @@
   </section>
 
   <div id="editor" class="fx-grid" hidden>
-    <section class="card fx-ed">
-      <div id="portBox" class="fx-port" hidden>
-        <h2>Portada</h2>
-        <label class="fx-l">Título de la portada<input id="f_portTit" placeholder="Tu próximo hogar"></label>
-        <div class="fx-portimg"><span id="portPrev" class="fx-portprev"></span>
-          <div class="fx-portbtns"><label class="btn sm">Elegir imagen<input id="portFile" type="file" accept="image/*" hidden></label>
-            <button class="btn sm" id="portQuitar" type="button" hidden>Quitar</button></div></div>
-        <p class="fx-hint">Imagen opcional: una foto del barrio, del club o la que más te guste. Si no elegís ninguna, la portada queda del color de la agente.</p>
-      </div>
+   <div class="fx-izq">
+    <section class="card fx-ed" id="fxEd">
+      <h2 class="fx-ph"><i>2</i>Revisar propiedades</h2>
       <div id="tabs" class="fx-tabs"></div>
       <div class="fx-tabacts"><h2 id="edTit">Propiedad 1</h2><span class="sp"></span>
         <button class="btn sm" id="bIzq" type="button" title="Mover antes">←</button><button class="btn sm" id="bDer" type="button" title="Mover después">→</button><button class="btn sm" id="bQuitar" type="button" style="color:#a32d2d">Quitar</button></div>
@@ -77,15 +78,29 @@
       <p class="fx-hint">Van todas, en este orden. Tocá una foto para ponerla de portada. Si cargás a mano, arrastrá las fotos acá o pegalas con Ctrl+V.</p>
       <div id="fotos" class="fx-fotos" tabindex="0"></div>
       <label class="btn" style="align-self:flex-start">Agregar fotos<input id="fileIn" type="file" accept="image/*" multiple hidden></label>
-      <h2 style="margin-top:8px">Ubicación en el mapa</h2>
-      <p id="geoEst" class="fx-hint"></p>
-      <label class="fx-l">Si el mapa quedó mal, pegá un link de Google Maps o «latitud, longitud»<input id="f_geo" placeholder="-34.7100, -58.2800"></label>
+      <details class="fx-geo"><summary>Ubicación en el mapa <span id="geoEst" class="fx-hint"></span></summary>
+        <label class="fx-l">Si el mapa quedó mal, pegá un link de Google Maps o «latitud, longitud»<input id="f_geo" placeholder="-34.7100, -58.2800"></label>
+      </details>
+      <div class="fx-sig"><button class="btn pri" type="button" data-ir="fxFin">Siguiente: portada y descargar ↓</button></div>
     </section>
+
+    <section class="card fx-fin" id="fxFin">
+      <h2 class="fx-ph"><i>3</i>Portada y descargar</h2>
+      <div id="portBox" class="fx-port" hidden>
+        <label class="fx-l">Título de la portada<input id="f_portTit" placeholder="Tu próximo hogar"></label>
+        <div class="fx-portimg"><span id="portPrev" class="fx-portprev"></span>
+          <div class="fx-portbtns"><label class="btn sm">Elegir imagen<input id="portFile" type="file" accept="image/*" hidden></label>
+            <button class="btn sm" id="portQuitar" type="button" hidden>Quitar</button></div></div>
+        <p class="fx-hint">Imagen opcional: una foto del barrio, del club o la que más te guste. Si no elegís ninguna, la portada queda del color de la agente.</p>
+      </div>
+      <p id="portNo" class="fx-hint">Con una sola propiedad la ficha no lleva portada.</p>
+      <div class="fx-acts"><button class="btn pri big" id="bPdf" type="button">Descargar PDF</button><button class="btn big" id="bLink" type="button">Crear link para el cliente</button></div>
+    </section>
+   </div>
 
     <section class="fx-prev">
       <div class="fx-prevbar">
-        <b>Vista previa</b>
-        <span style="display:flex;gap:8px"><button class="btn" id="bLink" type="button">Crear link</button><button class="btn pri" id="bPdf" type="button">Descargar PDF</button></span>
+        <b>Así la ve el cliente</b>
       </div>
       <div class="fx-phone"><div id="doc" class="doc"></div></div>
     </section>
@@ -175,6 +190,25 @@
 .fx-box h2{margin:0;font-size:20px}
 .fx-ag{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .fx-ag b{grid-column:1/-1}
+.fx-pasos{list-style:none;margin:0 0 18px;padding:6px;display:flex;gap:6px;background:var(--soft);border-radius:999px;width:max-content;max-width:100%;overflow-x:auto}
+.fx-pasos li{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
+.fx-pasos li:hover{color:var(--ink)}
+.fx-pasos li i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#e3e3e8;color:#555;transition:background .25s,transform .4s var(--rebote)}
+.fx-pasos li.on{background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.fx-pasos li.on i{background:var(--g);color:#fff;transform:scale(1.08)}
+.fx-pasos li.ok i{background:var(--ok);color:#fff}
+.fx-pasos li.no{opacity:.45;pointer-events:none}
+.fx-ph{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:10px;font-size:19px}
+.fx-ph i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--g);color:#fff;flex:none}
+.fx-izq{display:flex;flex-direction:column;gap:20px;min-width:0}
+.fx-fin{padding:22px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:20px}
+#fxEd,#fxForm{scroll-margin-top:20px}
+.fx-fin .fx-port{border:0;padding:0;margin:0}
+.btn.big{min-height:50px;padding:0 26px;font-size:15.5px}
+.fx-geo{border-radius:14px;background:var(--soft);padding:12px 16px}
+.fx-geo summary{cursor:pointer;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fx-geo[open] summary{margin-bottom:10px}
+.fx-sig{display:flex;justify-content:flex-end;padding-top:4px}
 @media(max-width:980px){.fx-grid{grid-template-columns:1fr}.fx-prev{position:static}.fx-form{grid-template-columns:1fr}.fx-row4{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- Documento (tamaño celular) ---------- */
@@ -289,13 +323,20 @@ CAMPOS.forEach(k=>$('#f_'+k).addEventListener('input',()=>{const d=D();if(!d)ret
 /* ---------- Portada (cuando hay varias propiedades) ---------- */
 const PORT_DEF='Tu próximo hogar';let PORT={titulo:'',foto:''};
 const tituloPortada=()=>PORT.titulo.trim()||PORT_DEF;
-function pintarPortada(){$('#portBox').hidden=P.length<2;if(document.activeElement!==$('#f_portTit'))$('#f_portTit').value=PORT.titulo;
+function pintarPortada(){$('#portBox').hidden=P.length<2;$('#portNo').hidden=P.length>=2;pasoFicha();if(document.activeElement!==$('#f_portTit'))$('#f_portTit').value=PORT.titulo;
   const pv=$('#portPrev');pv.style.backgroundImage=PORT.foto?`url("${PORT.foto}")`:'';pv.classList.toggle('on',!!PORT.foto);$('#portQuitar').hidden=!PORT.foto}
 $('#f_portTit').addEventListener('input',()=>{PORT.titulo=$('#f_portTit').value;render()});
 $('#portFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image'))return;
   try{PORT.foto=await comprimir(f,1200)}catch(err){est('err','No pude abrir esa imagen. Probá con otra (JPG o PNG).');return}pintarPortada();render()});
 $('#portQuitar').onclick=()=>{PORT.foto='';pintarPortada();render()};
-function cerrarEditor(){PORT={titulo:'',foto:''};$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;P=[];cur=0;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus()}
+function cerrarEditor(){PORT={titulo:'',foto:''};$('#editor').hidden=true;$('#bVolver').hidden=true;$('#estado').hidden=true;P=[];cur=0;$('#doc').innerHTML='';window.scrollTo({top:0,behavior:'smooth'});$('#link').focus();pasoFicha()}
+/* ---------- Barrita de pasos ---------- */
+function pasoFicha(){const ab=!$('#editor').hidden,lis=[...document.querySelectorAll('#fxPasos li')];
+  let act=0;if(ab){const ys=['fxForm','fxEd','fxFin'].map(id=>document.getElementById(id).getBoundingClientRect().top);ys.forEach((y,i)=>{if(y<innerHeight*.45)act=i})}
+  lis.forEach((li,i)=>{li.classList.toggle('on',i===act);li.classList.toggle('ok',ab&&i<act);li.classList.toggle('no',!ab&&i>0)})}
+pasoFicha();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;const t=document.getElementById(b.dataset.ir);if(t&&!t.closest('[hidden]'))t.scrollIntoView({behavior:'smooth',block:'start'})});
+addEventListener('scroll',()=>requestAnimationFrame(pasoFicha),{passive:true});
 $('#bVolver').onclick=()=>{if(history.state&&history.state.ficha)history.back();else cerrarEditor()};
 window.addEventListener('popstate',()=>{if(!$('#editor').hidden)cerrarEditor()});
 $('#bManual').onclick=()=>{P.push(nuevo());cur=P.length-1;est('ok','Completá los datos y agregá las fotos (arrastrándolas o con Ctrl+V).');cargarEditor();setTimeout(()=>$('#editor').scrollIntoView({behavior:'smooth',block:'start'}),200)};
@@ -535,12 +576,12 @@ $('#l_ok').onclick=async()=>{const id=$('#l_modo').value,nom=$('#l_nom').value.t
   try{const r=await fetch(SEL_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,nombre:nom,data})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)throw new Error(j.error||('Error '+r.status));
     const viejo=misLinks().find(l=>l.id===j.id);const L=misLinks().filter(l=>l.id!==j.id);
-    L.unshift({id:j.id,url:j.url,nombre:nom||(viejo&&viejo.nombre)||j.id,ag:a.id,fecha:new Date().toLocaleDateString('es-AR'),n:P.length});ls('ficha_links',L.slice(0,200));
+    L.unshift({id:j.id,url:j.url,nombre:nom||(viejo&&viejo.nombre)||j.id,ag:a.id,fecha:new Date().toLocaleDateString('es-AR'),n:P.length});ls('ficha_links',L.slice(0,200));window.avisar&&avisar(id?'Link actualizado':'Link listo');
     $('#l_form').hidden=true;$('#l_res').hidden=false;$('#l_ok').hidden=true;$('#l_url').value=j.url;$('#l_open').href=j.url;
     $('#l_msg').textContent=id&&j.id===id?'¡Listo! Se actualizó el mismo link de siempre:':'¡Listo! Este es el link para mandarle:';
     try{AsistiaLog.add({tipo:'ficha',agente:a.nombre.split(' ')[0],titulo:'Link · '+(nom||j.id),detalle:P.length+(P.length===1?' propiedad':' propiedades')})}catch(e){}
   }catch(e){$('#l_err').hidden=false;$('#l_err').textContent='No se pudo guardar el link ('+e.message+'). Probá de nuevo en un rato.';$('#l_ok').disabled=false;$('#l_ok').textContent=id?'Actualizar link':'Crear link'}};
-$('#l_copy').onclick=async()=>{const u=$('#l_url').value;try{await navigator.clipboard.writeText(u)}catch(e){$('#l_url').select();document.execCommand('copy')}$('#l_copy').textContent='¡Copiado!';setTimeout(()=>$('#l_copy').textContent='Copiar link',1500)};
+$('#l_copy').onclick=async()=>{const u=$('#l_url').value;try{await navigator.clipboard.writeText(u)}catch(e){$('#l_url').select();document.execCommand('copy')}$('#l_copy').textContent='¡Copiado!';setTimeout(()=>$('#l_copy').textContent='Copiar link',1500);window.avisar&&avisar('Link copiado. Ya lo podés pegar en WhatsApp')};
 
 /* ---------- PDF ---------- */
 $('#bPdf').onclick=()=>{if(P.length)$('#mPdf').hidden=false};
