@@ -1959,6 +1959,13 @@ async function abrirCopia(evId){
 }
 
 /* ---------- Formularios ---------- */
+const fmSup=v=>Number(v).toLocaleString('es-AR',{maximumFractionDigits:1});
+function supPartes(o){const c=aNum(o.cub)||0,s=aNum(o.semi)||0,d=aNum(o.desc)||0;return{c,s,d,hay:c>0||s>0||d>0}}
+function supCalc(o){const q=supPartes(o);if(!q.hay)return;const v=o.supLabel==='SUP. CUBIERTA'?q.c:o.supLabel==='SUP. PONDERADA'?q.c+q.s*.5+q.d*.3:q.c+q.s+q.d;if(v>0)o.sup=fmSup(Math.round(v*10)/10)}
+function supFila(o,wrap){const mk=(k,l)=>{const el=campo(o,k,l,{ph:'—'});el.querySelector('input').addEventListener('input',()=>{supCalc(o);const i=wrap.querySelector('[data-sup] input');if(i)i.value=o.sup||'';cambio()});return el};
+  const r=fila(mk('cub','Cubierta (m²)'),mk('semi','Semicubierta (m²)'),mk('desc','Descubierta (m²)'));
+  return[r,hint('Si cargás estas superficies, los m² de arriba se calculan solos según el tipo elegido (total = suma; ponderada = cubierta + 50 % semi + 30 % descubierta). Igual podés escribirlos a mano.')]}
+function supTxt(o){const q=supPartes(o);if(!q.hay)return'';return[q.c?'CUB. '+fmSup(q.c)+' M²':'',q.s?'SEMI '+fmSup(q.s)+' M²':'',q.d?'DESC. '+fmSup(q.d)+' M²':''].filter(Boolean).join(' · ')}
 function campo(obj,key,lbl,opt={}){
   const l=document.createElement('label');l.textContent=lbl;
   const el=document.createElement(opt.area?'textarea':(opt.select?'select':'input'));
@@ -1994,7 +2001,9 @@ function armarPanel(){
   },true));
   P.appendChild(seccion(2,'Tu propiedad','prop',s=>{bloqueLinkProp(s);
     s.append(campo(A.propiedad,'descripcion','Descripción',{area:1,rows:4,ph:'Local comercial, ubicado sobre...'}));
-    s.append(fila(campo(A.propiedad,'supLabel','Tipo de superficie',{select:['SUP. PONDERADA','SUP. TOTAL','SUP. CUBIERTA']}),campo(A.propiedad,'sup','m²',{ph:'89'})));
+    {const w=document.createElement('div');const sl=campo(A.propiedad,'supLabel','Tipo de superficie',{select:['SUP. PONDERADA','SUP. TOTAL','SUP. CUBIERTA']}),sm=campo(A.propiedad,'sup','m²',{ph:'89'});sm.dataset.sup=1;
+    sl.querySelector('select').addEventListener('change',()=>{supCalc(A.propiedad);sm.querySelector('input').value=A.propiedad.sup||'';cambio()});
+    w.append(fila(sl,sm),...supFila(A.propiedad,w));s.append(w)}
     s.append(ALQ()?fila(campo(A.propiedad,'expensas','Expensas ($ por mes)',{ph:'85.000'}),campo(A.propiedad,'amoblado','Amoblado',{select:['','Sí','No']}),campo(A.propiedad,'mascotas','Acepta mascotas',{select:['','Sí','No']})):campo(A.propiedad,'expensas','Expensas ($ por mes, opcional)',{ph:'85.000'}));
     s.append(imgBox(()=>A.propiedad.foto,v=>A.propiedad.foto=v,'Foto de la propiedad'));
     s.append(imgBox(()=>A.propiedad.mapa,v=>A.propiedad.mapa=v,'Mapa (opcional)'));
@@ -2070,7 +2079,9 @@ function compForm(c,i){
   const pintarCuerpo=()=>{
     cuerpo.innerHTML='';
     const cd=campo(c,'direccion','Ubicación',{ph:'Supisiche 100'});cd.querySelector('input').addEventListener('input',()=>{if(!c.geoManual&&!c.fecha){c.lat=c.lng=null}});cuerpo.append(cd);
-    cuerpo.append(fila(campo(c,'supLabel','Superficie',{select:['SUP. TOTAL','SUP. CUBIERTA','SUP. PONDERADA']}),campo(c,'sup','m²')));
+    {const w=document.createElement('div');const sl=campo(c,'supLabel','Superficie',{select:['SUP. TOTAL','SUP. CUBIERTA','SUP. PONDERADA']}),sm=campo(c,'sup','m²');sm.dataset.sup=1;
+    sl.querySelector('select').addEventListener('change',()=>{supCalc(c);sm.querySelector('input').value=c.sup||'';cambio()});
+    w.append(fila(sl,sm),...supFila(c,w));cuerpo.append(w)}
     cuerpo.append(fila(campo(c,'moneda','Moneda',{select:['USD','$']}),campo(c,'precio',ALQ()?'Alquiler mensual':'Precio publicación')));if(ALQ())cuerpo.append(campo(c,'expensas','Expensas ($ por mes)'));
     cuerpo.append(fila(campo(c,'visualizaciones','Visualizaciones'),campo(c,'dias','Días en mercado')));
     cuerpo.append(campo(c,'descripcion','Descripción corta (los renglones que empiezan con - salen como viñetas)',{area:1,rows:4}));
@@ -2173,7 +2184,7 @@ function zpLeer(o,link){
   const dir=o.location?.streetAddress||p.location?.address||'';
   const la=o.location?.latitude??p.location?.geolocation?.latitude,lo=o.location?.longitude??p.location?.geolocation?.longitude;
   const nb=o.location?.neighborhood;const barrio=typeof nb==='string'?nb:(nb&&(nb.name||nb.label))||'';
-  return{direccion:String(dir).trim(),supLabel:tot?'SUP. TOTAL':'SUP. CUBIERTA',sup:fmtNum(tot||cub),moneda:pm&&pm[1]==='$'?'$':'USD',precio:pm?fmtNum(pm[2]):'',
+  return{direccion:String(dir).trim(),supLabel:tot?'SUP. TOTAL':'SUP. CUBIERTA',sup:fmtNum(tot||cub),cub:cub?fmtNum(cub):'',moneda:pm&&pm[1]==='$'?'$':'USD',precio:pm?fmtNum(pm[2]):'',
     visualizaciones:vis?fmtNum(vis):'',dias,descripcion:descCorta(o.title||p.title,o.description||p.description),imagenes:imgs,elegidas:imgs.length>1?[0,1]:(imgs.length?[0]:[]),link:p.url||link,lat:la!=null?+la:null,lng:lo!=null?+lo:null,geoManual:false,geoq:null,fecha:Date.now(),
     descLarga:descLarga(o.description||p.description),barrio:String(barrio).trim()};
 }
@@ -2352,6 +2363,7 @@ const PL={
   <div style="position:absolute;left:1005px;top:${largo?770:720}px;width:820px">
    <div class="inforow" style="border:none;margin-bottom:22px;padding:0">${IC.pin}<span style="font-size:25px">Ubicación: ${up(A.portada.direccion)}${A.portada.localidad?', '+up(A.portada.localidad):''}</span></div>
    <div class="inforow">${IC.sup}<span style="font-size:25px">${esc(p.supLabel)}: ${esc(p.sup)} M²${p.expensas?' · EXPENSAS $ '+esc(p.expensas):''}</span></div>
+   ${supTxt(p)?`<div class="inforow">${IC.sup}<span style="font-size:25px">${supTxt(p)}</span></div>`:''}
   </div>
   ${FOOT(pi.pg)}</div>`},
  foda:(pi)=>{const f=A.foda;
@@ -2421,7 +2433,7 @@ const PL={
  comp:(c,i,pi)=>{const im=c.elegidas.map(k=>c.imagenes[k]).filter(Boolean);
   const rows=[];
   if(c.direccion)rows.push([IC.pin,'Ubicación: '+up(c.direccion)]);
-  if(c.sup)rows.push([IC.sup,esc(c.supLabel)+': '+esc(c.sup)+' M²']);
+  if(c.sup)rows.push([IC.sup,esc(c.supLabel)+': '+esc(c.sup)+' M²']);if(supTxt(c))rows.push([IC.sup,supTxt(c)]);
   if(c.precio)rows.push([IC.usd,(ALQ()?'Alquiler mensual: ':'Precio publicación: ')+esc(c.moneda)+' '+esc(c.precio)]);if(ALQ()&&c.expensas)rows.push([IC.usd,'Expensas: $ '+esc(c.expensas)]);
   if(c.visualizaciones)rows.push([IC.eye,'Visualizaciones: '+esc(c.visualizaciones)]);
   if(c.dias)rows.push([IC.clock,'Tiempo en mercado: '+up(c.dias)+' días']);
