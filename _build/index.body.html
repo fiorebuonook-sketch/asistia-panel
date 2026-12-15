@@ -18,6 +18,12 @@
     <a class="ac" href="honorarios.html"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/></svg></span><b>Honorarios</b><small>Calcular y armar el recibo</small></a>
   </section>
 
+  <section class="card box tbox" aria-labelledby="h-tar">
+    <div class="bh"><h2 id="h-tar">Mis tareas</h2><a href="tareas.html">Ver todas</a></div>
+    <form id="fTar" class="tadd" autocomplete="off"><label class="sr" for="tTx">Nueva tarea</label><input id="tTx" placeholder="Anotá algo que te pidieron y apretá Enter" maxlength="300"><button class="btn" type="submit">Agregar</button></form>
+    <div id="tar" class="rows"></div>
+  </section>
+
   <div class="cols">
     <section class="card box" aria-labelledby="h-pend">
       <div class="bh"><h2 id="h-pend">Para terminar</h2><a href="acm.html">Ver ACM</a></div>
@@ -64,6 +70,19 @@
 .sg{flex:none;font-size:13px;font-weight:600;color:#fff;background:var(--acc,#0a84ff);padding:7px 16px;border-radius:999px}
 .r:hover .sg{background:#0077ed}
 .ag>div{flex:1;min-width:0}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tadd{display:flex;gap:8px;padding:2px 22px 10px}
+.tadd input{flex:1;min-width:0;font:inherit;font-size:15px;padding:0 14px;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);outline:0;transition:border-color .2s,background .2s}
+.tadd input:focus{border-color:var(--g);background:#fff}
+.tk1{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:14px;transition:background .2s}
+.tk1:hover{background:var(--soft)}
+.tk1.fuera{opacity:0;transform:translateX(20px);transition:all .3s var(--ease)}
+.tk1 .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #c7c7cc;background:#fff;cursor:pointer;padding:0;transition:all .25s}
+.tk1 .ck:hover{border-color:#30c552;background:#e3f3e8}
+.tk1.ok .ck{background:#30c552;border-color:#30c552}
+.tk1 a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk1 small{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:#3a3a3c}
+.tk1 small.v{background:#fde8e6;color:#c4372d}
+.tk1 small.p{background:#fff4df;color:#8a5a00}
 .cnt{flex:none;margin-left:auto;text-align:right;font-style:normal;font-size:12px;color:var(--mute);line-height:1.2}
 .cnt b{display:block;font-size:22px;color:var(--ink)}
 .pop{position:absolute;left:0;top:calc(100% + 8px);z-index:10;min-width:200px;background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.14);padding:6px;transform-origin:top right;animation:popa .3s var(--rebote)}
@@ -173,7 +192,8 @@ async function load() {
   const fi = L.filter(e => e.tipo === 'ficha' && e.ts >= mes).length;
   const pl = (n, a, b) => n + ' ' + (n === 1 ? a : b);
   $('lead').innerHTML = (pend.length ? 'Tenés <b>' + pend.length + ' ACM para terminar</b>.' : 'No tenés ACM pendientes.') +
-    ' Este mes: ' + pl(ent.length, 'ACM entregado', 'ACM entregados') + ' y ' + pl(fi, 'ficha', 'fichas') + '.';
+    ' Este mes: ' + pl(ent.length, 'ACM entregado', 'ACM entregados') + ' y ' + pl(fi, 'ficha', 'fichas') + '.<span id="leadT"></span>';
+  tareas();
   for (const [k, id] of [['lorena', 'cL'], ['moni', 'cM']]) { const n = pend.filter(o => o.k === k).length; $(id).innerHTML = '<b>' + n + '</b>' + (n === 1 ? 'pendiente' : 'pendientes'); }
   $('pend').innerHTML = pend.length ? pend.slice(0, 7).map(({ k, x }) => {
     const p = x.portada || {}, f = pasosAcm(x);
@@ -190,6 +210,27 @@ async function load() {
       <span class="w">${hace(e.ts)}</span></a>`;
   }).join('') : '<div class="vacio">Todavía no hay movimientos. Lo que hagas en el panel va a aparecer acá.</div>';
 }
+function tareas() {
+  const TT = window.AsistiaTareas; if (!TT) return;
+  const ab = TT.all().filter(t => t.estado !== 'hecha'), hoy = TT.deHoy();
+  const resto = ab.filter(t => !hoy.includes(t)).sort((a, b) => (TT.cuando(a) || 9e15) - (TT.cuando(b) || 9e15) || (b.creada || 0) - (a.creada || 0));
+  const l = hoy.concat(resto).slice(0, 6), ahora = Date.now();
+  $('tar').innerHTML = l.length ? l.map(t => {
+    const a = TT.AG[t.para], v = t.rec && TT.cuando(t) < ahora;
+    return `<div class="tk1" data-id="${t.id}"><button type="button" class="ck" aria-label="Marcar como hecha"></button><a href="tareas.html">${esc(t.texto)}</a>${t.para && t.para !== 'yo' && a ? `<span class="pill" style="background:${a.bg};color:${a.fg}">${a.n}</span>` : ''}${t.estado === 'proceso' ? '<small class="p">En proceso</small>' : ''}${t.rec ? `<small${v ? ' class="v"' : ''}>⏰ ${TT.fecha(t)}</small>` : ''}</div>`;
+  }).join('') + (ab.length > 6 ? `<div class="tk1"><a href="tareas.html" style="color:var(--mute)">y ${ab.length - 6} más…</a></div>` : '')
+    : '<div class="vacio">No tenés tareas pendientes.</div>';
+  const n = hoy.length, lt = $('leadT');
+  if (lt) lt.innerHTML = n ? ' Hoy tenés <b>' + n + (n === 1 ? ' tarea' : ' tareas') + '</b>.' : '';
+}
+$('fTar').onsubmit = e => { e.preventDefault(); const v = $('tTx').value.trim(); if (!v || !window.AsistiaTareas) return; AsistiaTareas.add({ texto: v, para: 'yo', rec: '' }); $('tTx').value = ''; window.avisar && avisar('Tarea agregada'); };
+$('tar').addEventListener('click', e => {
+  const b = e.target.closest('.ck'); if (!b) return; const r = b.closest('.tk1'); r.classList.add('ok');
+  setTimeout(() => r.classList.add('fuera'), 250); setTimeout(() => AsistiaTareas.upd(r.dataset.id, { estado: 'hecha' }), 550);
+  window.avisar && avisar('¡Bien! Tarea hecha');
+});
+addEventListener('tareas', tareas);
+tareas();
 const d = new Date();
 $('hoy').textContent = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 document.addEventListener('click', e => { const n = document.querySelector('.nuevo'); if (n.open && !n.contains(e.target)) n.open = false; });
