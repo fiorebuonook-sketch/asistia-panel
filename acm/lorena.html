@@ -144,6 +144,16 @@ label{font-size:12px;color:#5f6b68;font-weight:500;display:flex;flex-direction:c
 .pback{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.pback:hover{background:rgba(255,255,255,.24)}
 .badge.term{background:#e1f5ee!important;color:#085041!important}</style>
 <meta name="robots" content="noindex,nofollow">
+<style id="asesoBox">.asesoBox{border:1px solid #e3e6e4;border-radius:14px;padding:0;margin:2px 0 6px;background:#fafbfa}
+.asesoBox>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.asesoBox>summary::-webkit-details-marker{display:none}
+.asesoBox>summary img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#e9ecea}
+.asesoBox>summary span{flex:1;min-width:0}.asesoBox>summary b{display:block;font-size:14.5px}
+.asesoBox>summary small{display:block;font-size:12.5px;color:#7d8784;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asesoBox>summary em{font-style:normal;font-size:13px;font-weight:600;color:#0a84ff;padding:6px 12px;border-radius:999px;background:#e8f2ff}
+.asesoBox[open]>summary em{background:#0a84ff;color:#fff}
+.asesoIn{padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px;animation:asesoAbre .3s ease}
+@keyframes asesoAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}</style>
 </head>
 <body>
 <div id="app">
@@ -1510,11 +1520,16 @@ function ejemplo(){
   x.precios={incluir:true,moneda:'USD',prueba:'79.000',publicacion:'75.000',cierre:'73.000'};
   return x;
 }
+function acmVacio(x){if(!x||x.estado==='terminado')return false;const t=v=>String(v??'').trim();const po=x.portada||{},p=x.propiedad||{},f=x.foda||{},pr=x.precios||{};
+  if(t(po.direccion)||t(po.localidad)||po.foto)return false;if(t(p.descripcion)||t(p.sup)||p.foto||p.mapa||t(p.link))return false;
+  if(['fortalezas','oportunidades','debilidades','amenazas'].some(k=>t(f[k])&&t(f[k])!==t((f._auto||{})[k])))return false;
+  if((x.comparables||[]).some(c=>t(c.link)||t(c.direccion)||t(c.precio)||t(c.sup)))return false;
+  if(t(pr.prueba)||t(pr.publicacion)||t(pr.cierre))return false;if(t(x.conclusiones&&x.conclusiones.puntos))return false;return true}
 let LISTA=[],A=null;
 
 /* ---------- Guardado ---------- */
 let saveT=null;
-function guardar(){if(VER_COPIA)return;A.actualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(JSON.parse(JSON.stringify(A)));await refrescarLista()},400);pintarHeader()}
+function guardar(){if(VER_COPIA)return;if(acmVacio(A)){clearTimeout(saveT);saveT=setTimeout(async()=>{await dbDel(A.id);await refrescarLista()},400);pintarHeader();return}A.actualizado=Date.now();clearTimeout(saveT);saveT=setTimeout(async()=>{await dbPut(JSON.parse(JSON.stringify(A)));await refrescarLista()},400);pintarHeader()}
 function titulo(x){return (x.portada.direccion||'ACM sin dirección')+(x.portada.localidad?' | '+x.portada.localidad:'')}
 async function refrescarLista(){LISTA=(await dbAll()).map(migrar).sort((a,b)=>b.actualizado-a.actualizado);if($('#mMis').classList.contains('on'))pintarMis()}
 function pintarHeader(){
@@ -1898,9 +1913,13 @@ function armarPanel(){
   const P=$('#panel');P.innerHTML='';
   P.appendChild(seccion(1,'Portada','portada',s=>{
     s.append(fila(campo(A.portada,'direccion','Dirección',{ph:'Av. Mitre 3434'}),campo(A.portada,'localidad','Localidad',{ph:'Sarandí'})));
-    s.append(fila(campo(A.asesora,'nombre','Asesora'),campo(A.asesora,'telefono','WhatsApp')));
-    s.append(campo(A.asesora,'email','Email'));
-    s.append(imgBox(()=>A.asesora.foto||ASSETS.asesora,v=>A.asesora.foto=v,'Foto de la asesora'));
+    {const det=document.createElement('details');det.className='asesoBox';
+      const res=()=>{const a=A.asesora;det.querySelector('summary').innerHTML=`<img src="${esc(a.foto||ASSETS.asesora)}" alt=""><span><b>${esc(a.nombre||'Asesora')}</b><small>${esc([a.telefono,a.email].filter(Boolean).join(' · ')||'Sin WhatsApp ni mail')}</small></span><em>Cambiar</em>`};
+      det.innerHTML='<summary></summary>';const w=document.createElement('div');w.className='asesoIn';
+      w.append(fila(campo(A.asesora,'nombre','Asesora'),campo(A.asesora,'telefono','WhatsApp')));
+      w.append(campo(A.asesora,'email','Email'));
+      w.append(imgBox(()=>A.asesora.foto||ASSETS.asesora,v=>{A.asesora.foto=v;res()},'Foto de la asesora'));
+      det.append(w);det.addEventListener('input',res);res();s.append(det)}
     s.append(imgBox(()=>A.portada.foto,v=>A.portada.foto=v,'Foto para la portada (si no cargás una, usa la de «Tu propiedad»)'));
     s.append(check(A,'indice','Incluir el índice después de la portada'));
   },true));
@@ -2486,10 +2505,10 @@ async function ubicarTodo(){
 let pintarGeoEstado=()=>{};
 
 /* ---------- Acciones ---------- */
-async function cargar(x,sinGuardar){A=migrar(x);A.comparables.forEach(c=>{if(c.estado?.t==='load')c.estado=null});Object.keys(cache).forEach(k=>delete cache[k]);$('#deck').innerHTML='';armarPanel();render();pintarHeader();if(!sinGuardar)await dbPut(JSON.parse(JSON.stringify(A)));await refrescarLista();
+async function cargar(x,sinGuardar){A=migrar(x);A.comparables.forEach(c=>{if(c.estado?.t==='load')c.estado=null});Object.keys(cache).forEach(k=>delete cache[k]);$('#deck').innerHTML='';armarPanel();render();pintarHeader();if(!sinGuardar&&!acmVacio(A))await dbPut(JSON.parse(JSON.stringify(A)));await refrescarLista();
   programarGeo();
   if(A.dolar.incluir!==false&&!A.dolar.datos&&A.estado==='pendiente'){traerDolar().then(()=>{armarPanel();cambio()}).catch(()=>{})}}
-$('#bNuevo').onclick=async()=>{await dbPut(JSON.parse(JSON.stringify(A)));const x=nuevoAcm();await cargar(x);toast('ACM nuevo creado. El anterior quedó guardado en Mis ACM.')};
+$('#bNuevo').onclick=async()=>{if(!acmVacio(A))await dbPut(JSON.parse(JSON.stringify(A)));const x=nuevoAcm();await cargar(x);toast('ACM nuevo creado. El anterior quedó guardado en Mis ACM.')};
 $('#bEstado').onclick=()=>{A.estado=A.estado==='terminado'?'pendiente':'terminado';guardar();toast(A.estado==='terminado'?'Pasó al historial':'Volvió a pendientes')};
 function abrirAjustes(){const f=$('#aFoto');f.innerHTML='';AJ._foto=AJ.asesora.foto||'';f.append(imgBox(()=>AJ._foto,v=>AJ._foto=v,'Foto de la asesora',()=>{}));
   $('#aToken').value=AJ.token||'';$('#aNom').value=AJ.asesora.nombre;$('#aTel').value=AJ.asesora.telefono;$('#aMail').value=AJ.asesora.email;$('#mAjustes').classList.add('on')}
@@ -2505,8 +2524,8 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 (async()=>{
   $('#hlogo').src=ASSETS.logoW;
   await dbOpen();
-  const todos=(await dbAll()).map(migrar).sort((a,b)=>b.actualizado-a.actualizado);
-  const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}try{window.AsistiaLog&&AsistiaLog.add({tipo:'acm',agente:'lorena',titulo:'ACM nuevo',detalle:'Se empezó un ACM',ref:A.id})}catch(e){}return} if(h.startsWith('copia=')&&await abrirCopia(h.slice(6)))return; const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());
+  let todos=(await dbAll()).map(migrar).sort((a,b)=>b.actualizado-a.actualizado);for(const x of todos)if(acmVacio(x))await dbDel(x.id);todos=todos.filter(x=>!acmVacio(x));
+  const h=decodeURIComponent(location.hash.slice(1)); if(h==='nuevo'){await cargar(nuevoAcm());try{history.replaceState(null,'','#'+A.id)}catch(e){}return} if(h.startsWith('copia=')&&await abrirCopia(h.slice(6)))return; const pedido=h&&todos.find(x=>x.id===h); if(pedido){cargar(pedido,true);return} const ult=todos.find(x=>x.estado==='pendiente')||todos[0]; if(ult)cargar(ult,true);else cargar(ejemplo());
 })();
 </script>
 <script src="../assets/historial.js"></script>
