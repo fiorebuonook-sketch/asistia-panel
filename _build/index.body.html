@@ -7,10 +7,11 @@
 
   <section class="acc" aria-label="Accesos rápidos">
     <details class="nuevo">
-      <summary class="ac pri"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>Nuevo ACM</b><small>Para Lorena o Moni</small></summary>
+      <summary class="ac pri"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>Nuevo ACM</b><small>Para Lorena, Moni o Romina</small></summary>
       <div class="pop">
         <a href="acm/lorena.html#nuevo"><i style="background:#eaf3de;color:#27500a">L</i>Para Lorena</a>
         <a href="acm/moni.html#nuevo"><i style="background:#fbeaf0;color:#72243e">M</i>Para Moni</a>
+        <a href="acm/romina.html#nuevo"><i style="background:#e7ecf6;color:#003979">R</i>Para Romina</a>
       </div>
     </details>
     <a class="ac" href="ficha.html"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/></svg></span><b>Nueva ficha</b><small>Pegá los links de los avisos</small></a>
@@ -41,7 +42,7 @@
       <div class="card ag"><i style="background:#eaf3de;color:#27500a">L</i><div><b>Lorena</b><span>Veltri Propiedades</span><p><a href="acm.html#lorena">Sus ACM</a><a href="acm/lorena.html#nuevo">Nuevo ACM</a></p></div><em class="cnt" id="cL"></em></div>
       <div class="card ag"><i style="background:#fbeaf0;color:#72243e">M</i><div><b>Moni</b><span>Veltri Propiedades</span><p><a href="acm.html#moni">Sus ACM</a><a href="honorarios/moni.html#calculadora">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/misflyers/" target="_blank" rel="noopener">Su app</a></p></div><em class="cnt" id="cM"></em></div>
       <div class="card ag"><i style="background:#e6f1fb;color:#0c447c">P</i><div><b>Patricia</b><span>RE/MAX Cuore</span><p><a href="honorarios/patricia.html#hf-7q2k">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/Mis-Flyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
-      <div class="card ag"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html">ACM</a></p></div></div>
+      <div class="card ag"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html#romina">Sus ACM</a><a href="acm/romina.html#nuevo">Nuevo ACM</a></p></div><em class="cnt" id="cR"></em></div>
     </div>
   </section>
 </main>
@@ -133,7 +134,7 @@ const AG = {
   lorena: { db: 'acm-veltri', fb: 'acm_fallback', n: 'Lorena', bg: '#eaf3de', fg: '#27500a' },
   moni: { db: 'acm-veltri-moni', fb: 'acm_fallback_moni', n: 'Moni', bg: '#fbeaf0', fg: '#72243e' },
   patricia: { n: 'Patricia', bg: '#e6f1fb', fg: '#0c447c' },
-  romina: { n: 'Romina', bg: '#e7ecf6', fg: '#012169' }
+  romina: { db: 'acm-romina-cb', fb: 'acm_fallback_romina', n: 'Romina', bg: '#e7ecf6', fg: '#003979' }
 };
 const agKey = a => { const s = String(a || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return s.startsWith('mon') ? 'moni' : AG[s] ? s : ''; };
 const pill = a => { const k = agKey(a); return k ? `<span class="pill" style="background:${AG[k].bg};color:${AG[k].fg}">${AG[k].n}</span>` : ''; };
@@ -161,7 +162,7 @@ function openDb(name) {
 }
 async function acms() {
   const out = [];
-  for (const k of ['lorena', 'moni']) {
+  for (const k of ['lorena', 'moni', 'romina']) {
     const db = await openDb(AG[k].db);
     const list = await new Promise(r => {
       if (!db) { try { r(JSON.parse(localStorage.getItem(AG[k].fb)) || []); } catch (e) { r([]); } return; }
@@ -171,9 +172,17 @@ async function acms() {
   }
   return out;
 }
-function pasosAcm(x) {
+function pasosAcm(x, k) {
   const t = v => String(v == null ? '' : v).trim(), P = x.portada || {}, Pr = x.propiedad || {}, F = x.foda || {}, C = x.comparables || [], Co = x.conclusiones || {}, Pc = x.precios || {};
-  const ok = [
+  const m2 = c => t(c.sup) || t(c.cub), lleno = c => t(c.direccion) && t(c.precio) && m2(c), usado = c => t(c.direccion) || t(c.precio) || m2(c);
+  const ok = k === 'romina' ? [
+    [t(P.direccion) && t(P.localidad), 'le falta la portada'],
+    [m2(Pr) && t(Pr.amb), 'le falta tu propiedad'],
+    [C.filter(lleno).length >= 2 && !C.some(c => usado(c) && !lleno(c)), 'le faltan los comparables'],
+    [C.filter(c => lleno(c) && (c.moneda || 'USD') === 'USD').length >= 2, 'le falta el cuadro ACM'],
+    [t(Pc.publicacion), 'le falta el precio de publicación'],
+    [t(Co.puntos), 'le faltan las conclusiones']
+  ] : [
     [t(P.direccion) && t(P.localidad), 'le falta la portada'],
     [t(Pr.descripcion) && t(Pr.sup), 'le falta tu propiedad'],
     [F.incluir === false || ['fortalezas', 'oportunidades', 'debilidades', 'amenazas'].some(k => t(F[k])), 'le falta el FODA'],
@@ -194,9 +203,9 @@ async function load() {
   $('lead').innerHTML = (pend.length ? 'Tenés <b>' + pend.length + ' ACM para terminar</b>.' : 'No tenés ACM pendientes.') +
     ' Este mes: ' + pl(ent.length, 'ACM entregado', 'ACM entregados') + ' y ' + pl(fi, 'ficha', 'fichas') + '.<span id="leadT"></span>';
   tareas();
-  for (const [k, id] of [['lorena', 'cL'], ['moni', 'cM']]) { const n = pend.filter(o => o.k === k).length; $(id).innerHTML = '<b>' + n + '</b>' + (n === 1 ? 'pendiente' : 'pendientes'); }
+  for (const [k, id] of [['lorena', 'cL'], ['moni', 'cM'], ['romina', 'cR']]) { const n = pend.filter(o => o.k === k).length; $(id).innerHTML = '<b>' + n + '</b>' + (n === 1 ? 'pendiente' : 'pendientes'); }
   $('pend').innerHTML = pend.length ? pend.slice(0, 7).map(({ k, x }) => {
-    const p = x.portada || {}, f = pasosAcm(x);
+    const p = x.portada || {}, f = pasosAcm(x, k);
     return `<a class="r" href="acm/${k}.html#${encodeURIComponent(x.id)}">
       <div class="t"><b>${esc(p.direccion || 'ACM sin dirección')}${p.localidad ? ' · ' + esc(p.localidad) : ''} ${pill(k)}</b><span>${f.ok === 6 ? 'Listo para descargar' : esc(f.falta)} · editado ${hace(x.actualizado)}</span></div>
       <div class="pg">${f.ok} de 6 pasos<i><u style="width:${Math.round(f.ok / 6 * 100)}%"></u></i></div><span class="sg">Seguir</span></a>`;
