@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612142120">
-<script src="assets/historial.js?v=202612142120"></script>
-<script src="assets/motion.js?v=202612142120" defer></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612142127">
+<script src="assets/historial.js?v=202612142127"></script>
+<script src="assets/motion.js?v=202612142127" defer></script>
 
 </head>
 <body>
@@ -338,6 +338,7 @@ $('rvNueva').onclick = () => { abrirRev(nueva()); history.replaceState(null, '',
 $('rvBorrar').onclick = async () => {
   if (!confirm('¿Borrar la revisión de «' + (R.prop.dir || 'sin dirección') + '»? No se puede deshacer.' + (R.link ? '\n\nEl link que ya le mandaste al propietario sigue funcionando.' : ''))) return;
   await sacar(R.id); const L = (await todas()).filter(x => !vacia(x)); abrirRev(L[0] || nueva()); history.replaceState(null, '', '#' + R.id);
+  window.avisar && avisar('Revisión borrada');
 };
 /* pasos: se abre uno a la vez */
 let PASO = 1;
@@ -658,7 +659,7 @@ function datos() {
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612142120')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612142120')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612142127')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612142127')}"><\/script></body></html>`;
 }, 350); }
 function cambio() { autoNotas(); recalcular(); pintarPasos(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
 
@@ -775,11 +776,12 @@ $('bLink').onclick = async () => {
     const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || 'el servicio respondió ' + r.status);
     const era = !!(R.link && R.link.id === j.id); R.link = { id: j.id, url: j.url }; guardar(); pintarPasos();
     mostrarLink(j.url, era ? '¡Listo! Se actualizó el mismo link de siempre:' : '¡Listo! Este es el link para mandarle:');
+    window.avisar && avisar(era ? 'Link actualizado' : 'Link listo');
     try { AsistiaLog.add({ tipo: 'revision', agente: R.ag, titulo: 'Revisión de precio · ' + d.prop.dir, detalle: (era ? 'Link actualizado' : 'Link creado') + (d.sugerido ? ' · sugerido ' + d.prop.moneda + ' ' + fmt(d.sugerido) : ''), ref: R.id, url: j.url }); } catch (e) {}
   } catch (e) { $('lErr').hidden = false; $('lErr').textContent = 'No se pudo guardar el link (' + e.message + '). Probá de nuevo en un rato.'; }
   b.disabled = false; b.textContent = R.link ? 'Actualizar el link' : 'Crear link';
 };
-$('lCopy').onclick = async () => { const u = $('lUrl').value; try { await navigator.clipboard.writeText(u); } catch (e) { $('lUrl').select(); document.execCommand('copy'); } $('lCopy').textContent = '¡Copiado!'; setTimeout(() => $('lCopy').textContent = 'Copiar link', 1500); };
+$('lCopy').onclick = async () => { const u = $('lUrl').value; try { await navigator.clipboard.writeText(u); } catch (e) { $('lUrl').select(); document.execCommand('copy'); } $('lCopy').textContent = '¡Copiado!'; setTimeout(() => $('lCopy').textContent = 'Copiar link', 1500); window.avisar && avisar('Link copiado. Ya lo podés pegar en WhatsApp'); };
 
 /* ---------- inicio ---------- */
 (async () => {

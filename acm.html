@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612142120">
-<script src="assets/historial.js?v=202612142120"></script>
-<script src="assets/motion.js?v=202612142120" defer></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612142127">
+<script src="assets/historial.js?v=202612142127"></script>
+<script src="assets/motion.js?v=202612142127" defer></script>
 
 </head>
 <body>
@@ -150,7 +150,10 @@ async function load() {
   const next = [];
   for (const k in AG) {
     if (!(k in dbs)) dbs[k] = await openDb(AG[k].db);
-    (await getAll(dbs[k], AG[k].fb)).forEach(x => next.push({ k, x }));
+    for (const x of await getAll(dbs[k], AG[k].fb)) {
+      if (window.acmVacio && acmVacio(x)) { if (dbs[k]) await del(k, x.id); continue; }
+      next.push({ k, x });
+    }
   }
   next.sort((a, b) => (b.x.actualizado || 0) - (a.x.actualizado || 0));
   all = next; draw();
@@ -210,13 +213,15 @@ $('list').addEventListener('click', async e => {
     if (!ent) o.x.entregado = Date.now();
     o.x.actualizado = Date.now(); await put(o.k, o.x);
     window.AsistiaLog && AsistiaLog.add({ tipo: 'acm', agente: o.k, titulo: (o.x.portada && o.x.portada.direccion) || 'ACM sin dirección', detalle: ent ? 'Volvió a pendiente' : 'Marcado como entregado', ref: o.x.id });
+    window.avisar && avisar(ent ? 'Volvió a pendientes' : 'Marcado como entregado');
   }
   if (act === 'dup') {
     const c = JSON.parse(JSON.stringify(o.x)); c.id = 'acm' + Date.now(); c.creado = c.actualizado = Date.now(); c.estado = 'pendiente';
     delete c.entregado; delete c.emitido; if (c.portada) c.portada.direccion = (c.portada.direccion || '') + ' (copia)';
     await put(o.k, c);
+    window.avisar && avisar('ACM duplicado');
   }
-  if (act === 'delok') { await del(o.k, o.x.id); askDel = null; window.AsistiaLog && AsistiaLog.add({ tipo: 'acm', agente: o.k, titulo: (o.x.portada && o.x.portada.direccion) || 'ACM sin dirección', detalle: 'ACM borrado' }); }
+  if (act === 'delok') { await del(o.k, o.x.id); askDel = null; window.AsistiaLog && AsistiaLog.add({ tipo: 'acm', agente: o.k, titulo: (o.x.portada && o.x.portada.direccion) || 'ACM sin dirección', detalle: 'ACM borrado' }); window.avisar && avisar('ACM borrado'); }
   await load();
 });
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
