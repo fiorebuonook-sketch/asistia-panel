@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612151134">
-<script src="assets/historial.js?v=202612151134"></script>
-<script src="assets/motion.js?v=202612151134" defer></script>
-<script src="assets/tareas.js?v=202612151134"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612151155">
+<script src="assets/historial.js?v=202612151155"></script>
+<script src="assets/motion.js?v=202612151155" defer></script>
+<script src="assets/tareas.js?v=202612151155"></script>
 
 </head>
 <body>
@@ -661,7 +661,7 @@ function datos() {
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612151134')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612151134')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612151155')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612151155')}"><\/script></body></html>`;
 }, 350); }
 function cambio() { autoNotas(); recalcular(); pintarPasos(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
 

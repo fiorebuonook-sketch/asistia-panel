@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612151134">
-<script src="assets/historial.js?v=202612151134"></script>
-<script src="assets/motion.js?v=202612151134" defer></script>
-<script src="assets/tareas.js?v=202612151134"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612151155">
+<script src="assets/historial.js?v=202612151155"></script>
+<script src="assets/motion.js?v=202612151155" defer></script>
+<script src="assets/tareas.js?v=202612151155"></script>
 
 </head>
 <body>
@@ -222,7 +222,7 @@ function pasosAcm(x, k) {
     [t(P.direccion) && t(P.localidad), 'le falta la portada'],
     [m2(Pr) && t(Pr.amb), 'le falta tu propiedad'],
     [C.filter(lleno).length >= 2 && !C.some(c => usado(c) && !lleno(c)), 'le faltan los comparables'],
-    [C.filter(c => lleno(c) && (c.moneda || 'USD') === 'USD').length >= 2, 'le falta el cuadro ACM'],
+    [C.filter(c => lleno(c) && (c.moneda || 'USD') === (Pc.moneda || 'USD')).length >= 2, 'le falta el cuadro ACM'],
     [t(Pc.publicacion), 'le falta el precio de publicación'],
     [t(Co.puntos), 'le faltan las conclusiones']
   ] : [
@@ -250,7 +250,7 @@ async function load() {
   $('pend').innerHTML = pend.length ? pend.slice(0, 7).map(({ k, x }) => {
     const p = x.portada || {}, f = pasosAcm(x, k);
     return `<a class="r" href="acm/${k}.html#${encodeURIComponent(x.id)}">
-      <div class="t"><b>${esc(p.direccion || 'ACM sin dirección')}${p.localidad ? ' · ' + esc(p.localidad) : ''} ${pill(k)}</b><span>${f.ok === 6 ? 'Listo para descargar' : esc(f.falta)} · editado ${hace(x.actualizado)}</span></div>
+      <div class="t"><b>${esc(p.direccion || 'ACM sin dirección')}${p.localidad ? ' · ' + esc(p.localidad) : ''} ${pill(k)}</b><span>${x.operacion === 'alquiler' ? 'Alquiler · ' : ''}${f.ok === 6 ? 'Listo para descargar' : esc(f.falta)} · editado ${hace(x.actualizado)}</span></div>
       <div class="pg">${f.ok} de 6 pasos<i><u style="width:${Math.round(f.ok / 6 * 100)}%"></u></i></div><span class="sg">Seguir</span></a>`;
   }).join('') + (pend.length > 7 ? `<a class="r" href="acm.html"><div class="t"><span>y ${pend.length - 7} más…</span></div></a>` : '')
     : '<div class="vacio">No tenés ACM pendientes. Empezá uno con «Nuevo ACM».</div>';
