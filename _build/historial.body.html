@@ -1,7 +1,7 @@
 <main class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <div>
     <h1>Historial</h1>
-    <p class="lead">Todo lo que hiciste en el panel. Tocá cualquier informe para ver el detalle, la vista previa y descargarlo.</p>
+    <p class="lead">Todo lo que hiciste en el panel. Tocá cualquier informe para ver el detalle, la vista previa y descargarlo. También podés borrar lo que no te sirva.</p>
   </div>
 
   <div class="bar">
@@ -22,9 +22,11 @@
     </div>
   </div>
 
+  <div class="orden" id="orden" hidden><p class="foot" id="foot"></p><span><button class="btn" id="bEle" type="button">Elegir para borrar</button><button class="btn del" id="bAll" type="button">Borrar todo</button></span></div>
   <section id="hl" aria-live="polite"></section>
-  <p class="foot" id="foot"></p>
 </main>
+<div class="selb" id="selb" role="region" aria-label="Borrar elegidos" hidden><b id="selN"></b><button class="btn" id="selT" type="button">Elegir todos</button><button class="btn" id="selX" type="button">Cancelar</button><button class="btn rojo" id="selD" type="button">Borrar</button></div>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div><button class="btn" id="dlgN" type="button">No, dejar</button><button class="btn rojo" id="dlgS" type="button">Sí, borrar</button></div></dialog>
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -65,6 +67,20 @@
 .nota{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
 .empty{padding:34px 20px;text-align:center;color:var(--mute);border:1.5px dashed #dfe3e1;border-radius:var(--r)}
 .foot{color:var(--mute);font-size:13px;margin:0}
+.orden{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.orden[hidden],.selb[hidden]{display:none}
+.orden span{display:flex;gap:8px;flex-wrap:wrap}.orden .btn{min-height:38px;padding:0 14px;font-size:14px}.orden .del{color:#a32d2d}
+.btn.rojo{background:#c4372d;border-color:#c4372d;color:#fff}.btn.rojo:hover{background:#a92d24}.btn.rojo:disabled{opacity:.4;cursor:default}
+.ckb{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #c7c7cc;background:#fff;display:grid;place-items:center}
+.ckb svg{width:14px;height:14px;opacity:0}.ev.sel .ckb{background:#0a84ff;border-color:#0a84ff}.ev.sel .ckb svg{opacity:1}
+.ev.sel,.ev.sel .evh,.ev.sel .evh:hover{background:#eaf4ff}
+.day{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.day button{all:unset;box-sizing:border-box;cursor:pointer;color:#0a6fd6;font-size:13px;font-weight:600;padding:6px 4px}.day button:focus-visible{outline:3px solid #66b2ff;border-radius:6px}
+.selb{position:fixed;z-index:30;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#fff;border-radius:20px;padding:10px 10px 10px 20px;box-shadow:0 14px 44px rgba(0,0,0,.22);max-width:calc(100vw - 24px);box-sizing:border-box}
+.selb b{font-size:15px;font-weight:600;white-space:nowrap;margin-right:8px}.selb .btn{white-space:nowrap}
+.eligiendo{padding-bottom:110px}
+.dlg{border:0;border-radius:22px;padding:24px;max-width:420px;width:calc(100vw - 32px);box-sizing:border-box;box-shadow:0 24px 70px rgba(0,0,0,.3);color:var(--ink)}.dlg::backdrop{background:rgba(0,0,0,.4)}
+.dlg h2{margin:0 0 8px;font-size:20px}.dlg p{margin:0 0 20px;color:var(--mute);font-size:15px;line-height:1.5}.dlg div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){.selb{left:12px;right:12px;bottom:12px;transform:none;flex-wrap:wrap;padding:12px}.selb b{flex:1 0 100%;margin:0 0 2px 4px}.selb .btn{flex:1;padding:0 8px;font-size:14px}}
 @media(max-width:700px){.det{padding:4px 14px 14px;grid-template-columns:1fr}.ac{justify-content:flex-start}.hr{display:none}}
 </style>
 <script>
@@ -87,7 +103,7 @@ const AG = {
 };
 const agKey = a => { const s = String(a || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return s.startsWith('mon') ? 'moni' : AG[s] ? s : ''; };
 const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-let all = [], tipo = '', ask = null, open = null, urls = [];
+let all = [], tipo = '', ask = null, open = null, urls = [], eli = false, sel = new Set(), vis = [];
 const hash = () => new URLSearchParams(location.hash.slice(1));
 { const h = hash(); if (h.get('t') && T[h.get('t')]) tipo = h.get('t'); if (h.get('ev')) open = h.get('ev'); }
 
@@ -109,27 +125,57 @@ function draw() {
   const items = all.filter(e => (!tipo || e.tipo === tipo) && (!a || agKey(e.agente) === a) && (!q || ((e.titulo || '') + ' ' + (e.detalle || '') + ' ' + (e.nombreArchivo || '')).toLowerCase().includes(q)));
   const mb = all.reduce((s, e) => s + (e.size || 0), 0) / 1048576;
   $('foot').textContent = all.length ? `${all.length} registro${all.length === 1 ? '' : 's'} · las copias de archivos ocupan ${mb.toFixed(1).replace('.', ',')} MB en esta compu.` : '';
+  vis = items.map(e => e.id); sel = new Set(vis.filter(id => sel.has(id))); if (!all.length) eli = false; barra();
   if (!items.length) { $('hl').innerHTML = `<div class="empty">${all.length ? 'No hay nada que coincida con la búsqueda.' : 'Todavía no hay actividad. Cuando hagas un ACM, una ficha, honorarios, un escaneo o un PDF, va a aparecer acá.'}</div>`; return; }
   let html = '', last = '';
   for (const e of items) {
     const k = dayKey(e.ts);
-    if (k !== last) { html += (last ? '</div>' : '') + `<h2 class="day">${dayName(e.ts)}</h2><div class="grp">`; last = k; }
+    if (k !== last) { html += (last ? '</div>' : '') + `<h2 class="day"><span>${dayName(e.ts)}</span>${eli ? `<button type="button" data-a="dia" data-d="${k}">Elegir este día</button>` : ''}</h2><div class="grp">`; last = k; }
     const t = T[e.tipo] || T.pdf, ak = agKey(e.agente), g = AG[ak];
     const hora = new Date(e.ts).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
-    const ab = open === e.id;
-    html += `<div class="ev${ab ? ' open' : ''}" id="e-${esc(e.id)}">
-      <button type="button" class="evh" data-a="tog" data-id="${esc(e.id)}" aria-expanded="${ab}">
+    const ab = !eli && open === e.id, si = eli && sel.has(e.id);
+    html += `<div class="ev${ab ? ' open' : ''}${si ? ' sel' : ''}" id="e-${esc(e.id)}">
+      <button type="button" class="evh" data-a="${eli ? 'ele' : 'tog'}" data-id="${esc(e.id)}" ${eli ? `aria-pressed="${si}"` : `aria-expanded="${ab}"`}>
+        ${eli ? '<span class="ckb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M5 12.500l5 5L19 7"/></svg></span>' : ''}
         <span class="ic" style="background:${t.bg};color:${t.fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${t.i}</svg></span>
         <span class="tx"><b>${esc(e.titulo || t.n)}</b><span>${t.n}${e.detalle ? ' · ' + esc(e.detalle) : ''}</span></span>
         ${g ? `<span class="pill" style="background:${g.bg};color:${g.fg}">${g.n}</span>` : e.agente ? `<span class="pill" style="background:var(--soft);color:var(--mute)">${esc(e.agente)}</span>` : ''}
-        <span class="hr">${hora}</span>${chev}
+        <span class="hr">${hora}</span>${eli ? '' : chev}
       </button>
       ${ab ? detalle(e, t, ak) : ''}
     </div>`;
   }
   $('hl').innerHTML = html + '</div>';
-  if (open) cargarPrevia(all.find(x => x.id === open));
+  if (open && !eli) cargarPrevia(all.find(x => x.id === open));
 }
+/* ---------- Elegir y borrar ---------- */
+const cuantos = n => n + (n === 1 ? ' registro' : ' registros');
+function barra() {
+  const n = sel.size, todos = n > 0 && n === vis.length;
+  $('orden').hidden = !all.length; $('bEle').hidden = eli || !vis.length; $('bAll').hidden = eli; $('selb').hidden = !eli; document.querySelector('main').classList.toggle('eligiendo', eli);
+  $('selN').textContent = n ? n + (n === 1 ? ' elegido' : ' elegidos') : 'Tocá lo que querés borrar'; $('selD').disabled = !n; $('selT').textContent = todos ? 'Quitar todos' : 'Elegir todos';
+  document.querySelectorAll('.ev').forEach(v => { const s = eli && sel.has(v.id.slice(2)); v.classList.toggle('sel', s); if (eli) v.querySelector('.evh').setAttribute('aria-pressed', s); });
+  document.querySelectorAll('[data-a=dia]').forEach(b => { const d = delDia(b.dataset.d); b.textContent = d.every(id => sel.has(id)) ? 'Quitar este día' : 'Elegir este día'; });
+}
+const delDia = d => all.filter(e => dayKey(e.ts) === d && vis.includes(e.id)).map(e => e.id);
+const alternar = ids => { const si = ids.every(id => sel.has(id)); ids.forEach(id => si ? sel.delete(id) : sel.add(id)); barra(); };
+function elegir(v) { eli = v; sel.clear(); ask = null; open = null; draw(); }
+let borrarIds = [];
+function preguntar(ids, todo) {
+  if (!ids.length) return; borrarIds = ids.slice(); const n = ids.length, arch = all.filter(e => ids.includes(e.id) && (e.archivo || e.copia)).length;
+  $('dlgT').textContent = todo ? '¿Borrar todo el historial?' : '¿Borrar ' + cuantos(n) + '?';
+  $('dlgP').textContent = (todo ? 'Se ' + (n === 1 ? 'va a borrar 1 registro' : 'van a borrar los ' + n + ' registros') + ' de todas las agentes' : 'Se ' + (n === 1 ? 'va a borrar' : 'van a borrar') + ' del historial') + (arch ? ', con las copias de archivos guardadas ahí' : '') + '. No se puede deshacer. Tus ACM y tareas no se borran.';
+  $('dlg').showModal(); $('dlgN').focus();
+}
+$('bEle').onclick = () => elegir(true); $('selX').onclick = () => elegir(false); $('selT').onclick = () => alternar(vis);
+$('selD').onclick = () => preguntar([...sel]); $('bAll').onclick = () => preguntar(all.map(e => e.id), true);
+$('dlgN').onclick = () => $('dlg').close();
+$('dlgS').onclick = async () => {
+  const b = $('dlgS'), n = borrarIds.length; b.disabled = true; const ok = await AsistiaLog.delMany(borrarIds); b.disabled = false; $('dlg').close(); borrarIds = [];
+  if (ok) { eli = false; sel.clear(); open = null; } await load(); if (window.avisar) avisar(ok ? 'Listo: borré ' + cuantos(n) : 'No se pudo borrar. Probá de nuevo.');
+};
+addEventListener('keydown', e => { if (e.key === 'Escape' && eli && !$('dlg').open) elegir(false); });
+
 function detalle(e, t, ak) {
   const sure = ask === e.id;
   const f = new Date(e.ts).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -185,6 +231,8 @@ async function cargarPrevia(e) {
 $('hl').addEventListener('click', async ev => {
   const b = ev.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, e = all.find(x => x.id === b.dataset.id);
+  if (a === 'ele') { alternar([b.dataset.id]); return; }
+  if (a === 'dia') { alternar(delDia(b.dataset.d)); return; }
   if (a === 'tog') { open = open === b.dataset.id ? null : b.dataset.id; ask = null; draw(); return; }
   if (a === 'dl' && e && e.archivo) {
     const l = document.createElement('a'); l.href = URL.createObjectURL(e.archivo); l.download = e.nombreArchivo || 'archivo';
