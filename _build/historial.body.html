@@ -9,14 +9,14 @@
       <button type="button" data-t="" aria-pressed="true">Todo</button>
       <button type="button" data-t="acm" aria-pressed="false">ACM</button>
       <button type="button" data-t="ficha" aria-pressed="false">Fichas</button>
-      <button type="button" data-t="revision" aria-pressed="false">Bajas de precio</button>
+      <button type="button" data-t="revision" aria-pressed="false">Bajas</button>
       <button type="button" data-t="honorarios" aria-pressed="false">Honorarios</button>
       <button type="button" data-t="escaneo" aria-pressed="false">Escaneos</button>
       <button type="button" data-t="pdf" aria-pressed="false">PDF</button>
     </div>
     <div class="filt">
       <label class="sr" for="hq">Buscar</label>
-      <input id="hq" type="search" placeholder="Buscar dirección, cliente o archivo" autocomplete="off">
+      <input id="hq" type="search" placeholder="Buscar en el historial" autocomplete="off">
       <label class="sr" for="ha">Agente</label>
       <select id="ha"><option value="">Todas las agentes</option><option value="lorena">Lorena</option><option value="moni">Moni</option><option value="patricia">Patricia</option><option value="romina">Romina</option></select>
     </div>
@@ -28,14 +28,6 @@
 <div class="selb" id="selb" role="region" aria-label="Borrar elegidos" hidden><b id="selN"></b><button class="btn" id="selT" type="button">Elegir todos</button><button class="btn" id="selX" type="button">Cancelar</button><button class="btn rojo" id="selD" type="button">Borrar</button></div>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div><button class="btn" id="dlgN" type="button">No, dejar</button><button class="btn rojo" id="dlgS" type="button">Sí, borrar</button></div></dialog>
 <style>
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer}
-.chips button:hover{border-color:#d3d7d5}
-.chips button[aria-pressed=true]{background:var(--gl);border-color:var(--gl);color:var(--gd)}
-.filt{display:flex;gap:8px;flex-wrap:wrap}
-.filt input,.filt select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:var(--ink)}
-.filt input{min-width:250px}
 .day{margin:18px 0 8px;font-size:13px;font-weight:800;color:var(--mute);letter-spacing:.01em}
 .day::first-letter{text-transform:uppercase}
 .day:first-child{margin-top:0}
@@ -82,7 +74,6 @@
 .dlg h2{margin:0 0 8px;font-size:20px}.dlg p{margin:0 0 20px;color:var(--mute);font-size:15px;line-height:1.5}.dlg div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 @media(max-width:560px){.selb{left:12px;right:12px;bottom:calc(var(--tab) + 10px);transform:none;flex-wrap:wrap;padding:12px}.selb b{flex:1 0 100%;margin:0 0 2px 4px}.selb .btn{flex:1;padding:0 8px;font-size:14px}}
 @media(max-width:700px){.det{padding:4px 14px 14px;grid-template-columns:1fr}.ac{justify-content:flex-start}.hr{display:none}}
-@media(max-width:700px){.filt{width:100%}.filt input{min-width:0;flex:1 1 150px}.filt select{flex:1 1 130px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.chips button{flex:none}}
 </style>
 <script>
 {

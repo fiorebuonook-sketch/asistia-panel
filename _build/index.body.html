@@ -64,7 +64,7 @@
 .tk1 .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #c7c7cc;background:#fff;cursor:pointer;padding:0;transition:all .25s}
 .tk1 .ck:hover{border-color:#30c552;background:#e3f3e8}
 .tk1.ok .ck{background:#30c552;border-color:#30c552}
-.tk1 a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk1 a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .tk1 small{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:#3a3a3c}
 .tk1 small.v{background:#fde8e6;color:#c4372d}
 .tk1 small.p{background:#fff4df;color:#8a5a00}
@@ -96,8 +96,9 @@
 .r .ic svg{width:18px;height:18px}
 .r .t{flex:1;min-width:0}
 .r .t b .pill{display:inline;margin-left:6px;font-size:11.5px;padding:2px 9px;vertical-align:1px}
-.r .t b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .t b{display:block;font-size:14.5px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
 .r .t span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pend .r .t span:not(.pill){white-space:normal}
 .r .w{font-size:12.5px;color:var(--mute);font-weight:500;white-space:nowrap}
 .pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .vacio{padding:22px 14px;color:var(--mute);font-size:14px}
@@ -109,7 +110,7 @@
 .ag:hover i{transform:scale(1.1) rotate(-6deg)}
 .ag b{font-size:14.5px;font-weight:600;margin-right:8px}.ag span{font-size:13px;color:var(--mute)}
 .ag p{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:500}
-@media(max-width:560px){.tk1{flex-wrap:wrap;row-gap:4px}.tk1 a{flex:1 1 calc(100% - 40px);white-space:normal}.tk1 .ck~a~*{margin-left:0}.tk1 a+*{margin-left:34px!important}}
+@media(max-width:560px){.tk1{flex-wrap:wrap;row-gap:4px}.tk1 a{flex:1 1 calc(100% - 40px)}.tk1 .ck~a~*{margin-left:0}.tk1 a+*{margin-left:34px!important}}
 @media(max-width:900px){.pop{right:auto;left:0}.dha .btn{flex:1}.pg{width:84px}.r .sg{display:none}}
 .ag p a{text-decoration:none;padding:3px 0}.ag p a:hover{text-decoration:underline}</style>
 <script>

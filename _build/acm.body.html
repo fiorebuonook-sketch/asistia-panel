@@ -18,10 +18,10 @@
 
   <div id="board" hidden style="display:flex;flex-direction:column;gap:20px">
   <div class="bar">
-    <div class="tabs" role="tablist" aria-label="Estado">
-      <button type="button" role="tab" data-t="pendiente" aria-selected="true">Pendientes <b id="nP">0</b></button>
-      <button type="button" role="tab" data-t="terminado" aria-selected="false">Entregados <b id="nE">0</b></button>
-      <button type="button" role="tab" data-t="todos" aria-selected="false">Historial <b id="nH">0</b></button>
+    <div class="chips" id="tabs" role="tablist" aria-label="Estado">
+      <button type="button" role="tab" data-t="pendiente" aria-selected="true">Pendientes <em id="nP">0</em></button>
+      <button type="button" role="tab" data-t="terminado" aria-selected="false">Entregados <em id="nE">0</em></button>
+      <button type="button" role="tab" data-t="todos" aria-selected="false">Todos <em id="nH">0</em></button>
     </div>
     <div class="filt">
       <label class="sr" for="fq">Buscar</label>
@@ -42,15 +42,6 @@
 <style>
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
 .new{display:flex;flex-wrap:wrap;gap:10px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;flex-wrap:wrap}
-.tabs button{border:0;background:transparent;min-height:42px;padding:0 16px;border-radius:10px;font-weight:700;font-size:15px;color:var(--mute);cursor:pointer}
-.tabs button b{display:inline-block;min-width:24px;padding:1px 7px;margin-left:4px;border-radius:999px;background:#e6e6e2;color:var(--ink);font-size:12px}
-.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.tabs button[aria-selected=true] b{background:var(--gl);color:var(--gd)}
-.filt{display:flex;gap:10px;flex-wrap:wrap}
-.filt input,.filt select{min-height:44px;border:1px solid #e1e4e2;border-radius:12px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
-.filt input{min-width:240px}
 .list{display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:16px 18px}
 .row .av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800}
@@ -136,7 +127,7 @@ function draw() {
   $('nP').textContent = base.filter(o => o.x.estado !== 'terminado').length;
   $('nE').textContent = base.filter(o => o.x.estado === 'terminado').length;
   $('nH').textContent = base.length;
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
   const items = base.filter(o => tab === 'todos' || (tab === 'terminado' ? o.x.estado === 'terminado' : o.x.estado !== 'terminado'))
     .filter(o => { const p = o.x.portada || {}; return !q || ((p.direccion || '') + ' ' + (p.localidad || '')).toLowerCase().includes(q); });
   const L = $('list');
@@ -186,7 +177,7 @@ $('list').addEventListener('click', async e => {
   if (act === 'delok') { await del(o.k, o.x.id); askDel = null; window.AsistiaLog && AsistiaLog.add({ tipo: 'acm', agente: o.k, titulo: (o.x.portada && o.x.portada.direccion) || 'ACM sin dirección', detalle: 'ACM borrado' }); window.avisar && avisar('ACM borrado'); }
   await load();
 });
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
 $('fq').addEventListener('input', draw);
 $('volver').onclick = e => { e.preventDefault(); history.pushState(null, '', location.pathname); $('fq').value = ''; tab = 'pendiente'; draw(); };
 addEventListener('hashchange', () => { tab = 'pendiente'; $('fq').value = ''; draw(); });

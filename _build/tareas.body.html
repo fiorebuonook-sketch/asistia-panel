@@ -29,14 +29,18 @@
       <button type="button" data-v="hechas" aria-pressed="false">Hechas <em id="nHe"></em></button>
       <button type="button" data-v="todas" aria-pressed="false">Todas</button>
     </div>
-    <label class="sr" for="fAg">Agente</label>
-    <select id="fAg" class="sel"><option value="">Todas las personas</option></select>
+    <div class="filt">
+      <label class="sr" for="fq">Buscar</label>
+      <input id="fq" type="search" placeholder="Buscar tarea" autocomplete="off">
+      <label class="sr" for="fAg">Agente</label>
+      <select id="fAg"><option value="">Todas las personas</option></select>
+    </div>
   </div>
 
   <section id="lista" aria-live="polite"></section>
 </main>
 <style>
-.tk{display:flex;flex-direction:column;gap:22px;max-width:980px}
+.tk{display:flex;flex-direction:column;gap:18px}
 .th{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
 .nueva{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .tx{width:100%;box-sizing:border-box;font:inherit;font-size:18px;font-weight:500;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);outline:0;transition:border-color .2s,background .2s,box-shadow .2s}
@@ -45,21 +49,14 @@
 .grp{display:flex;flex-direction:column;gap:6px}
 .grp>span{font-size:12.5px;font-weight:600;color:var(--mute)}
 .opc .btn.pri{margin-left:auto}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chips button{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:13.5px;color:#55555a;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s,border-color .2s,transform .15s}
-.chips button:hover{border-color:#d0d0d6}
-.chips button:active{transform:scale(.95)}
-.chips button[aria-pressed=true]{background:var(--gl);border-color:var(--gl);color:var(--gd)}
 .chips button i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:700}
-.chips em{font-style:normal;font-size:12px;opacity:.75}
 .chips input[type=datetime-local]{font:inherit;font-size:13.5px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--g);color:var(--gd)}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.sel{font:inherit;font-size:14px;min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff}
 .gr{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--mute);display:flex;gap:8px;align-items:center}
 .gr.mal{color:#c4372d}
 .gr b{font-weight:600;background:var(--soft);color:var(--mute);border-radius:999px;padding:1px 8px;font-size:12px}
 .blq{margin-bottom:22px}
 .it{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;margin-bottom:8px;animation:sube .35s var(--ease) both}
+.it.aca{box-shadow:0 0 0 3px var(--g)}
 .it.sale{animation:sale .3s var(--ease) forwards}
 @keyframes sale{to{opacity:0;transform:translateX(30px)}}
 .ck{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;border:2px solid #c7c7cc;background:#fff;cursor:pointer;display:grid;place-items:center;color:#fff;transition:background .25s,border-color .25s,transform .3s var(--rebote)}
@@ -170,7 +167,8 @@ function fila(t) {
 }
 function pintar() {
   const todas = T.all(), f = $('fAg').value;
-  const l = todas.filter(t => !f || (t.para || 'yo') === f);
+  const sa = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), q = sa($('fq').value).trim();
+  const l = todas.filter(t => (!f || (t.para || 'yo') === f) && (!q || sa(t.texto).includes(q)));
   const ab = l.filter(t => t.estado !== 'hecha'), he = l.filter(t => t.estado === 'hecha').sort((a, b) => (b.hecha || 0) - (a.hecha || 0));
   $('nAb').textContent = ab.length || ''; $('nHe').textContent = he.length || '';
   if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#lista')) return;
@@ -185,11 +183,12 @@ function pintar() {
   }
   if (ver !== 'abiertas') G.push(['Hechas', he]);
   G = G.filter(g => g[1].length);
+  if (!G.length && q) { $('lista').innerHTML = '<div class="card vac">No hay tareas que coincidan con la búsqueda.</div>'; return; }
   $('lista').innerHTML = G.length ? G.map(([n, arr, c]) => `<div class="blq"><p class="gr${c ? ' ' + c : ''}">${n} <b>${arr.length}</b></p>${arr.map(fila).join('')}</div>`).join('')
     : `<div class="card vac"><b>${ver === 'hechas' ? 'Todavía no terminaste ninguna' : todas.length ? '¡No tenés nada pendiente!' : 'No hay tareas todavía'}</b>${ver === 'hechas' ? 'Cuando marques una tarea como hecha, aparece acá.' : 'Escribí arriba lo que te pidieron y tocá «Agregar tarea».'}</div>`;
 }
 $('cVer').onclick = e => { const b = e.target.closest('button'); if (!b) return; ver = b.dataset.v; marcar($('cVer'), 'v', ver); pintar(); };
-$('fAg').onchange = pintar;
+$('fAg').onchange = pintar; $('fq').oninput = pintar;
 $('lista').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const it = b.closest('.it'), id = it.dataset.id, t = T.all().find(x => x.id === id); if (!t) return;
   const a = b.dataset.a;
@@ -228,7 +227,12 @@ $('lista').addEventListener('focusout', e => {
 });
 addEventListener('tareas', pintar);
 setInterval(pintar, 60000);
-pintar();
+{ /* si venís del buscador, muestra esa tarea */
+  const id = new URLSearchParams(location.hash.slice(1)).get('t'), x = id && T.all().find(o => o.id === id);
+  if (x && x.estado === 'hecha') { ver = 'hechas'; marcar($('cVer'), 'v', ver); }
+  pintar();
+  if (x) setTimeout(() => { const e = [...document.querySelectorAll('.it')].find(o => o.dataset.id === id); if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('aca'); setTimeout(() => e.classList.remove('aca'), 3000); } }, 350);
+}
 if (location.hash === '#nueva') $('tx').focus();
 }
 </script>

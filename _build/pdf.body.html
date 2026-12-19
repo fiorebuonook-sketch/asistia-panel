@@ -1,27 +1,27 @@
 <main class="wrap">
+  <div class="cab"><div>
   <h1>Herramientas PDF</h1>
-  <p class="lead">Cambiá textos que ya están escritos, agregá firma o imágenes, tapá datos, juntá archivos y ordená las páginas. Todo pasa en tu navegador: los documentos no se suben a ningún lado.</p>
+  <p class="lead">Cambiá textos que ya están escritos, agregá firma o imágenes, tapá datos, juntá archivos y ordená las páginas. Todo pasa en tu navegador: los documentos no se suben a ningún lado.</p></div>
 
   <label class="drop" id="drop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
     <b>Agregar PDF o fotos</b>
     <span>Tocá para elegir, o arrastrá los archivos acá. Podés sumar varios.</span>
     <input id="files" type="file" accept="application/pdf,image/*" multiple>
-  </label>
-  <p id="msg" role="status" class="msg"></p>
+  </label></div>
 
   <div class="tb" id="tb" hidden>
-    <label class="fn">Nombre del archivo<input id="fname" autocomplete="off" placeholder="Documento"></label>
+    <label class="fn">Nombre<input id="fname" autocomplete="off" placeholder="Documento"></label>
     <label class="fn">Peso<select id="qual"><option value="orig">Original (mejor calidad)</option><option value="wa">Liviano para WhatsApp</option></select></label>
+    <details class="fr" id="fr"><summary class="btn">Cambiar un texto</summary>
+    <div><label class="fn">Donde dice<input id="frA" autocomplete="off" placeholder="Juan Pérez"></label><label class="fn">Poner<input id="frB" autocomplete="off" placeholder="María Gómez"></label><button class="btn pri" id="frGo" type="button">Cambiar todo</button></div></details>
     <div class="tbb">
       <button class="btn" id="selAll" type="button">Elegir todas</button>
       <button class="btn" id="clear" type="button">Empezar de nuevo</button>
     </div>
   </div>
 
-  <details class="fr" id="fr"><summary>Cambiar un texto en todo el documento</summary>
-    <div><label class="fn">Donde dice<input id="frA" autocomplete="off" placeholder="Juan Pérez"></label><label class="fn">Poner<input id="frB" autocomplete="off" placeholder="María Gómez"></label><button class="btn pri" id="frGo" type="button">Cambiar todo</button></div></details>
-  <p class="hint" id="gh">Tocá una página para editarla.</p>
+  <div class="lin"><p id="msg" role="status" class="msg"></p><p class="hint" id="gh">Tocá una página para editarla.</p></div>
   <div id="grid" class="grid" aria-live="polite"></div>
 </main>
 
@@ -114,8 +114,9 @@
 .pc input{width:42px;height:38px;border:1px solid #dfe4e7;border-radius:10px;background:#fff;padding:4px;cursor:pointer}
 .edp .sr,.tl .sr{font-size:0}
 .hint{margin:0;color:var(--mute);font-size:14px}.edtop .hint{min-height:22px}.edtop .hint .tl{margin-left:6px;background:#0a72e0;color:#fff;border-color:#0a72e0}
-#gh{margin:0 2px 12px}#tb[hidden]~#gh,#tb[hidden]~#fr{display:none}
-.fr{margin:0 0 14px;font-size:14px}.fr summary{cursor:pointer;color:#0a5fbd;font-weight:600;padding:6px 2px}.fr>div{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-top:8px}
+.lin{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}#tb[hidden]~.lin #gh{display:none}
+.tb{position:relative;z-index:6}.fr summary{list-style:none}.fr summary::-webkit-details-marker{display:none}.fr[open] summary{background:var(--gl);color:var(--gd)}
+.fr>div{position:absolute;left:0;top:calc(100% + 8px);z-index:10;display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.2);max-width:100%}
 .edwrap{max-width:100%;padding:0 14px}
 .edh .tl svg{width:17px;height:17px;margin-right:6px}
 @media(max-width:700px){.edh b,.edh .tl span{display:none}.edh .tl svg{margin:0}.edp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.edp>*{flex:none}.edp select{width:112px}.edwrap{width:100%;overflow-x:auto;padding:0 0 10px}.edx{align-items:stretch}.edtop .hint{font-size:13px;line-height:1.35}}
@@ -133,12 +134,15 @@
 #sigCv{width:100%;aspect-ratio:900/320;border:1.5px dashed #cfd8d4;border-radius:12px;touch-action:none;background:#fff}
 .keep{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 /* con archivos cargados */
-.wrap:has(#tb:not([hidden])){padding-top:18px}
+.wrap:has(#tb:not([hidden])){padding-top:20px}
 .wrap:has(#tb:not([hidden])) .lead,.wrap:has(#tb:not([hidden])) .drop span{display:none}
-.wrap:has(#tb:not([hidden])) .drop{display:flex;align-items:center;justify-content:center;margin-top:12px;padding:10px 16px;border-radius:14px;border-width:1.5px}
-.wrap:has(#tb:not([hidden])) .drop svg{width:22px;height:22px}.wrap:has(#tb:not([hidden])) .drop b{font-size:15px}
-.wrap:has(#tb:not([hidden])) .msg{margin:8px 2px}.wrap:has(#tb:not([hidden])) .tb{margin:0 0 10px}.wrap:has(#tb:not([hidden])) .fr{margin:0 0 4px}
-@media(max-width:700px){.tb{gap:8px}.tb .fn{flex:1 1 44%}.fn input,.fn select{min-width:0;width:100%}.tbb{margin:0;width:100%}.tbb .btn{flex:1;min-height:38px;font-size:14px}.dock{padding:8px 12px}.dock .cnt{display:none}.dk{width:100%;flex-wrap:nowrap}.dk .btn{flex:1;padding:0 10px}.dk #dlSel:disabled{display:none}}
+.wrap:has(#tb:not([hidden])) .cab{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.wrap:has(#tb:not([hidden])) .drop{display:flex;align-items:center;gap:8px;margin:0;padding:9px 18px;border-radius:14px;border-width:1.5px}
+.wrap:has(#tb:not([hidden])) .drop svg{width:20px;height:20px}.wrap:has(#tb:not([hidden])) .drop b{font-size:14.5px}
+.wrap:has(#tb:not([hidden])) .msg{margin:0 2px}.wrap:has(#tb:not([hidden])) .tb{margin:0 0 8px;gap:10px 12px}.lin{margin-bottom:10px}
+.tb .fn{display:flex;align-items:center;gap:8px;font-size:13.5px;white-space:nowrap}.tb>.fn input{width:170px;min-width:0}.tb>.fn select{width:auto;min-width:0}.tb>.fn input,.tb>.fn select{min-height:42px;font-size:14.5px}
+.fr .fn{display:grid;gap:4px}
+@media(max-width:700px){.wrap:has(#tb:not([hidden])) .cab{display:block}.wrap:has(#tb:not([hidden])) .drop{justify-content:center;margin-top:10px}.tb{gap:8px}.tb>.fn{flex:1 1 44%;display:grid;gap:4px}.tb>.fn input,.tb>.fn select{width:100%;font-size:16px}.fr{flex:1 1 100%}.fr summary{width:100%;min-height:38px}.fr>div{width:100%}.fn input,.fn select{min-width:0;width:100%}.tbb{margin:0;width:100%}.tbb .btn{flex:1;min-height:38px;font-size:14px}.dock{padding:8px 12px}.dock .cnt{display:none}.dk{width:100%;flex-wrap:nowrap}.dk .btn{flex:1;padding:0 10px}.dk #dlSel:disabled{display:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
