@@ -45,7 +45,14 @@ async function renderPage(p, width) {
   await pg.render({ canvasContext: x, viewport: vp }).promise;
   return { c, vp, pg };
 }
-async function thumb(p) { const { c } = await renderPage(p, 300); p.thumb = c.toDataURL('image/jpeg', 0.8); }
+async function thumb(p) {
+  if (p.ann.length) {   // con cambios: la miniatura muestra cómo queda de verdad
+    const out = await PDFDocument.create(); await assemble(out, [p], true);
+    const pg = await (await pdfjsLib.getDocument({ data: await out.save() }).promise).getPage(1), v = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 300 / v.width }), c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; p.thumb = c.toDataURL('image/jpeg', 0.85); return;
+  }
+  const { c } = await renderPage(p, 300); p.thumb = c.toDataURL('image/jpeg', 0.8);
+}
 
 async function addFiles(list) {
   const files = [...list]; if (!files.length) return;
@@ -86,14 +93,14 @@ function draw() {
   $('selAll').textContent = n && nSel === n ? 'Ninguna' : 'Elegir todas';
   g.innerHTML = pages.map((p, k) => `
     <div class="pg${p.sel ? ' sel' : ''}" draggable="true" data-id="${p.id}">
-      ${p.ann.length ? '<span class="tag">Con texto/firma</span>' : ''}
-      <button class="th" type="button" data-a="edit" aria-label="Agregar texto o firma a la página ${k + 1}">${p.thumb ? `<img src="${p.thumb}" alt="">` : 'Cargando…'}</button>
+      ${p.ann.length ? '<span class="tag">Modificada</span>' : ''}
+      <button class="th" type="button" data-a="edit" aria-label="Editar la página ${k + 1}">${p.thumb ? `<img src="${p.thumb}" alt="">` : 'Cargando…'}</button>
       <div class="ph"><label class="ck"><input type="checkbox" data-a="sel"${p.sel ? ' checked' : ''}> <b>${k + 1}</b></label><small title="${esc(srcs[p.s].name)}">${esc(srcs[p.s].name)}</small></div>
       <div class="ic">
         <button type="button" data-a="left" aria-label="Mover antes"${k ? '' : ' disabled'}>${svg('left')}</button>
         <button type="button" data-a="right" aria-label="Mover después"${k < n - 1 ? '' : ' disabled'}>${svg('right')}</button>
         <button type="button" data-a="rot" aria-label="Rotar">${svg('rot')}</button>
-        <button type="button" data-a="edit" aria-label="Texto o firma">${svg('pen')}</button>
+        <button type="button" data-a="edit" aria-label="Editar esta página">${svg('pen')}</button>
         <button type="button" data-a="del" aria-label="Quitar página">${svg('del')}</button>
       </div>
     </div>`).join('');
@@ -106,7 +113,7 @@ $('grid').addEventListener('click', async e => {
   if (a === 'right' && k < pages.length - 1) [pages[k + 1], pages[k]] = [pages[k], pages[k + 1]];
   if (a === 'del') pages.splice(k, 1);
   if (a === 'rot') { p.rot = (p.rot + 90) % 360; await thumb(p); }
-  if (a === 'edit') { openEditor(p, k); return; }
+  if (a === 'edit') { try { await PE.open(p, k + 1); } catch (x) { console.warn(x); $('ed').hidden = true; document.body.style.overflow = ''; say('No pude abrir esta página para editarla.', 1); } return; }
   draw();
 });
 $('grid').addEventListener('dragstart', e => { const c = e.target.closest('.pg'); if (!c) return; dragId = +c.dataset.id; c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
@@ -122,24 +129,22 @@ $('clear').onclick = () => { pages = []; srcs.length = 0; $('fname').value = '';
 
 /* ---------- Armar el PDF ---------- */
 async function lib(s) { return srcs[s].lib || (srcs[s].lib = await PDFDocument.load(srcs[s].bytes, { ignoreEncryption: true })); }
-const pngBytes = u => Uint8Array.from(atob(u.split(',')[1]), c => c.charCodeAt(0));
-async function build(list) {
-  const out = await PDFDocument.create(); let font = null; const imgs = {};
-  for (let k = 0; k < list.length; k++) {
-    const p = list[k]; say(`Armando página ${k + 1} de ${list.length}…`); await tick();
-    const [cp] = await out.copyPages(await lib(p.s), [p.i]);
-    cp.setRotation(degrees(total(p))); out.addPage(cp);
-    for (const a of p.ann) {
-      if (a.t === 'txt') {
-        font = font || await out.embedFont(StandardFonts.Helvetica);
-        cp.drawText(a.text.replace(/\s*\n\s*/g, ' '), { x: a.x, y: a.y, size: a.size, font, color: rgb(0.07, 0.07, 0.07), rotate: degrees(a.r) });
-      } else {
-        const im = imgs[a.data] || (imgs[a.data] = await out.embedPng(pngBytes(a.data)));
-        cp.drawImage(im, { x: a.x, y: a.y, width: a.w, height: a.w * im.height / im.width, rotate: degrees(a.r) });
-      }
-    }
+let unsafe = false;
+// arma las páginas: primero borra lo viejo del archivo original y después escribe lo nuevo
+async function assemble(out, list, quiet) {
+  const cache = {}, limpio = {}; unsafe = false;
+  for (const s of new Set(list.filter(p => p.ann.length).map(p => p.s))) {
+    if (!quiet) say('Aplicando los cambios…'); const b = await PE.clean(s, list.filter(p => p.s === s)); if (b === null) unsafe = true; if (b) limpio[s] = await PDFDocument.load(b, { ignoreEncryption: true });
   }
-  let bytes = await out.save();
+  for (let k = 0; k < list.length; k++) {
+    const p = list[k]; if (!quiet) say(`Armando página ${k + 1} de ${list.length}…`); await tick();
+    const [cp] = await out.copyPages(limpio[p.s] || await lib(p.s), [p.i]);
+    cp.setRotation(degrees(total(p))); out.addPage(cp); await PE.stamp(out, cp, p.ann, cache, !!limpio[p.s]);
+  }
+}
+async function build(list) {
+  const out = await PDFDocument.create(); await assemble(out, list);
+  let bytes = await out.save(); if (PE.usesTtf(list)) bytes = await PE.slim(bytes);
   if ($('qual').value === 'wa') bytes = await shrink(bytes);
   lastInfo = { n: list.length, files: new Set(list.map(p => p.s)).size, rot: list.filter(p => p.rot).length, ann: list.filter(p => p.ann.length).length, wa: $('qual').value === 'wa' };
   return bytes;
@@ -164,7 +169,7 @@ function logPdf(blob, name) {
   d.push(i.n + (i.n === 1 ? ' página' : ' páginas'));
   if (i.files > 1) d.push(i.files + ' archivos unidos');
   if (i.rot) d.push(i.rot + ' rotada' + (i.rot === 1 ? '' : 's'));
-  if (i.ann) d.push('texto o firma en ' + i.ann);
+  if (i.ann) d.push('modificada' + (i.ann === 1 ? '' : 's') + ': ' + i.ann);
   if (i.wa) d.push('liviano para WhatsApp');
   d.push((blob.size / 1048576).toFixed(1) + ' MB');
   window.AsistiaLog && AsistiaLog.add({ tipo: 'pdf', titulo: name, detalle: d.join(' · '), archivo: blob, nombreArchivo: name });
@@ -175,11 +180,12 @@ function save(bytes, name) {
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   logPdf(blob, name);
-  say(`Listo: “${name}” (${(blob.size / 1048576).toFixed(1)} MB).`);
+  if (unsafe) say('Se descargó, pero no pude borrar del archivo el texto viejo: quedó solo tapado. Si tapaste datos privados, revisá la conexión y descargalo de nuevo.', 1);
+  else say(`Listo: “${name}” (${blob.size < 1e6 ? Math.round(blob.size / 1024) + ' KB' : (blob.size / 1048576).toFixed(1) + ' MB'}).`);
 }
 async function run(fn) {
-  const bs = ['dl', 'dlSel', 'share'].map($); bs.forEach(b => b.disabled = true);
-  try { await fn(); } catch (e) { say(/WinAnsi|cannot encode/i.test(String(e && e.message)) ? 'Un texto tiene un símbolo que el PDF no acepta (por ejemplo un emoji). Cambialo y probá de nuevo.' : 'Algo falló al armar el PDF. Probá de nuevo.', 1); }
+  const bs = ['dl', 'dlSel', 'share', 'frGo'].map($); bs.forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { console.warn(e); say(/WinAnsi|cannot encode/i.test(String(e && e.message)) ? 'Un texto tiene un símbolo que el PDF no acepta (por ejemplo un emoji). Cambialo y probá de nuevo.' : 'Algo falló al armar el PDF. Probá de nuevo.', 1); }
   bs.forEach(b => b.disabled = false); $('dlSel').disabled = !pages.some(p => p.sel);
 }
 $('dl').onclick = () => run(async () => save(await build(pages), fileName()));
@@ -192,60 +198,15 @@ $('share').onclick = () => run(async () => {
   save(bytes, name); say(`Se descargó “${name}”. En WhatsApp tocá el clip › Documento y elegilo.`);
 });
 
-/* ---------- Editor de texto y firma ---------- */
-let ed = null; // {p, vp, scale, items:[{el,a}] , sel}
-async function openEditor(p, k) {
-  $('ed').hidden = false; $('edN').textContent = k + 1; $('layer').innerHTML = ''; $('edProps').hidden = true; $('delItem').disabled = true;
-  const W = Math.min(900, window.innerWidth - 40);
-  const { c, vp } = await renderPage(p, W);
-  const cv = $('edCv'); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
-  ed = { p, vp, scale: vp.scale, items: [], sel: null };
-  p.ann.forEach(a => addItem(Object.assign({}, a), true));
-}
-function addItem(a, existing) {
-  const el = document.createElement('div'); el.className = 'it'; el.tabIndex = 0;
-  const it = { el, a }; ed.items.push(it);
-  if (a.t === 'txt') { el.textContent = a.text; el.style.fontSize = a.size * ed.scale + 'px'; }
-  else { const im = new Image(); im.src = a.data; el.appendChild(im); el.style.width = a.w * ed.scale + 'px'; }
-  $('layer').appendChild(el);
-  if (existing) {
-    const [dx, dy] = ed.vp.convertToViewportPoint(a.x, a.y);
-    requestAnimationFrame(() => { el.style.left = dx - 2 + 'px'; el.style.top = dy - el.offsetHeight + 2 + 'px'; });
-  } else {
-    el.style.left = ed.vp.width * 0.3 + 'px'; el.style.top = ed.vp.height * 0.45 + 'px';
-  }
-  let sx, sy, ox, oy, moved;
-  el.addEventListener('pointerdown', e => { e.preventDefault(); pick(it); el.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; moved = true; });
-  el.addEventListener('pointermove', e => { if (!moved) return; el.style.left = ox + e.clientX - sx + 'px'; el.style.top = oy + e.clientY - sy + 'px'; });
-  el.addEventListener('pointerup', () => { moved = false; });
-  if (!existing) pick(it);
-  return it;
-}
-function pick(it) {
-  ed.sel = it; ed.items.forEach(x => x.el.classList.toggle('on', x === it)); $('delItem').disabled = !it;
-  $('edProps').hidden = !it;
-  if (!it) return;
-  const txt = it.a.t === 'txt';
-  $('pTxt').parentElement.hidden = !txt; if (txt) $('pTxt').value = it.a.text;
-  const sz = $('pSize'); if (txt) { sz.min = 6; sz.max = 120; sz.value = it.a.size; } else { sz.min = 30; sz.max = 900; sz.value = it.a.w; }
-}
-$('pTxt').addEventListener('input', () => { const it = ed && ed.sel; if (it && it.a.t === 'txt') { it.a.text = $('pTxt').value; it.el.textContent = it.a.text; } });
-$('pSize').addEventListener('input', () => {
-  const it = ed && ed.sel; if (!it) return; const v = +$('pSize').value;
-  if (it.a.t === 'txt') { it.a.size = v; it.el.style.fontSize = v * ed.scale + 'px'; } else { it.a.w = v; it.el.style.width = v * ed.scale + 'px'; }
+/* ---------- Editor (assets/pdf-edit.js) ---------- */
+const PE = PdfEdit({ srcs, renderPage, total, say, onDone: async (p, quiet) => {
+  if (!quiet) { say('Aplicando los cambios…'); draw(); } try { await thumb(p); } catch (e) { console.warn(e); } if (!quiet) { draw(); say('Cambios guardados en la página. Cuando termines, descargá el PDF.'); }
+} });
+$('frGo').onclick = () => run(async () => {
+  const a = $('frA').value, b = $('frB').value; if (!a.trim()) { say('Escribí qué texto querés cambiar.', 1); return; }
+  const r = await PE.replaceAll(pages, a, b); draw();
+  say(r.n ? `Cambié “${a}” ${r.n} ${r.n === 1 ? 'vez' : 'veces'} en ${r.ps} página${r.ps === 1 ? '' : 's'}. Revisá las páginas antes de enviarlo.` + (r.img ? ` ${r.img} página${r.img === 1 ? ' es una imagen y no se revisó' : 's son imágenes y no se revisaron'}.` : '') : `No encontré “${a}”. Fijate mayúsculas y tildes, o si el texto está cortado entre dos renglones.` + (r.img ? ' Las páginas escaneadas se leen entrando a cada una.' : ''), !r.n);
 });
-$('addTxt').onclick = () => { const pw = ed.vp.width / ed.scale; addItem({ t: 'txt', text: 'Texto', size: Math.max(10, Math.min(60, Math.round(pw / 45))) }); $('pTxt').focus(); $('pTxt').select(); };
-$('delItem').onclick = () => { const it = ed.sel; if (!it) return; it.el.remove(); ed.items = ed.items.filter(x => x !== it); pick(null); };
-$('edCancel').onclick = () => { $('ed').hidden = true; ed = null; };
-$('edOk').onclick = () => {
-  const r = total(ed.p);
-  ed.p.ann = ed.items.filter(it => it.a.t !== 'txt' || it.a.text.trim()).map(it => {
-    const el = it.el, dx = el.offsetLeft + 2, dy = el.offsetTop + el.offsetHeight - 2 - (it.a.t === 'txt' ? el.offsetHeight * 0.2 : 0);
-    const [x, y] = ed.vp.convertToPdfPoint(dx, dy);
-    return Object.assign({}, it.a, { x, y, r });
-  });
-  $('ed').hidden = true; ed = null; draw(); say('Cambios guardados en la página. Se aplican al descargar.');
-};
 
 /* ---------- Firma ---------- */
 const sc = $('sigCv'), sx = sc.getContext('2d'); let drawing = false, inked = false;
@@ -274,7 +235,7 @@ $('sigOk').onclick = () => {
   if (!inked) return;
   const u = trimmed(); if (!u) return;
   try { if ($('sigKeep').checked) localStorage.setItem('asistia_firma', u); else localStorage.removeItem('asistia_firma'); } catch (e) {}
-  $('sig').hidden = true; addItem({ t: 'img', data: u, w: Math.round(ed.vp.width / ed.scale / 4) });
+  $('sig').hidden = true; PE.addImage(u, Math.round(PE.pageWidth() / 4));
 };
 draw();
 }
