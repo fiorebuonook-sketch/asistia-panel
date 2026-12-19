@@ -27,6 +27,11 @@
     const d = await db(); if (!d) return;
     await new Promise(r => { const t = d.transaction('ev', 'readwrite'); t.objectStore('ev').delete(id); t.oncomplete = r; t.onerror = r; });
   }
+  /* borra varios de una vez; devuelve true solo si se borraron de verdad */
+  async function delMany(ids) {
+    const d = await db(); if (!d) return false;
+    return new Promise(r => { const t = d.transaction('ev', 'readwrite'), s = t.objectStore('ev'); ids.forEach(id => s.delete(id)); t.oncomplete = () => r(true); t.onerror = t.onabort = () => r(false); });
+  }
   async function quitarArchivo(id) {
     const d = await db(); if (!d) return;
     const o = await new Promise(r => { const q = d.transaction('ev').objectStore('ev').get(id); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
@@ -44,7 +49,7 @@
       archivo: p.blob, nombreArchivo: (p.internal ? 'liquidacion-completa' : 'honorarios') + '.png'
     });
   }
-  window.AsistiaLog = { add, all, del, quitarArchivo, honorarios };
+  window.AsistiaLog = { add, all, del, delMany, quitarArchivo, honorarios };
 })();
 /* ACM vacío: se creó con «Nuevo» y no se le cargó nada. No se guarda ni se muestra. */
 window.acmVacio = function (x) {
