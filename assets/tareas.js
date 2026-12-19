@@ -53,7 +53,7 @@
     for (const t of l) if (t.estado !== 'hecha' && t.rec && !t.avisado && T.cuando(t) <= ahora) { t.avisado = 1; cambio = true; avisarTarea(t); }
     if (cambio) T.save(l);
   }
-  function contador() { const e = document.getElementById('menuTareas'); if (e) { const n = T.deHoy().length; e.textContent = n || ''; e.title = n ? n + ' para hoy' : ''; } }
+  function contador() { const n = T.deHoy().length; for (const e of document.querySelectorAll('#menuTareas,#tabTareas')) { e.textContent = n || ''; e.title = n ? n + ' para hoy' : ''; } }
   addEventListener('tareas', contador);
   document.addEventListener('DOMContentLoaded', contador);
   setInterval(() => { revisar(); contador(); }, 30000);
