@@ -1,82 +1,78 @@
 <main><section id="scan">
-  <h1>Escáner a PDF</h1><p class="lead">Sacale foto a escrituras, DNI o recibos y armá un PDF derecho, blanco y legible.</p>
-  <div class="sadd"><label class="cam"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Sacar foto<small>Usa la cámara</small><input id="scam" type="file" accept="image/*" capture="environment"></label>
-  <label class="gal" id="sdrop"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></i>Elegir de la galería<small>Una o varias fotos</small><input id="sgal" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple></label></div>
-  <p id="smsg" role="status"></p>
-  <div class="sopt">
-    <label class="w">NOMBRE DEL ARCHIVO<input id="sfname" placeholder="Ej: DNI Pérez" autocomplete="off"></label>
-    <label>MEJORA<select id="sallf"><option value="auto">Color mejorado</option><option value="doc">Blanco y negro</option><option value="gray">Grises</option><option value="orig">Original</option></select></label>
-    <label>HOJA<select id="ssize"><option value="a4">A4</option><option value="letter">Carta</option><option value="legal">Oficio</option><option value="fit">Ajustar a la foto</option></select></label>
-    <label class="w">PÁGINAS POR HOJA<select id="sper"><option value="1">1 por hoja</option><option value="2">2 por hoja (frente y dorso de DNI)</option></select></label>
+  <h1>Escáner a PDF</h1><p class="lead">Sacá la foto y listo: recorta, endereza y limpia solo. Si hay varios documentos en la misma foto, los separa.</p>
+  <div class="sadd">
+    <label class="cam"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Sacar foto<small>Usa la cámara</small><input id="scam" type="file" accept="image/*" capture="environment"></label>
+    <label class="gal" id="sdrop"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></i>Elegir fotos<small>Una o varias a la vez</small><input id="sgal" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple></label>
   </div>
+  <p id="smsg" role="status"></p>
   <div id="sgrid"></div>
-  <div id="sbar" hidden><button class="btn b2" id="smake" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar</button><button class="btn b1" id="ssend" style="grid-column:auto" disabled><svg class="wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</button></div>
+  <div id="sbar" hidden>
+    <input id="sfname" placeholder="Nombre del PDF (opcional)" aria-label="Nombre del PDF" autocomplete="off">
+    <div class="sbtns"><label class="btn mas">+ Foto<input id="scam2" type="file" accept="image/*" capture="environment"></label><button class="btn" type="button" id="smake" disabled>Descargar</button><button class="btn pri" type="button" id="ssend" disabled>WhatsApp</button></div>
+  </div>
+  <details class="sopt"><summary>Más opciones</summary><div>
+    <label>Tamaño de hoja<select id="ssize"><option value="auto">Automático (A4)</option><option value="letter">Carta</option><option value="legal">Oficio</option><option value="fit">Del tamaño del documento</option></select></label>
+    <label class="chk"><input type="checkbox" id="sjoin" checked> Poner frente y dorso del DNI en la misma hoja</label>
+  </div></details>
 </section></main>
-<div id="sview"><img id="sbig" alt="Vista ampliada"></div>
-<div id="sed" role="dialog" aria-label="Ajustar bordes"><p id="sedHint"></p><div id="sstage"><canvas id="sedc"></canvas><svg id="seds"></svg></div>
-  <div class="sedb"><button id="sedAuto">Detectar</button><button id="sedFull">Foto entera</button><button id="sedMore">+ Otro documento</button><button id="sedNo">Cancelar</button><button id="sedOk" class="ok">Listo</button></div></div>
+<div id="sed" role="dialog" aria-modal="true" aria-label="Corregir el recorte">
+  <div id="sedtop"><p id="sedHint"></p></div>
+  <div id="sstage"><canvas id="sedc"></canvas><svg id="seds"></svg><canvas id="slens" width="260" height="260" hidden></canvas></div>
+  <div id="sedbot"><div id="sedMode" aria-label="Aspecto"></div>
+  <div class="sedb"><button type="button" id="sedAdd">+ Agregar</button><button type="button" id="sedDel">Quitar</button><button type="button" id="sedFull">Foto entera</button><button type="button" id="sedNo">Cancelar</button><button type="button" id="sedOk" class="ok">Listo</button></div></div>
+</div>
 <style>
-:root{--g:#0a84ff;--gd:#0066d6;--g2:#0a84ff;--gold:#1d9e75;--gold2:#9fe1cb;--cream:#f4f6f5;--cream2:#e8f2ff;--ink:#1b1f1e;--mut:#5f6663}
-.wa{width:16px;height:16px;fill:currentColor;stroke:none}
-.btn{display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:13px;font:inherit;font-weight:700;font-size:14px;padding:13px 8px;text-decoration:none;cursor:pointer}
-.btn svg{width:17px;height:17px}
-.b1{grid-column:1/-1;background:var(--g);color:#fff;font-size:15px}
-.b2{background:var(--gold);color:var(--gd)}
-/* escaner */
-#scan{max-width:640px;margin:0 auto;padding:6px 16px 30px}
-#scan h2.ch{font-weight:600;font-size:26px;color:var(--g);margin:22px 2px 2px;display:block}
-#scan .sub{color:var(--mut);font-size:13.5px;margin:0 2px 14px}
-.sadd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sadd label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px;border-radius:18px;font-weight:700;font-size:14.5px;cursor:pointer;text-align:center;padding:12px}
-.sadd label small{font-weight:500;font-size:11.5px;opacity:.75}
-.sadd label i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
-.sadd label svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
-.sadd .cam{background:linear-gradient(160deg,var(--g2),var(--gd));color:var(--cream);box-shadow:0 10px 24px rgba(10,46,33,.25)}.sadd .cam i{background:var(--gold);color:var(--gd)}
-.sadd .gal{background:#fff;color:var(--g);border:1.5px dashed rgba(15,61,44,.3)}.sadd .gal i{background:var(--cream2);color:var(--g)}
-.sadd .gal.over{border-color:var(--gold);background:var(--cream2)}
-.sadd input{position:absolute;inset:0;opacity:0;cursor:pointer}
-#smsg{font-size:13px;color:var(--mut);margin:12px 2px;min-height:18px}#smsg.err{color:#a33}
-.sopt{background:#fff;border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(10,46,33,.05),0 8px 20px rgba(10,46,33,.07);display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.sopt label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;letter-spacing:1.2px;color:var(--gold)}
-.sopt label.w{grid-column:1/-1}
-.sopt select,.sopt input,.spg select{width:100%;border:1.5px solid transparent;background:var(--cream);border-radius:11px;padding:10px;font:inherit;font-size:14px;font-weight:500;letter-spacing:0;color:var(--g);outline:0;-webkit-appearance:none;appearance:none}
-.sopt select:focus,.sopt input:focus{border-color:var(--gold);background:#fff}
-#sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sempty{grid-column:1/-1;text-align:center;color:var(--mut);font-size:13px;padding:26px 16px;border:1.5px dashed rgba(15,61,44,.18);border-radius:18px}
-.spg{background:#fff;border-radius:16px;padding:8px;box-shadow:0 1px 2px rgba(10,46,33,.05),0 8px 20px rgba(10,46,33,.07);display:flex;flex-direction:column;gap:7px}
-.sth{border:0;padding:0;background:var(--cream2);border-radius:10px;overflow:hidden;aspect-ratio:3/4;display:grid;place-items:center}
-.sth img{max-width:100%;max-height:100%;display:block}
-.sn{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--gold)}
-.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.sic{border:0;background:var(--cream);color:var(--g);border-radius:9px;height:32px;display:grid;place-items:center}
-.sn .sic{width:28px;height:28px;background:none;color:#a33}
-.sic svg{width:17px;height:17px}.sic:disabled{opacity:.3}
-.spg select{padding:7px 8px;font-size:12px}
-#sbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:15;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding:8px;border-radius:18px;background:rgba(10,46,33,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(10,46,33,.35)}
-#sbar .btn{padding:13px 8px;font-size:14px}
-#sbar .btn:disabled{opacity:.5}
-
-#sview,#sed{position:fixed;inset:0;z-index:60;background:rgba(10,46,33,.94);display:none}
-#sview.on{display:grid;place-items:center;padding:18px}#sview img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-#sed.on{display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
-#sedHint{color:var(--cream);font-size:13.5px;text-align:center}
-#sstage{position:relative;touch-action:none}#sstage canvas,#sstage svg{position:absolute;inset:0;width:100%;height:100%}
-#seds circle{fill:var(--gold);stroke:#fff;stroke-width:3;cursor:grab}
-.sedb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.sedb button{border:1px solid rgba(226,207,159,.4);background:none;color:var(--cream);font:inherit;font-weight:600;font-size:13px;padding:9px 13px;border-radius:999px}
-.sedb .ok{background:var(--gold);color:var(--gd);border-color:var(--gold)}
-
-#scan{max-width:760px;padding:clamp(24px,4vw,44px) 16px 40px}
+#scan{max-width:820px;margin:0 auto;padding:clamp(24px,4vw,44px) 16px 40px}
 #scan .lead{margin-bottom:22px}
-.sadd .cam{background:var(--g)!important;box-shadow:none!important}
-.sadd .cam i{background:#fff!important;color:var(--g)!important}
-.sopt,.spg{box-shadow:none!important;border:1px solid #ececec}
-.sopt label{color:#0a84ff}
-#sbar{background:rgba(255,255,255,.95)!important;border:1px solid #ececec;backdrop-filter:blur(6px)}
-.b2{background:#e8f2ff!important;color:#0066d6!important}
-#sgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))!important}
-
+.sadd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sadd label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:122px;border-radius:18px;font-weight:700;font-size:15px;cursor:pointer;text-align:center;padding:12px}
+.sadd small{font-weight:500;font-size:12px;opacity:.8}
+.sadd i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.sadd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.sadd input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.sadd label:focus-within{outline:3px solid #9fceff;outline-offset:2px}
+.sadd .cam{background:#0a72e0;color:#fff}.sadd .cam i{background:#fff;color:#0a72e0}
+.sadd .gal{background:#fff;color:#0a5fbd;border:1.5px dashed #b9c6d6}.sadd .gal i{background:#e8f2ff}
+.sadd .gal.over{border-color:#0a84ff;background:#e8f2ff}
+#smsg{font-size:14px;color:#5f6663;margin:14px 2px;min-height:20px}#smsg.err{color:#a33}
+#scan.busy #smsg{color:#0a5fbd;font-weight:600}
+#sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+#scan.busy #sgrid{opacity:.75}
+.sempty{grid-column:1/-1;text-align:center;color:#5f6663;font-size:14px;padding:30px 16px;border:1.5px dashed #d5dadd;border-radius:18px}
+.spg{background:#fff;border-radius:16px;padding:8px;border:1px solid #ececec;display:flex;flex-direction:column;gap:7px}
+.sth{border:0;padding:6px;background:#eef1f3;border-radius:10px;overflow:hidden;aspect-ratio:3/4;display:grid;place-items:center;cursor:pointer;width:100%}
+.sth img{max-width:100%;max-height:100%;display:block;box-shadow:0 1px 5px rgba(0,0,0,.2);min-height:0}
+.sn{display:flex;align-items:center;gap:8px;font-size:13px;padding-left:4px}.sn small{color:#5f6663;margin-right:auto;font-size:12px}
+.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sic{border:0;background:#f4f6f5;color:#0a5fbd;border-radius:9px;height:36px;display:grid;place-items:center;cursor:pointer;min-width:34px}
+.sic.del{background:none;color:#a33}.sic svg{width:18px;height:18px}.sic:disabled{opacity:.3}
+#sbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:15;margin-top:16px;padding:10px;border-radius:18px;background:#fff;border:1px solid #e2e6e8;box-shadow:0 8px 26px rgba(20,40,60,.14);display:flex;flex-wrap:wrap;gap:8px}
+#sbar[hidden]{display:none}
+#sbar>input{flex:1 1 200px;min-width:0;border:1.5px solid #e2e6e8;border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+.sbtns{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;flex:2 1 300px}
+#sbar .btn{display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:14.5px;padding:12px 14px;cursor:pointer;background:#e8f2ff;color:#0a5fbd;min-height:46px}
+#sbar .btn.pri{background:#0a72e0;color:#fff}#sbar .btn:disabled{opacity:.5}
+#sbar .mas{position:relative;background:#f4f6f5;white-space:nowrap}#sbar .mas input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.sopt{margin-top:16px;font-size:14px}.sopt summary{cursor:pointer;color:#5f6663;padding:8px 2px}
+.sopt>div{background:#fff;border:1px solid #ececec;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.sopt label{display:flex;flex-direction:column;gap:6px;font-weight:600}.sopt .chk{flex-direction:row;align-items:center;font-weight:500}
+.sopt select{border:1.5px solid #e2e6e8;background:#fff;border-radius:11px;padding:10px;font:inherit}
+#sed{position:fixed;inset:0;z-index:60;background:#14181c;display:none}
+#sed.on{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px)}
+#sedHint{color:#fff;font-size:14.5px;text-align:center;margin:0}
+#sstage{position:relative;touch-action:none;flex:none}#sedc,#seds{position:absolute;inset:0;width:100%;height:100%}#seds{overflow:visible;touch-action:none}
+#seds polygon{fill:rgba(10,132,255,.1);stroke:#7fbcff;stroke-width:2;cursor:pointer}#seds polygon.on{fill:rgba(10,132,255,.2);stroke:#0a84ff;stroke-width:3}
+#seds .h{fill:#0a84ff;stroke:#fff;stroke-width:3}#seds .t{fill:transparent;cursor:grab}
+#seds .num circle{fill:#14181c;opacity:.75}#seds .num.on circle{fill:#0a72e0;opacity:1}#seds .num text{fill:#fff;font:700 14px Arial;text-anchor:middle}
+#slens{position:absolute;top:8px;width:130px;height:130px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none}#slens[hidden]{display:none}
+#sedbot{display:flex;flex-direction:column;gap:10px;align-items:center}
+#sedMode,.sedb{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+#sed button{border:1px solid #56606a;background:none;color:#fff;font:inherit;font-weight:600;font-size:13.5px;padding:10px 14px;border-radius:999px;cursor:pointer}
+#sedMode button{border-color:transparent;color:#c9d2da;padding:7px 12px}#sed #sedMode button.on{background:#fff;color:#14181c}
+#sed button.ok{background:#0a72e0;border-color:#0a72e0}#sed button:disabled{opacity:.35}
+@media(max-width:560px){#sbar>input{flex-basis:100%}.sbtns{flex-basis:100%}}
 </style>
+<script src="assets/scan-core.js?v={{V}}"></script>
 <script src="assets/scan.js?v={{V}}"></script>
 </body>
 </html>
