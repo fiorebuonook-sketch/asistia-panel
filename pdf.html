@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612151155">
-<script src="assets/historial.js?v=202612151155"></script>
-<script src="assets/motion.js?v=202612151155" defer></script>
-<script src="assets/tareas.js?v=202612151155"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612182302">
+<script src="assets/historial.js?v=202612182302"></script>
+<script src="assets/motion.js?v=202612182302" defer></script>
+<script src="assets/tareas.js?v=202612182302"></script>
 
 </head>
 <body>
@@ -43,7 +43,7 @@
 </aside>
 <main class="wrap">
   <h1>Herramientas PDF</h1>
-  <p class="lead">Juntá PDF y fotos, ordená las páginas, rotalas, sacá las que sobran, agregá texto o tu firma y descargalo. Todo pasa en tu navegador: los documentos no se suben a ningún lado.</p>
+  <p class="lead">Cambiá textos que ya están escritos, agregá firma o imágenes, tapá datos, juntá archivos y ordená las páginas. Todo pasa en tu navegador: los documentos no se suben a ningún lado.</p>
 
   <label class="drop" id="drop">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -62,6 +62,9 @@
     </div>
   </div>
 
+  <details class="fr" id="fr"><summary>Cambiar un texto en todo el documento</summary>
+    <div><label class="fn">Donde dice<input id="frA" autocomplete="off" placeholder="Juan Pérez"></label><label class="fn">Poner<input id="frB" autocomplete="off" placeholder="María Gómez"></label><button class="btn pri" id="frGo" type="button">Cambiar todo</button></div></details>
+  <p class="hint" id="gh">Tocá una página para editarla.</p>
   <div id="grid" class="grid" aria-live="polite"></div>
 </main>
 
@@ -74,21 +77,22 @@
   </div>
 </div>
 
-<div class="ov" id="ed" role="dialog" aria-modal="true" aria-label="Agregar texto o firma" hidden>
+<div class="ov edx" id="ed" role="dialog" aria-modal="true" aria-label="Editar página" hidden>
   <div class="edtop">
-    <b>Texto y firma · página <span id="edN"></span></b>
-    <div class="edb">
-      <button class="btn" id="addTxt" type="button">+ Texto</button>
-      <button class="btn" id="addSig" type="button">+ Firma</button>
-      <button class="btn" id="delItem" type="button" disabled>Borrar elegido</button>
-      <button class="btn" id="edCancel" type="button">Cancelar</button>
-      <button class="btn pri" id="edOk" type="button">Listo</button>
+    <div class="edh"><b>Página <span id="edN"></span></b><button class="tl" id="edUndo" type="button" disabled aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3"/></svg><span>Deshacer</span></button><button class="tl" id="edRedo" type="button" disabled aria-label="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 000 12h3"/></svg><span>Rehacer</span></button><span class="sp"></span><button class="btn" id="edCancel" type="button">Cancelar</button><button class="btn pri" id="edOk" type="button">Listo</button></div>
+    <div class="tools" role="toolbar" aria-label="Herramientas">
+      <button class="tl" data-tool="txt" type="button">+ Texto</button><button class="tl" id="addSig" type="button">Firma</button><label class="tl">Imagen<input id="edImg" type="file" accept="image/*" class="sr"></label>
+      <button class="tl" data-tool="hl" type="button">Resaltar</button><button class="tl" data-tool="era" type="button">Borrar zona</button><button class="tl" data-tool="cov" type="button">Tapar dato</button><button class="tl" data-tool="box" type="button">Recuadro</button><button class="tl" data-tool="lin" type="button">Línea</button><button class="tl" data-tool="ok" type="button" aria-label="Tilde">✓</button><button class="tl" data-tool="no" type="button" aria-label="Cruz">✕</button>
     </div>
     <div class="edp" id="edProps" hidden>
-      <label>Texto<input id="pTxt" autocomplete="off"></label>
-      <label>Tamaño<input id="pSize" type="range" min="6" max="48" step="1"></label>
+      <label class="ptx"><span class="sr">Letra</span><select id="pFont"></select></label>
+      <span class="ptx sz"><button class="tl" id="pLess" type="button" aria-label="Achicar letra">−</button><input id="pSize" inputmode="decimal" aria-label="Tamaño de letra"><button class="tl" id="pMore" type="button" aria-label="Agrandar letra">+</button></span>
+      <button class="tl ptx" id="pB" type="button" aria-label="Negrita"><b>N</b></button><button class="tl ptx" id="pI" type="button" aria-label="Cursiva"><i>C</i></button>
+      <label class="pc"><span class="sr">Color</span><input id="pCol" type="color"></label>
+      <span class="ptx al"><button class="tl" data-al="0" type="button" aria-label="A la izquierda"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h9M4 18h13"/></svg></button><button class="tl" data-al="1" type="button" aria-label="Centrado"><svg viewBox="0 0 24 24"><path d="M4 6h16M7.500 12h9M5.500 18h13"/></svg></button><button class="tl" data-al="2" type="button" aria-label="A la derecha"><svg viewBox="0 0 24 24"><path d="M4 6h16M11 12h9M7 18h13"/></svg></button></span>
+      <button class="tl red" id="delItem" type="button">Borrar</button>
     </div>
-    <p class="hint">Arrastrá cada texto o firma a su lugar. Tocalo para elegirlo y cambiarle el tamaño.</p>
+    <p class="hint"><span id="edMsg" role="status"></span> <button class="tl" id="edOcr" type="button" hidden>Leer el texto</button></p>
   </div>
   <div class="edwrap"><div class="stage" id="stage"><canvas id="edCv"></canvas><div id="layer"></div></div></div>
 </div>
@@ -138,24 +142,43 @@
 .cnt{color:var(--mute);font-size:14px;font-weight:600}
 .dk{display:flex;flex-wrap:wrap;gap:10px}
 .ov{position:fixed;inset:0;z-index:60;background:rgba(10,24,20,.86);display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px;overflow:auto}
-.edtop{width:min(1000px,100%);background:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:10px}
-.edb{display:flex;flex-wrap:wrap;gap:8px}
-.edp{display:flex;flex-wrap:wrap;gap:12px}.edp label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--g)}
-.edp input[type=text],#pTxt{min-height:42px;border:1px solid #e1e4e2;border-radius:10px;padding:0 10px;font-size:16px;min-width:240px}
-.hint{margin:0;color:var(--mute);font-size:13px}
-.edwrap{max-width:100%}
-.stage{position:relative;box-shadow:0 20px 50px rgba(0,0,0,.35);touch-action:none}
-.stage canvas{display:block;max-width:100%}
-#layer{position:absolute;inset:0}
-.it{position:absolute;cursor:move;border:1.5px dashed transparent;padding:2px;line-height:1.05;white-space:pre;color:#111;font-family:Helvetica,Arial,sans-serif;user-select:none;touch-action:none}
-.it.on{border-color:#1d9e75;background:rgba(29,158,117,.08)}
-.it img{display:block;width:100%;pointer-events:none}
+.ov[hidden]{display:none}
+.edx{padding:0 0 30px;background:#3b4248;justify-content:flex-start;gap:16px}
+.edtop{position:sticky;top:0;z-index:5;width:100%;background:#fff;padding:10px max(14px,calc((100vw - 1010px)/2));display:grid;gap:8px;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.edh,.tools,.edp{display:flex;gap:6px;align-items:center}.edh .sp{flex:1}.edh b{margin-right:8px;font-size:16px;white-space:nowrap}
+.tools{overflow-x:auto;scrollbar-width:none;padding-bottom:1px}.edp{flex-wrap:wrap}.edp.off{visibility:hidden}
+.tl{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:38px;padding:0 12px;border:1px solid #dfe4e7;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;position:relative;white-space:nowrap}
+.tl:hover{background:#f2f7fc}.tl.on{background:#0a72e0;border-color:#0a72e0;color:#fff}.tl:disabled{opacity:.4;cursor:default}.tl.red{color:#a32d2d}
+.tl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.tl input.sr{position:absolute;inset:0;opacity:0;width:100%;height:100%;clip:auto;cursor:pointer}
+.edp [hidden],.hint [hidden]{display:none!important}
+.edp select,.edp input:not([type=color]){height:38px;border:1px solid #dfe4e7;border-radius:10px;background:#fff;padding:0 8px;font:inherit;font-size:15px;color:var(--ink)}
+.sz,.al{display:inline-flex;gap:3px}.sz input{width:56px;text-align:center}.sz .tl,.al .tl{padding:0 8px}
+.pc input{width:42px;height:38px;border:1px solid #dfe4e7;border-radius:10px;background:#fff;padding:4px;cursor:pointer}
+.edp .sr,.tl .sr{font-size:0}
+.hint{margin:0;color:var(--mute);font-size:14px}.edtop .hint{min-height:22px}.edtop .hint .tl{margin-left:6px;background:#0a72e0;color:#fff;border-color:#0a72e0}
+#gh{margin:0 2px 12px}#tb[hidden]~#gh,#tb[hidden]~#fr{display:none}
+.fr{margin:0 0 14px;font-size:14px}.fr summary{cursor:pointer;color:#0a5fbd;font-weight:600;padding:6px 2px}.fr>div{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding-top:8px}
+.edwrap{max-width:100%;padding:0 14px}
+.edh .tl svg{width:17px;height:17px;margin-right:6px}
+@media(max-width:700px){.edh b,.edh .tl span{display:none}.edh .tl svg{margin:0}.edp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.edp>*{flex:none}.edp select{width:112px}.edwrap{width:100%;overflow-x:auto;padding:0 0 10px}.edx{align-items:stretch}.edtop .hint{font-size:13px;line-height:1.35}}
+.stage{position:relative;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#fff;overflow:hidden}
+.stage canvas{display:block}
+#layer{position:absolute;inset:0}.stage.tool,.stage.tool *{cursor:crosshair!important;touch-action:none}
+.sg{position:absolute;border-radius:2px;cursor:text}.sg:hover{background:rgba(10,132,255,.16);box-shadow:0 0 0 2px rgba(10,132,255,.5)}.stage.tool .sg{pointer-events:none}
+.pt{position:absolute;pointer-events:none}
+.it{position:absolute;white-space:pre;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.it.on{outline:2px solid #0a84ff;outline-offset:2px}.it.ed{cursor:text;user-select:text;-webkit-user-select:text;outline:2px solid #0a84ff;outline-offset:2px;min-width:8px;touch-action:auto}
+.it img,.it svg{display:block;width:100%;height:100%;pointer-events:none;overflow:visible}.it.hl{mix-blend-mode:multiply}.it.lin{min-height:8px}
+.rz{position:absolute;right:-9px;bottom:-9px;width:18px;height:18px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);cursor:nwse-resize;touch-action:none}
+#ghost{position:absolute;border:2px dashed #0a84ff;background:rgba(10,132,255,.15);pointer-events:none}
 .sigbox{margin:auto;width:min(760px,100%);background:#fff;border-radius:16px;padding:16px;display:grid;gap:12px}
 #sigCv{width:100%;aspect-ratio:900/320;border:1.5px dashed #cfd8d4;border-radius:12px;touch-action:none;background:#fff}
 .keep{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="assets/pdf.js?v=202612151155"></script>
+<script src="assets/pdf-edit.js?v=202612182302"></script>
+<script src="assets/pdf.js?v=202612182302"></script>
 </body>
 </html>
