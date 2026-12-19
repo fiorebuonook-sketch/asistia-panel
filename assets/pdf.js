@@ -202,9 +202,10 @@ $('share').onclick = () => run(async () => {
 const PE = PdfEdit({ srcs, renderPage, total, say, onDone: async (p, quiet) => {
   if (!quiet) { say('Aplicando los cambios…'); draw(); } try { await thumb(p); } catch (e) { console.warn(e); } if (!quiet) { draw(); say('Cambios guardados en la página. Cuando termines, descargá el PDF.'); }
 } });
+document.addEventListener('click', e => { if ($('fr').open && !$('fr').contains(e.target)) $('fr').open = false; });
 $('frGo').onclick = () => run(async () => {
-  const a = $('frA').value, b = $('frB').value; if (!a.trim()) { say('Escribí qué texto querés cambiar.', 1); return; }
-  const r = await PE.replaceAll(pages, a, b); draw();
+  const a = $('frA').value, b = $('frB').value; if (!a.trim()) { $('frA').focus(); return; }
+  const r = await PE.replaceAll(pages, a, b); draw(); $('fr').open = false;
   say(r.n ? `Cambié “${a}” ${r.n} ${r.n === 1 ? 'vez' : 'veces'} en ${r.ps} página${r.ps === 1 ? '' : 's'}. Revisá las páginas antes de enviarlo.` + (r.img ? ` ${r.img} página${r.img === 1 ? ' es una imagen y no se revisó' : 's son imágenes y no se revisaron'}.` : '') : `No encontré “${a}”. Fijate mayúsculas y tildes, o si el texto está cortado entre dos renglones.` + (r.img ? ' Las páginas escaneadas se leen entrando a cada una.' : ''), !r.n);
 });
 
