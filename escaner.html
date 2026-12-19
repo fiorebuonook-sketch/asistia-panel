@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612182313">
-<script src="assets/historial.js?v=202612182313"></script>
-<script src="assets/motion.js?v=202612182313" defer></script>
-<script src="assets/tareas.js?v=202612182313"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612182321">
+<script src="assets/historial.js?v=202612182321"></script>
+<script src="assets/motion.js?v=202612182321" defer></script>
+<script src="assets/tareas.js?v=202612182321"></script>
 
 </head>
 <body>
@@ -41,6 +41,25 @@
   </div>
   <div class="side-me"><span class="me" aria-hidden="true">FB</span><div><b>Fiorella Buono</b><small>Asistia</small></div></div>
 </aside>
+<nav class="bnav" aria-label="Menú">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></a>
+  <a href="tareas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8.5l1.5 1.5L12 7.5M8 14.5l1.5 1.5 2.5-2.5M14 9h2.5M14 15h2.5"/></svg><span>Tareas</span><em class="mcnt" id="tabTareas"></em></a>
+  <a href="acm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ACM</span></a>
+  <a href="escaner.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span>Escáner</span></a>
+  <button type="button" class="bmas sin-onda" id="masB" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Más</span></button>
+</nav>
+<dialog class="hoja" id="masD" aria-label="Más secciones">
+  <div class="hj"><a href="ficha.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/><rect x="9" y="8.5" width="6" height="4" rx=".8"/></svg><span>Fichas</span></a><a href="revision.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h9l9 9-5 5-9-9V3"/><circle cx="7.5" cy="7.5" r="1.3"/><path d="M14 6l2-2M17 9l2-2"/></svg><span>Baja de precio</span></a><a href="honorarios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Honorarios</span></a><a href="pdf.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>PDF</span></a><a href="historial.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historial</span></a></div>
+  <p class="side-t">Agentes</p>
+  <div class="ha">
+    <a href="acm.html#lorena"><i style="background:#eaf3de;color:#27500a">L</i>Lorena</a>
+    <a href="acm.html#moni"><i style="background:#fbeaf0;color:#72243e">M</i>Moni</a>
+    <a href="honorarios/patricia.html#hf-7q2k"><i style="background:#e6f1fb;color:#0c447c">P</i>Patricia</a>
+    <a href="acm.html#romina"><i style="background:#e7ecf6;color:#003979">R</i>Romina</a>
+  </div>
+  <button class="btn" type="button" id="masX">Cerrar</button>
+</dialog>
+<script>{const d=document.getElementById('masD');document.getElementById('masB').onclick=()=>d.showModal();document.getElementById('masX').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d||e.target.closest('a'))d.close()});}</script>
 <main><section id="scan">
   <h1>Escáner a PDF</h1><p class="lead">Sacá la foto y listo: recorta, endereza y limpia solo. Si hay varios documentos en la misma foto, los separa.</p>
   <div class="sadd">
@@ -65,8 +84,8 @@
   <div class="sedb"><button type="button" id="sedAdd">+ Agregar</button><button type="button" id="sedDel">Quitar</button><button type="button" id="sedFull">Foto entera</button><button type="button" id="sedNo">Cancelar</button><button type="button" id="sedOk" class="ok">Listo</button></div></div>
 </div>
 <style>
-#scan{max-width:820px;margin:0 auto;padding:clamp(24px,4vw,44px) 16px 40px}
-#scan .lead{margin-bottom:22px}
+#scan{max-width:820px;margin:0 auto;padding:clamp(20px,2.4vw,32px) 16px 40px}
+#scan .lead{margin-bottom:18px}
 .sadd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sadd label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:122px;border-radius:18px;font-weight:700;font-size:15px;cursor:pointer;text-align:center;padding:12px}
 .sadd small{font-weight:500;font-size:12px;opacity:.8}
@@ -89,7 +108,7 @@
 .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .sic{border:0;background:#f4f6f5;color:#0a5fbd;border-radius:9px;height:36px;display:grid;place-items:center;cursor:pointer;min-width:34px}
 .sic.del{background:none;color:#a33}.sic svg{width:18px;height:18px}.sic:disabled{opacity:.3}
-#sbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:15;margin-top:16px;padding:10px;border-radius:18px;background:#fff;border:1px solid #e2e6e8;box-shadow:0 8px 26px rgba(20,40,60,.14);display:flex;flex-wrap:wrap;gap:8px}
+#sbar{position:sticky;bottom:calc(var(--tab) + 10px);z-index:15;margin-top:16px;padding:10px;border-radius:18px;background:#fff;border:1px solid #e2e6e8;box-shadow:0 8px 26px rgba(20,40,60,.14);display:flex;flex-wrap:wrap;gap:8px}
 #sbar[hidden]{display:none}
 #sbar>input{flex:1 1 200px;min-width:0;border:1.5px solid #e2e6e8;border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
 .sbtns{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;flex:2 1 300px}
@@ -113,9 +132,13 @@
 #sed button{border:1px solid #56606a;background:none;color:#fff;font:inherit;font-weight:600;font-size:13.5px;padding:10px 14px;border-radius:999px;cursor:pointer}
 #sedMode button{border-color:transparent;color:#c9d2da;padding:7px 12px}#sed #sedMode button.on{background:#fff;color:#14181c}
 #sed button.ok{background:#0a72e0;border-color:#0a72e0}#sed button:disabled{opacity:.35}
+#scan:has(#sbar:not([hidden])) .lead,#scan:has(#sbar:not([hidden])) .sadd small{display:none}
+#scan:has(#sbar:not([hidden])) .sadd{margin-top:12px}
+#scan:has(#sbar:not([hidden])) .sadd label{flex-direction:row;min-height:52px;padding:6px 10px;border-radius:14px}
+#scan:has(#sbar:not([hidden])) .sadd i{width:34px;height:34px;border-radius:10px}#scan:has(#sbar:not([hidden])) #smsg{margin:8px 2px}
 @media(max-width:560px){#sbar>input{flex-basis:100%}.sbtns{flex-basis:100%}}
 </style>
-<script src="assets/scan-core.js?v=202612182313"></script>
-<script src="assets/scan.js?v=202612182313"></script>
+<script src="assets/scan-core.js?v=202612182321"></script>
+<script src="assets/scan.js?v=202612182321"></script>
 </body>
 </html>

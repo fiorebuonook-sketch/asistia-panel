@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612182313">
-<script src="assets/historial.js?v=202612182313"></script>
-<script src="assets/motion.js?v=202612182313" defer></script>
-<script src="assets/tareas.js?v=202612182313"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612182321">
+<script src="assets/historial.js?v=202612182321"></script>
+<script src="assets/motion.js?v=202612182321" defer></script>
+<script src="assets/tareas.js?v=202612182321"></script>
 
 </head>
 <body>
@@ -41,6 +41,25 @@
   </div>
   <div class="side-me"><span class="me" aria-hidden="true">FB</span><div><b>Fiorella Buono</b><small>Asistia</small></div></div>
 </aside>
+<nav class="bnav" aria-label="Menú">
+  <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></a>
+  <a href="tareas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8.5l1.5 1.5L12 7.5M8 14.5l1.5 1.5 2.5-2.5M14 9h2.5M14 15h2.5"/></svg><span>Tareas</span><em class="mcnt" id="tabTareas"></em></a>
+  <a href="acm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ACM</span></a>
+  <a href="escaner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span>Escáner</span></a>
+  <button type="button" class="bmas sin-onda" id="masB" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Más</span></button>
+</nav>
+<dialog class="hoja" id="masD" aria-label="Más secciones">
+  <div class="hj"><a href="ficha.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/><rect x="9" y="8.5" width="6" height="4" rx=".8"/></svg><span>Fichas</span></a><a href="revision.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h9l9 9-5 5-9-9V3"/><circle cx="7.5" cy="7.5" r="1.3"/><path d="M14 6l2-2M17 9l2-2"/></svg><span>Baja de precio</span></a><a href="honorarios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Honorarios</span></a><a href="pdf.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>PDF</span></a><a href="historial.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historial</span></a></div>
+  <p class="side-t">Agentes</p>
+  <div class="ha">
+    <a href="acm.html#lorena"><i style="background:#eaf3de;color:#27500a">L</i>Lorena</a>
+    <a href="acm.html#moni"><i style="background:#fbeaf0;color:#72243e">M</i>Moni</a>
+    <a href="honorarios/patricia.html#hf-7q2k"><i style="background:#e6f1fb;color:#0c447c">P</i>Patricia</a>
+    <a href="acm.html#romina"><i style="background:#e7ecf6;color:#003979">R</i>Romina</a>
+  </div>
+  <button class="btn" type="button" id="masX">Cerrar</button>
+</dialog>
+<script>{const d=document.getElementById('masD');document.getElementById('masB').onclick=()=>d.showModal();document.getElementById('masX').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d||e.target.closest('a'))d.close()});}</script>
 <main class="wrap fx">
   <div class="fx-head">
     <div>
@@ -234,7 +253,7 @@
 .fx-ag{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .fx-ag b{grid-column:1/-1}
 .fx-pasos{list-style:none;margin:0 0 18px;padding:6px;display:flex;gap:6px;background:var(--soft);border-radius:999px;width:max-content;max-width:100%;overflow-x:auto}
-.fx-pasos li{display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
+.fx-pasos li{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
 .fx-pasos li:hover{color:var(--ink)}
 .fx-pasos li i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#e3e3e8;color:#555;transition:background .25s,transform .4s var(--rebote)}
 .fx-pasos li.on{background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.07)}
@@ -252,6 +271,7 @@
 .fx-geo summary{cursor:pointer;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .fx-geo[open] summary{margin-bottom:10px}
 .fx-sig{display:flex;justify-content:flex-end;padding-top:4px}
+@media(max-width:700px){.fx-head{flex-wrap:wrap;gap:12px;margin-bottom:16px}.fx-head .chip{display:none}.fx-head>div:first-child{flex:1 1 100%}.fx-pasos{width:100%;gap:2px;padding:4px;scrollbar-width:none}.fx-pasos li{padding:6px 10px 6px 6px;font-size:13px;gap:6px}.fx-pasos li:not(.on){font-size:0;gap:0;padding:6px}.fx-pasos li.on{flex:1}}
 @media(max-width:980px){.fx-grid{grid-template-columns:1fr}.fx-prev{position:static}.fx-form{grid-template-columns:1fr}.fx-row4{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- Documento (tamaño celular) ---------- */

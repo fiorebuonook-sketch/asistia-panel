@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612182313">
-<script src="assets/historial.js?v=202612182313"></script>
-<script src="assets/motion.js?v=202612182313" defer></script>
-<script src="assets/tareas.js?v=202612182313"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612182321">
+<script src="assets/historial.js?v=202612182321"></script>
+<script src="assets/motion.js?v=202612182321" defer></script>
+<script src="assets/tareas.js?v=202612182321"></script>
 
 </head>
 <body>
@@ -41,78 +41,81 @@
   </div>
   <div class="side-me"><span class="me" aria-hidden="true">FB</span><div><b>Fiorella Buono</b><small>Asistia</small></div></div>
 </aside>
+<nav class="bnav" aria-label="Menú">
+  <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Inicio</span></a>
+  <a href="tareas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8.5l1.5 1.5L12 7.5M8 14.5l1.5 1.5 2.5-2.5M14 9h2.5M14 15h2.5"/></svg><span>Tareas</span><em class="mcnt" id="tabTareas"></em></a>
+  <a href="acm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>ACM</span></a>
+  <a href="escaner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span>Escáner</span></a>
+  <button type="button" class="bmas sin-onda" id="masB" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Más</span></button>
+</nav>
+<dialog class="hoja" id="masD" aria-label="Más secciones">
+  <div class="hj"><a href="ficha.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/><rect x="9" y="8.5" width="6" height="4" rx=".8"/></svg><span>Fichas</span></a><a href="revision.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h9l9 9-5 5-9-9V3"/><circle cx="7.5" cy="7.5" r="1.3"/><path d="M14 6l2-2M17 9l2-2"/></svg><span>Baja de precio</span></a><a href="honorarios.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h4"/></svg><span>Honorarios</span></a><a href="pdf.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span>PDF</span></a><a href="historial.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Historial</span></a></div>
+  <p class="side-t">Agentes</p>
+  <div class="ha">
+    <a href="acm.html#lorena"><i style="background:#eaf3de;color:#27500a">L</i>Lorena</a>
+    <a href="acm.html#moni"><i style="background:#fbeaf0;color:#72243e">M</i>Moni</a>
+    <a href="honorarios/patricia.html#hf-7q2k"><i style="background:#e6f1fb;color:#0c447c">P</i>Patricia</a>
+    <a href="acm.html#romina"><i style="background:#e7ecf6;color:#003979">R</i>Romina</a>
+  </div>
+  <button class="btn" type="button" id="masX">Cerrar</button>
+</dialog>
+<script>{const d=document.getElementById('masD');document.getElementById('masB').onclick=()=>d.showModal();document.getElementById('masX').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d||e.target.closest('a'))d.close()});}</script>
 <main class="wrap dash">
   <div class="dh">
-    <p class="hoy" id="hoy">Hola</p>
+    <div><p class="hoy" id="hoy">Hola</p>
     <h1>Hola, Fiore</h1>
-    <p class="lead" id="lead">&nbsp;</p>
-  </div>
-
-  <section class="acc" aria-label="Accesos rápidos">
-    <details class="nuevo">
-      <summary class="ac pri"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>Nuevo ACM</b><small>Para Lorena, Moni o Romina</small></summary>
+    <p class="lead" id="lead">&nbsp;</p></div>
+    <div class="dha"><details class="nuevo"><summary class="btn pri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo ACM</summary>
       <div class="pop">
         <a href="acm/lorena.html#nuevo"><i style="background:#eaf3de;color:#27500a">L</i>Para Lorena</a>
         <a href="acm/moni.html#nuevo"><i style="background:#fbeaf0;color:#72243e">M</i>Para Moni</a>
         <a href="acm/romina.html#nuevo"><i style="background:#e7ecf6;color:#003979">R</i>Para Romina</a>
       </div>
-    </details>
-    <a class="ac" href="ficha.html"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M9 6h6M9 15h6M9 18h4"/></svg></span><b>Nueva ficha</b><small>Pegá los links de los avisos</small></a>
-    <a class="ac" href="revision.html"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 7h9l9 9-5 5-9-9V3"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></span><b>Baja de precio</b><small>Informe para el propietario</small></a>
-    <a class="ac" href="honorarios.html"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2"/></svg></span><b>Honorarios</b><small>Calcular y armar el recibo</small></a>
-  </section>
+    </details><a class="btn" href="ficha.html">Nueva ficha</a></div>
+  </div>
 
+  <div class="cols">
   <section class="card box tbox" aria-labelledby="h-tar">
     <div class="bh"><h2 id="h-tar">Mis tareas</h2><a href="tareas.html">Ver todas</a></div>
     <form id="fTar" class="tadd" autocomplete="off"><label class="sr" for="tTx">Nueva tarea</label><input id="tTx" placeholder="Anotá algo que te pidieron y apretá Enter" maxlength="300"><button class="btn" type="submit">Agregar</button></form>
     <div id="tar" class="rows"></div>
   </section>
-
-  <div class="cols">
     <section class="card box" aria-labelledby="h-pend">
       <div class="bh"><h2 id="h-pend">Para terminar</h2><a href="acm.html">Ver ACM</a></div>
       <div id="pend" class="rows"><div class="vacio">Cargando…</div></div>
     </section>
+  </div>
+
+  <div class="cols">
     <section class="card box" aria-labelledby="h-mov">
       <div class="bh"><h2 id="h-mov">Últimos movimientos</h2><a href="historial.html">Ver historial</a></div>
       <div id="mov" class="rows"><div class="vacio">Cargando…</div></div>
     </section>
-  </div>
-
-  <section aria-labelledby="h-ag">
-    <h2 id="h-ag" class="sh">Mis agentes</h2>
+  <section class="card box" aria-labelledby="h-ag">
+    <div class="bh"><h2 id="h-ag">Mis agentes</h2></div>
     <div class="ags">
-      <div class="card ag"><i style="background:#eaf3de;color:#27500a">L</i><div><b>Lorena</b><span>Veltri Propiedades</span><p><a href="acm.html#lorena">Sus ACM</a><a href="acm/lorena.html#nuevo">Nuevo ACM</a></p></div><em class="cnt" id="cL"></em></div>
-      <div class="card ag"><i style="background:#fbeaf0;color:#72243e">M</i><div><b>Moni</b><span>Veltri Propiedades</span><p><a href="acm.html#moni">Sus ACM</a><a href="honorarios/moni.html#calculadora">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/misflyers/" target="_blank" rel="noopener">Su app</a></p></div><em class="cnt" id="cM"></em></div>
-      <div class="card ag"><i style="background:#e6f1fb;color:#0c447c">P</i><div><b>Patricia</b><span>RE/MAX Cuore</span><p><a href="honorarios/patricia.html#hf-7q2k">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/Mis-Flyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
-      <div class="card ag"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html#romina">Sus ACM</a><a href="acm/romina.html#nuevo">Nuevo ACM</a></p></div><em class="cnt" id="cR"></em></div>
+      <div class="ag"><i style="background:#eaf3de;color:#27500a">L</i><div><b>Lorena</b><span>Veltri Propiedades</span><p><a href="acm.html#lorena">Sus ACM</a><a href="acm/lorena.html#nuevo">Nuevo ACM</a></p></div><em class="cnt" id="cL"></em></div>
+      <div class="ag"><i style="background:#fbeaf0;color:#72243e">M</i><div><b>Moni</b><span>Veltri Propiedades</span><p><a href="acm.html#moni">Sus ACM</a><a href="honorarios/moni.html#calculadora">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/misflyers/" target="_blank" rel="noopener">Su app</a></p></div><em class="cnt" id="cM"></em></div>
+      <div class="ag"><i style="background:#e6f1fb;color:#0c447c">P</i><div><b>Patricia</b><span>RE/MAX Cuore</span><p><a href="honorarios/patricia.html#hf-7q2k">Honorarios</a><a href="https://fiorebuonook-sketch.github.io/Mis-Flyers/" target="_blank" rel="noopener">Su app</a></p></div></div>
+      <div class="ag"><i style="background:#e7ecf6;color:#012169">R</i><div><b>Romina</b><span>Coldwell Banker Seniority</span><p><a href="acm.html#romina">Sus ACM</a><a href="acm/romina.html#nuevo">Nuevo ACM</a></p></div><em class="cnt" id="cR"></em></div>
     </div>
   </section>
+  </div>
 </main>
 <style>
-.dash{display:flex;flex-direction:column;gap:28px}
+.dash{display:flex;flex-direction:column;gap:18px}
+.dh{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;position:relative;z-index:5}.dh>div:first-child{flex:1 1 320px}.dha{display:flex;gap:8px}
 .dh h1{margin:0}
 .hoy{margin:0 0 6px;font-size:14px;font-weight:500;color:var(--mute)}
 .hoy::first-letter{text-transform:uppercase}
-.lead{margin:8px 0 0;font-size:16px;color:var(--mute)}.lead b{color:var(--ink);font-weight:600}
-.acc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
-.ac{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:20px;background:var(--soft);color:var(--ink);text-decoration:none;cursor:pointer;height:100%;box-sizing:border-box;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s}
-.ac:hover{transform:translateY(-5px);background:#fff;box-shadow:var(--sh2)}
-.ac:active{transform:translateY(-2px) scale(.98)}
-.ac .ai{width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;margin-bottom:12px;transition:transform .4s var(--rebote)}
-.ac:hover .ai{transform:scale(1.08) rotate(-6deg)}
-.ac .ai svg{width:20px;height:20px}
-.ac b{font-size:17px;font-weight:600}.ac small{font-size:13px;color:var(--mute)}
-.ac.pri{background:var(--acc,#0a84ff);color:#fff;box-shadow:0 12px 28px rgba(10,132,255,.28)}
-.ac.pri:hover{background:#0077ed}
-.ac.pri .ai{background:rgba(255,255,255,.2)}.ac.pri small{color:rgba(255,255,255,.82)}
+.lead{margin:6px 0 0;font-size:15px;color:var(--mute)}.lead b{color:var(--ink);font-weight:600}
 .nuevo{position:relative}
 .nuevo summary{list-style:none}.nuevo summary::-webkit-details-marker{display:none}
 .pg{width:120px;flex:none;font-size:12px;color:var(--mute);font-weight:500}
 .pg i{display:block;height:7px;border-radius:9px;background:#e8e8ed;margin-top:5px;overflow:hidden}
 .pg i u{display:block;height:100%;background:#30c552;border-radius:9px;text-decoration:none}
-.sg{flex:none;font-size:13px;font-weight:600;color:#fff;background:var(--acc,#0a84ff);padding:7px 16px;border-radius:999px}
-.r:hover .sg{background:#0077ed}
+.sg{flex:none;font-size:13px;font-weight:600;color:#fff;background:var(--g);padding:7px 16px;border-radius:999px}
+.r:hover .sg{background:var(--gd)}
 .ag>div{flex:1;min-width:0}.ag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tadd{display:flex;gap:8px;padding:2px 22px 10px}
 .tadd input{flex:1;min-width:0;font:inherit;font-size:15px;padding:0 14px;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);outline:0;transition:border-color .2s,background .2s}
@@ -129,7 +132,7 @@
 .tk1 small.p{background:#fff4df;color:#8a5a00}
 .cnt{flex:none;margin-left:auto;text-align:right;font-style:normal;font-size:12px;color:var(--mute);line-height:1.2}
 .cnt b{display:block;font-size:22px;color:var(--ink)}
-.pop{position:absolute;left:0;top:calc(100% + 8px);z-index:10;min-width:200px;background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.14);padding:6px;transform-origin:top right;animation:popa .3s var(--rebote)}
+.pop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;min-width:200px;background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.14);padding:6px;transform-origin:top right;animation:popa .3s var(--rebote)}
 @keyframes popa{from{opacity:0;transform:scale(.92) translateY(-4px)}to{opacity:1;transform:none}}
 .pop a{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:11px;text-decoration:none;color:var(--ink);font-weight:500;font-size:14.5px;transition:background .15s}
 .pop a:hover{background:var(--soft)}
@@ -161,14 +164,16 @@
 .pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .vacio{padding:22px 14px;color:var(--mute);font-size:14px}
 .sh{font-size:17px;font-weight:600;margin:0 0 12px}
-.ags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
-.ag{display:flex;gap:14px;padding:18px;align-items:flex-start}
-.ag:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
-.ag i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;transition:transform .4s var(--rebote)}
+.ags{display:flex;flex-direction:column;padding:0 8px}
+.ag{display:flex;gap:12px;padding:10px 14px;align-items:center;border-radius:14px;transition:background .2s}
+.ag:hover{background:var(--soft)}
+.ag i{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;transition:transform .4s var(--rebote)}
 .ag:hover i{transform:scale(1.1) rotate(-6deg)}
-.ag b{display:block;font-size:15px;font-weight:600}.ag span{display:block;font-size:13px;color:var(--mute)}
-.ag p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:500}
-.ag p a{text-decoration:none}.ag p a:hover{text-decoration:underline}</style>
+.ag b{font-size:14.5px;font-weight:600;margin-right:8px}.ag span{font-size:13px;color:var(--mute)}
+.ag p{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:500}
+@media(max-width:560px){.tk1{flex-wrap:wrap;row-gap:4px}.tk1 a{flex:1 1 calc(100% - 40px);white-space:normal}.tk1 .ck~a~*{margin-left:0}.tk1 a+*{margin-left:34px!important}}
+@media(max-width:900px){.pop{right:auto;left:0}.dha .btn{flex:1}.pg{width:84px}.r .sg{display:none}}
+.ag p a{text-decoration:none;padding:3px 0}.ag p a:hover{text-decoration:underline}</style>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -247,14 +252,14 @@ async function load() {
     ' Este mes: ' + pl(ent.length, 'ACM entregado', 'ACM entregados') + ' y ' + pl(fi, 'ficha', 'fichas') + '.<span id="leadT"></span>';
   tareas();
   for (const [k, id] of [['lorena', 'cL'], ['moni', 'cM'], ['romina', 'cR']]) { const n = pend.filter(o => o.k === k).length; $(id).innerHTML = '<b>' + n + '</b>' + (n === 1 ? 'pendiente' : 'pendientes'); }
-  $('pend').innerHTML = pend.length ? pend.slice(0, 7).map(({ k, x }) => {
+  $('pend').innerHTML = pend.length ? pend.slice(0, 5).map(({ k, x }) => {
     const p = x.portada || {}, f = pasosAcm(x, k);
     return `<a class="r" href="acm/${k}.html#${encodeURIComponent(x.id)}">
       <div class="t"><b>${esc(p.direccion || 'ACM sin dirección')}${p.localidad ? ' · ' + esc(p.localidad) : ''} ${pill(k)}</b><span>${x.operacion === 'alquiler' ? 'Alquiler · ' : ''}${f.ok === 6 ? 'Listo para descargar' : esc(f.falta)} · editado ${hace(x.actualizado)}</span></div>
       <div class="pg">${f.ok} de 6 pasos<i><u style="width:${Math.round(f.ok / 6 * 100)}%"></u></i></div><span class="sg">Seguir</span></a>`;
-  }).join('') + (pend.length > 7 ? `<a class="r" href="acm.html"><div class="t"><span>y ${pend.length - 7} más…</span></div></a>` : '')
+  }).join('') + (pend.length > 5 ? `<a class="r" href="acm.html"><div class="t"><span>y ${pend.length - 5} más…</span></div></a>` : '')
     : '<div class="vacio">No tenés ACM pendientes. Empezá uno con «Nuevo ACM».</div>';
-  $('mov').innerHTML = L.length ? L.slice(0, 7).map(e => {
+  $('mov').innerHTML = L.length ? L.slice(0, 5).map(e => {
     const t = T[e.tipo] || T.pdf;
     return `<a class="r" href="historial.html#ev=${encodeURIComponent(e.id)}">
       <div class="ic" style="background:${t.bg};color:${t.fg}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${t.i}</svg></div>
@@ -265,7 +270,7 @@ async function load() {
 function tareas() {
   const TT = window.AsistiaTareas; if (!TT) return;
   const ab = TT.all().filter(t => t.estado !== 'hecha'), hoy = TT.deHoy();
-  const resto = ab.filter(t => !hoy.includes(t)).sort((a, b) => (TT.cuando(a) || 9e15) - (TT.cuando(b) || 9e15) || (b.creada || 0) - (a.creada || 0));
+  const resto = ab.filter(t => !hoy.some(h => h.id === t.id)).sort((a, b) => (TT.cuando(a) || 9e15) - (TT.cuando(b) || 9e15) || (b.creada || 0) - (a.creada || 0));
   const l = hoy.concat(resto).slice(0, 6), ahora = Date.now();
   $('tar').innerHTML = l.length ? l.map(t => {
     const a = TT.AG[t.para], v = t.rec && TT.cuando(t) < ahora;
