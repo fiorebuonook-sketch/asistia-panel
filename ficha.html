@@ -12,11 +12,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=202612182334">
-<script src="assets/historial.js?v=202612182334"></script>
-<script src="assets/motion.js?v=202612182334" defer></script>
-<script src="assets/tareas.js?v=202612182334"></script>
-<script src="assets/buscador.js?v=202612182334"></script>
+<link rel="stylesheet" href="assets/panel.css?v=202612221747">
+<script src="assets/historial.js?v=202612221747"></script>
+<script src="assets/motion.js?v=202612221747" defer></script>
+<script src="assets/tareas.js?v=202612221747"></script>
+<script src="assets/buscador.js?v=202612221747"></script>
 
 </head>
 <body>
@@ -83,8 +83,8 @@
 
   <section class="card fx-form" id="fxForm">
     <h2 class="fx-ph"><i>1</i>Links de los avisos</h2>
-    <label class="fx-l">Uno por renglón (Zonaprop o Adinco)
-      <textarea id="link" rows="3" placeholder="https://www.zonaprop.com.ar/propiedades/...&#10;https://www.zonaprop.com.ar/propiedades/..." autocomplete="off"></textarea>
+    <label class="fx-l">Uno por renglón (Veltri, Zonaprop o Adinco)
+      <textarea id="link" rows="3" placeholder="https://veltripropiedades.com.ar/propiedad/...&#10;https://www.zonaprop.com.ar/propiedades/..." autocomplete="off"></textarea>
     </label>
     <label class="fx-l">Agente
       <select id="agente"></select>
@@ -462,15 +462,15 @@ function desdeZonaprop(o,link){
   return d;
 }
 
-/* ---------- Adinco (se lee a través del servicio de Asistia en Cloudflare, gratis) ---------- */
-const ADINCO=/^https?:\/\/propiedades\.adinco\.net\/aviso\//i,LECTOR='https://veltri-revision.pages.dev/api/leer';
-async function desdeAdinco(link){
-  let r;try{r=await fetch(LECTOR+'?url='+encodeURIComponent(link.replace(/^http:/,'https:')))}catch(e){throw new Error('No me pude conectar para leer el aviso de Adinco.')}
-  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'No pude leer el aviso de Adinco.');
+/* ---------- Veltri y Adinco (se leen a través del servicio de Asistia en Cloudflare, gratis) ---------- */
+const VELTRI=/^https?:\/\/(www\.)?veltripropiedades\.com\.ar\/propiedad\//i,ADINCO=/^https?:\/\/propiedades\.adinco\.net\/aviso\//i,LECTOR='https://veltri-revision.pages.dev/api/leer';
+async function desdeAdinco(link){const web=VELTRI.test(link)?'Veltri':'Adinco';
+  let r;try{r=await fetch(LECTOR+'?url='+encodeURIComponent(link.replace(/^http:/,'https:')))}catch(e){throw new Error('No me pude conectar para leer el aviso de '+web+'.')}
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'No pude leer el aviso de '+web+'.');
   const m=x=>x==='$'?'$ ':'USD ',num=v=>v>0?Math.round(v).toLocaleString('es-AR'):'';
   const c={nombres:o.publicador||[],link,titulo:o.titulo||'',desc:o.desc||'',tipo:o.tipo||'',dir:o.dir||'',zona:o.zona||'',
     op:o.op==='alquiler'?'En alquiler':o.op==='temporario'?'Alquiler temporario':'En venta',
-    precio:o.precio?m(o.moneda)+num(o.precio):'Consultar precio',exp:o.exp?'$ '+num(o.exp):'',
+    precio:o.precio?m(o.moneda)+num(o.precio):'Consultar precio',exp:o.exp?(o.expMoneda==='USD'?'USD ':'$ ')+num(o.exp):'',
     cub:num(o.cub),tot:num(o.tot||o.terreno),amb:num(o.amb),dorm:num(o.dorm),banos:num(o.banos),coch:num(o.coch),
     ant:o.ant===0?'A estrenar':o.ant?o.ant+(o.ant===1?' año':' años'):'',
     extra:(o.extra||[]).concat(o.terreno&&o.tot?['Terreno: '+num(o.terreno)+' m²']:[],o.aptoCredito?['Apto crédito']:[]),fotos:o.fotos||[],lat:o.lat,lng:o.lng};
@@ -500,24 +500,25 @@ $('#bTraer').onclick=async()=>{
   if(!links.length){est('err','Pegá al menos un link de un aviso.');return}
   const nuevos=links.filter(l=>!P.some(d=>d.link===l));
   if(!nuevos.length){est('ok','Esas propiedades ya están cargadas.');cargarEditor();return}
-  const b=$('#bTraer');b.disabled=true;const errores=[],otros=[],copiables=[];let ok=0,okA=0;const ini=P.length;
+  const b=$('#bTraer');b.disabled=true;const errores=[],otros=[],copiables=[],webs=new Set();let ok=0;const ini=P.length;
   for(let i=0;i<nuevos.length;i++){const link=nuevos[i];
-    if(ADINCO.test(link)){est('load',`Leyendo ${nuevos.length>1?'el aviso '+(i+1)+' de '+nuevos.length:'el aviso'} de Adinco…`);
-      try{const d=await desdeAdinco(link);P.push(d);ok++;okA++;
+    if(VELTRI.test(link)||ADINCO.test(link)){const web=VELTRI.test(link)?'Veltri':'Adinco';est('load',`Leyendo ${nuevos.length>1?'el aviso '+(i+1)+' de '+nuevos.length:'el aviso'} de ${web}…`);
+      try{const d=await desdeAdinco(link);P.push(d);ok++;webs.add(web);
         try{AsistiaLog.add({tipo:'ficha',agente:agente().nombre.split(' ')[0],titulo:'Ficha · '+(d.dir||d.titulo),detalle:d.precio||''})}catch(e){}}
       catch(e){errores.push('Aviso '+(i+1)+': '+e.message)}continue}
+    if(/^https?:\/\/(www\.)?veltripropiedades\.com\.ar/i.test(link)){errores.push('Aviso '+(i+1)+': ese link de Veltri no es de una propiedad. Entrá a la propiedad y copiá el link de ahí.');continue}
     if(!/zonaprop\.com\.ar/i.test(link)){if(/argenprop\.com|remax\.com\.ar/i.test(link)){copiables.push(link);continue}const d=nuevo();d.link=link;P.push(d);otros.push(P.length);continue}
     est('load',`Leyendo ${nuevos.length>1?'el aviso '+(i+1)+' de '+nuevos.length:'el aviso'} de Zonaprop… tarda unos 20 segundos cada uno.`);
     try{const id=(link.match(/-(\d{6,})\.html/)||[])[1];const items=await apify(link);
       const o=items.find(x=>!id||String(x.listingId||x.postingId||'')===id)||items[0];
       if(!o)throw new Error('Zonaprop no devolvió datos (¿sigue publicado?).');
-      P.push(desdeZonaprop(o,link));ok++;
+      P.push(desdeZonaprop(o,link));ok++;webs.add('Zonaprop');
       try{AsistiaLog.add({tipo:'ficha',agente:agente().nombre.split(' ')[0],titulo:'Ficha · '+(P[P.length-1].dir||P[P.length-1].titulo),detalle:P[P.length-1].precio||''})}catch(e){}
     }catch(e){errores.push('Aviso '+(i+1)+': '+e.message);if(/clave|crédito/.test(e.message))break}
   }
   b.disabled=false;
   if(P.length){cur=Math.min(ini,P.length-1);cargarEditor()}
-  const okZ=ok-okA,msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'}${okA&&okZ?'':okA?' de Adinco':' de Zonaprop'}.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',copiables.length?`${copiables.length===1?'Ese link es':'Hay '+copiables.length+' links'} de Argenprop o RE/MAX: abrí el aviso, tocá «Copiar ficha» en tus favoritos y pegá acá con Ctrl+V.`:'',errores.join(' ')].filter(Boolean).join(' ');
+  const msg=[ok?`Listo: ${ok} ${ok===1?'propiedad leída':'propiedades leídas'}${webs.size===1?' de '+[...webs][0]:''}.`:'',otros.length?`${otros.length===1?'La propiedad':'Las propiedades'} ${otros.join(', ')} ${otros.length===1?'es':'son'} de otro portal: completá sus datos y pegá las fotos.`:'',copiables.length?`${copiables.length===1?'Ese link es':'Hay '+copiables.length+' links'} de Argenprop o RE/MAX: abrí el aviso, tocá «Copiar ficha» en tus favoritos y pegá acá con Ctrl+V.`:'',errores.join(' ')].filter(Boolean).join(' ');
   est(errores.length?'err':'ok',msg||'Listo.');
   programarGeo();
   if(errores.some(e=>/Falta la clave/.test(e))){$('#bAjustes').click();return}
