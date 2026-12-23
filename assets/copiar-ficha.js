@@ -36,6 +36,8 @@ if(/argenprop\.com/.test(h)){
     cub:fx(/cubierta/i),tot:fx(/terreno|total/i),amb:kv('Cant. Ambientes')||fx(/ambiente/i),dorm:kv('Cant. Dormitorios')||fx(/dormitorio/i),
     banos:kv('Cant. Baños')||fx(/baño/i),coch:kv('Cant. Cocheras')||fx(/cochera/i),ant,or:({N:'Norte',S:'Sur',E:'Este',O:'Oeste',NE:'Noreste',NO:'Noroeste',SE:'Sudeste',SO:'Sudoeste'})[kv('Orientación').toUpperCase()]||kv('Orientación'),
     desc:(document.querySelector('.section-description--content')||{}).innerText||'',extra:[...new Set(extra)],fotos,lat:m?ll(m.dataset.latitude):null,lng:m?ll(m.dataset.longitude):null,nombres};
+  const pt=s=>[...document.querySelectorAll(s)].map(e=>T(e.textContent)).filter(Boolean);
+  d.contacto={inmo:pt('.form-details-heading')[0]||nombres[0]||'',agente:pt('.property-contact__name')[0]||'',tel:pt('.form-detail-phone-number'),mail:''};
   const bc=[...document.querySelectorAll('.breadcrumb a, [class*=breadcrumb] a')].map(e=>T(e.innerText)).filter(Boolean);
   if(bc.length)d.zona=bc.slice(-2).reverse().map(x=>x.replace(/^(countries y barrios cerrados|barrios cerrados|countries)\s+en\s+/i,'').replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(De|Del|La|Las|El|Los|Y)\s/g,m=>m.toLowerCase())).join(', ').replace(/\bla Plata\b/,'La Plata');
 }else if(/remax\.com\.ar/.test(h)){
@@ -61,6 +63,10 @@ if(/argenprop\.com/.test(h)){
     extra:[o.dimensionSemicovered?'Superficie semicubierta: '+nn(o.dimensionSemicovered)+' m²':'',o.aptCredit?'Apto crédito':'',...feats].filter(Boolean),
     fotos:(o.photos||[]).slice().sort((a,b)=>(a.position||0)-(b.position||0)).map(p=>'https://d1acdg20u0pmxj.cloudfront.net/'+String(p.value).replace(/\/([^\/]+)$/,'/1080xAUTO/$1')),
     lat:o.location&&o.location.coordinates?o.location.coordinates[1]:null,lng:o.location&&o.location.coordinates?o.location.coordinates[0]:null,nombres:[...new Set(nombres)]};
+  const tels=[],mails=[],mirar=(x,k,n)=>{if(x==null||n>4)return;if(typeof x==='object'){for(const c in x)if(!/^(office|photo|slug|id)$/i.test(c))mirar(x[c],isNaN(c)&&!/^(value|number|primary)$/i.test(c)?c:k,n+1);return}
+    const s=T(x);if(/mail/i.test(k)&&/^\S+@\S+\.\S+$/.test(s))mails.push(s);else if(/phone|whats|tel|cel|mobile/i.test(k)&&s.replace(/\D/g,'').length>=8)tels.push(s)};
+  const per=ag.name?ag:(o.listBroker||[])[0]||{},ofi=per.office||ag.office||{};mirar(per,'',0);if(!tels.length&&!mails.length)mirar(ofi,'',0);
+  d.contacto={inmo:T(ofi.name),agente:T(per.name),tel:[...new Set(tels)],mail:mails[0]||''};
 }else{throw new Error('este botón funciona en avisos de Argenprop y RE/MAX.')}
 if(!d.fotos.length&&!d.titulo)throw new Error('no encontré los datos del aviso. Esperá que cargue del todo y volvé a tocar el botón.');
 const json='ASISTIA-FICHA:'+JSON.stringify(d);
