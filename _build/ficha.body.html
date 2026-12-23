@@ -74,6 +74,14 @@
       <label class="fx-l">Otras características (una por renglón, por ejemplo «Apto crédito: Sí»)
         <textarea id="f_extra" rows="5"></textarea>
       </label>
+      <div class="fx-geo fx-cont"><b>Contacto de la inmobiliaria</b>
+        <p class="fx-hint">Es para el mensaje a la agente. No sale en la ficha del cliente.</p>
+        <div class="fx-row">
+          <label class="fx-l">Inmobiliaria<input id="f_cinmo" autocomplete="off"></label>
+          <label class="fx-l">Agente<input id="f_cag" autocomplete="off"></label>
+          <label class="fx-l">Teléfono / WhatsApp<input id="f_ctel" autocomplete="off"></label>
+          <label class="fx-l">Mail<input id="f_cmail" autocomplete="off"></label>
+        </div></div>
       <h2 style="margin-top:8px">Fotos <span id="nFotos" class="fx-n"></span></h2>
       <p class="fx-hint">Van todas, en este orden. Tocá una foto para ponerla de portada. Si cargás a mano, arrastrá las fotos acá o pegalas con Ctrl+V.</p>
       <div id="fotos" class="fx-fotos" tabindex="0"></div>
@@ -94,7 +102,7 @@
         <p class="fx-hint">Imagen opcional: una foto del barrio, del club o la que más te guste. Si no elegís ninguna, la portada queda del color de la agente.</p>
       </div>
       <p id="portNo" class="fx-hint">Con una sola propiedad la ficha no lleva portada.</p>
-      <div class="fx-acts"><button class="btn pri big" id="bPdf" type="button">Descargar PDF</button><button class="btn big" id="bLink" type="button">Crear link para el cliente</button></div>
+      <div class="fx-acts"><button class="btn pri big" id="bPdf" type="button">Descargar PDF</button><button class="btn big" id="bLink" type="button">Crear link para el cliente</button><button class="btn big" id="bMsj" type="button">Mensaje para la agente</button></div>
     </section>
    </div>
 
@@ -127,10 +135,18 @@
   <div id="l_res" hidden style="display:grid;gap:10px">
     <p style="margin:0;font-weight:700" id="l_msg">¡Listo! Este es el link:</p>
     <input id="l_url" readonly style="font:inherit;font-size:15px;border:1px solid #dcdcd8;border-radius:10px;padding:10px 12px;width:100%">
-    <div class="fx-acts"><button class="btn pri" id="l_copy" type="button">Copiar link</button><a class="btn" id="l_open" target="_blank" rel="noopener">Abrir</a></div>
+    <div class="fx-acts"><button class="btn pri" id="l_copy" type="button">Copiar link</button><a class="btn" id="l_open" target="_blank" rel="noopener">Abrir</a><button class="btn" id="l_msj" type="button">Mensaje para la agente</button></div>
   </div>
   <p class="fx-est err" id="l_err" hidden></p>
   <div class="fx-acts" style="justify-content:flex-end"><button class="btn" id="l_cancel" type="button">Cerrar</button><button class="btn pri" id="l_ok" type="button">Crear link</button></div>
+</div></div>
+
+<div class="fx-modal" id="mMsj" hidden><div class="card fx-box">
+  <h2 id="m_tit">Mensaje para la agente</h2>
+  <p class="fx-hint">De quién es cada propiedad y cómo contactarlos. Revisalo, cambiá lo que quieras y copialo para WhatsApp.</p>
+  <p class="fx-est load" id="m_falta" hidden style="margin:0"></p>
+  <label class="fx-l"><textarea id="m_txt" rows="14" aria-label="Mensaje"></textarea></label>
+  <div class="fx-acts" style="justify-content:flex-end"><button class="btn" id="m_cancel" type="button">Cerrar</button><button class="btn pri" id="m_copy" type="button">Copiar mensaje</button></div>
 </div></div>
 
 <div class="fx-modal" id="mPdf" hidden><div class="card fx-box">
@@ -208,6 +224,7 @@
 .fx-geo{border-radius:14px;background:var(--soft);padding:12px 16px}
 .fx-geo summary{cursor:pointer;font-weight:600;font-size:14.5px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .fx-geo[open] summary{margin-bottom:10px}
+.fx-cont{display:flex;flex-direction:column;gap:10px}.fx-cont .fx-row{row-gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}#m_txt{min-height:240px}
 .fx-sig{display:flex;justify-content:flex-end;padding-top:4px}
 @media(max-width:700px){.fx-head{flex-wrap:wrap;gap:12px;margin-bottom:16px}.fx-head .chip{display:none}.fx-head>div:first-child{flex:1 1 100%}.fx-pasos{width:100%;gap:2px;padding:4px;scrollbar-width:none}.fx-pasos li{padding:6px 10px 6px 6px;font-size:13px;gap:6px}.fx-pasos li:not(.on){font-size:0;gap:0;padding:6px}.fx-pasos li.on{flex:1}}
 @media(max-width:980px){.fx-grid{grid-template-columns:1fr}.fx-prev{position:static}.fx-form{grid-template-columns:1fr}.fx-row4{grid-template-columns:repeat(2,1fr)}}
@@ -304,8 +321,8 @@ $('#a_ok').onclick=async()=>{const t=$('#a_tok').value.trim();if(t)ls('ficha_tok
 let P=[],cur=0;
 const D=()=>P[cur];
 const est=(t,m)=>{const e=$('#estado');e.hidden=!m;e.className='fx-est '+t;e.innerHTML=(t==='load'?'⏳ ':'')+esc(m)};
-const CAMPOS=['op','tipo','titulo','dir','zona','precio','exp','cub','tot','amb','dorm','banos','coch','ant','or','desc','extra'];
-function nuevo(){return{op:'En venta',tipo:'',titulo:'',dir:'',zona:'',precio:'',exp:'',cub:'',tot:'',amb:'',dorm:'',banos:'',coch:'',ant:'',or:'',desc:'',extra:'',fotos:[],lat:null,lng:null,link:'',quit:[]}}
+const CAMPOS=['op','tipo','titulo','dir','zona','precio','exp','cub','tot','amb','dorm','banos','coch','ant','or','desc','extra','cinmo','cag','ctel','cmail'];
+function nuevo(){return{op:'En venta',tipo:'',titulo:'',dir:'',zona:'',precio:'',exp:'',cub:'',tot:'',amb:'',dorm:'',banos:'',coch:'',ant:'',or:'',desc:'',extra:'',cinmo:'',cag:'',ctel:'',cmail:'',fotos:[],lat:null,lng:null,link:'',quit:[]}}
 function abrirEditor(){$('#editor').hidden=false;$('#bVolver').hidden=false;if(!(history.state&&history.state.ficha))history.pushState({ficha:1},'')}
 function cargarEditor(){if(!P.length)return;cur=Math.min(cur,P.length-1);const d=D();CAMPOS.forEach(k=>{$('#f_'+k).value=d[k]||''});$('#f_geo').value='';abrirEditor();pintarTabs();pintarFotos();pintarGeo();render()}
 function nombreCorto(d,i){return (i+1)+' · '+(d.dir||d.titulo||'Sin datos')}
@@ -358,6 +375,32 @@ function limpiar(txt,nombres){
   return{t,quit};
 }
 
+/* ---------- Contacto de la inmobiliaria (solo para el mensaje a la agente, nunca va al cliente) ---------- */
+const dig=s=>String(s||'').replace(/\D/g,'');
+function telLindo(s){let n=dig(s).replace(/^00/,'');const cel=/^549/.test(n)||/^(0?11)?15\d{8}$/.test(n);n=n.replace(/^54/,'').replace(/^9(?=\d{10}$)/,'').replace(/^0/,'').replace(/^(11)?15(?=\d{8}$)/,'11');
+  if(n.length===8)n='11'+n;if(n.length!==10)return String(s||'').trim();
+  return '+54 '+(cel?'9 ':'')+(n.startsWith('11')?'11 '+n.slice(2,6)+'-'+n.slice(6):n)}
+function telsDe(txt){const r=[];String(txt||'').split('\n').forEach(l=>{const clave=/tel|cel|whats|wsp|llam|contact|comunic|consult/i.test(l);
+  (l.match(/\+?\d[\d\s().-]{6,18}\d/g)||[]).forEach(m=>{const n=dig(m);if((n.length>=10&&n.length<=13&&(clave||/^(549?|11|15)/.test(n)))||(n.length===8&&clave&&/^\d{4}[\s-]?\d{4}$/.test(m.trim())))r.push(m.trim())})});return r}
+function ponerContacto(d,c,desc){c=c||{};const uno=[],vistos=new Set();let T=(Array.isArray(c.tel)?c.tel:[c.tel]).filter(t=>dig(t).replace(/^54/,'').length>=8);if(!T.length)T=telsDe(desc);
+  T.forEach(t=>{const l=telLindo(t),k=dig(l).slice(-8);if(k&&!vistos.has(k)){vistos.add(k);uno.push(l)}});
+  d.cinmo=String(c.inmo||'').trim();d.ctel=uno.slice(0,2).join(' / ');d.cmail=String(c.mail||(String(desc||'').match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)||[''])[0]).trim();
+  const nuestra=AG.find(a=>dig(a.tel).length>=8&&vistos.has(dig(a.tel).slice(-8)));
+  const enDesc=(String(desc||'').match(/(?:^|\n|\.\s)\s*(?:[Cc]ontacto|CONTACTO|[Aa]gente(?: [Ii]nmobiliari[oa])?|[Aa]sesora?(?: [Ii]nmobiliari[oa])?)\s*:\s*([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3})/)||[])[1];
+  if(enDesc)d.desc=d.desc.split('\n').filter(l=>{const va=/^\s*(contacto|agente|asesor)/i.test(l)&&l.includes(enDesc)&&l.trim().length<90;if(va)d.quit.push(l.trim());return !va}).join('\n').trim();
+  d.cag=String(c.agente||enDesc||(nuestra&&nuestra.nombre)||'').trim();return d}
+function mensajeAgente(){const n=P.length,quien=agente().id==='moni'?'Moni':agente().nombre.split(' ')[0],lim=s=>String(s||'').replace(/[*_~]/g,'').trim();
+  return quien+(n>1?', estos son los contactos de las propiedades que te mandé:':', este es el contacto de la propiedad que te mandé:')+'\n\n'+P.map((d,i)=>[
+    '*'+(n>1?(i+1)+'. ':'')+lim([d.dir,d.zona].filter(Boolean).join(', ')||d.titulo||'Propiedad')+'*'+(d.precio?' · '+lim(d.precio):''),
+    d.cinmo.trim()&&'Inmobiliaria: '+d.cinmo.trim(),d.cag.trim()&&'Agente: '+d.cag.trim(),d.ctel.trim()&&'Tel / WhatsApp: '+d.ctel.trim(),d.cmail.trim()&&'Mail: '+d.cmail.trim(),
+    !d.ctel.trim()&&!d.cmail.trim()&&d.link&&'Teléfono: ver en el aviso',d.link&&'Aviso: '+d.link].filter(Boolean).join('\n')).join('\n\n')}
+function abrirMensaje(){if(!P.length)return;$('#mLink').hidden=true;$('#m_tit').textContent='Mensaje para '+(agente().id==='moni'?'Moni':agente().nombre.split(' ')[0]);
+  const f=P.map((d,i)=>{const x=[!d.cinmo.trim()&&'inmobiliaria',!d.cag.trim()&&'agente',!d.ctel.trim()&&'teléfono'].filter(Boolean);return x.length?(P.length>1?'Propiedad '+(i+1)+': ':'')+x.join(', '):''}).filter(Boolean);
+  $('#m_falta').hidden=!f.length;$('#m_falta').textContent=f.length?'Esto no viene en el aviso: '+f.join(' · ')+'. Podés completarlos acá o en «Contacto de la inmobiliaria».':'';
+  $('#m_txt').value=mensajeAgente();$('#m_copy').textContent='Copiar mensaje';$('#mMsj').hidden=false}
+$('#bMsj').onclick=abrirMensaje;$('#l_msj').onclick=abrirMensaje;$('#m_cancel').onclick=()=>$('#mMsj').hidden=true;
+$('#m_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#m_txt').value)}catch(e){$('#m_txt').select();document.execCommand('copy')}$('#m_copy').textContent='¡Copiado!';setTimeout(()=>$('#m_copy').textContent='Copiar mensaje',1500);window.avisar&&avisar('Mensaje copiado. Ya lo podés pegar en WhatsApp')};
+
 /* ---------- Zonaprop vía Apify ---------- */
 const fmtN=n=>{const x=Number(String(n).replace(/[^\d.,]/g,'').replace(/\./g,'').replace(',','.'));return isFinite(x)&&x>0?Math.round(x).toLocaleString('es-AR'):''};
 async function apify(link){
@@ -388,6 +431,8 @@ function desdeZonaprop(o,link){
   const pubPartes=pub.flatMap(n=>[n,n.split(/[-–|(]/)[0]]);
   d.titulo=limpiar(o.title||p.title||'',pubPartes).t.replace(/\s*\|\s*/g,' · ');
   const L=limpiar(o.description||p.description||'',pubPartes);d.desc=L.t;d.quit=L.quit;
+  const pb=Object.assign({},p.publisher,o.publisherFlat,o.publisher);
+  ponerContacto(d,{inmo:pub[0],tel:[p.whatsapp,o.whatsapp,pb.whatsapp,pb.phone].filter(x=>typeof x==='string'&&dig(x).length>=8),mail:''},o.description||p.description||'');
   const extra=[];(o.featuresDetailGroups||[]).forEach(g=>{(g.features||g.values||g.items||[]).forEach(x=>{const s=typeof x==='string'?x:(x.label&&x.value?x.label+': '+x.value:(x.name||x.label||x.value||''));if(s&&!KW.test(s))extra.push(String(s).trim())})});
   if(/apto cr[eé]dito/i.test(o.description||''))extra.push('Apto crédito');
   d.extra=[...new Set(extra)].slice(0,24).join('\n');
@@ -401,7 +446,7 @@ async function desdeAdinco(link){const web=VELTRI.test(link)?'Veltri':'Adinco';
   let r;try{r=await fetch(LECTOR+'?url='+encodeURIComponent(link.replace(/^http:/,'https:')))}catch(e){throw new Error('No me pude conectar para leer el aviso de '+web+'.')}
   const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'No pude leer el aviso de '+web+'.');
   const m=x=>x==='$'?'$ ':'USD ',num=v=>v>0?Math.round(v).toLocaleString('es-AR'):'';
-  const c={nombres:o.publicador||[],link,titulo:o.titulo||'',desc:o.desc||'',tipo:o.tipo||'',dir:o.dir||'',zona:o.zona||'',
+  const c={contacto:o.contacto,nombres:o.publicador||[],link,titulo:o.titulo||'',desc:o.desc||'',tipo:o.tipo||'',dir:o.dir||'',zona:o.zona||'',
     op:o.op==='alquiler'?'En alquiler':o.op==='temporario'?'Alquiler temporario':'En venta',
     precio:o.precio?m(o.moneda)+num(o.precio):'Consultar precio',exp:o.exp?(o.expMoneda==='USD'?'USD ':'$ ')+num(o.exp):'',
     cub:num(o.cub),tot:num(o.tot||o.terreno),amb:num(o.amb),dorm:num(o.dorm),banos:num(o.banos),coch:num(o.coch),
@@ -416,7 +461,8 @@ function desdeCopia(o){const d=nuevo();const nom=(o.nombres||[]).flatMap(n=>[n,S
   ['op','tipo','dir','zona','precio','exp','cub','tot','amb','dorm','banos','coch','ant','or'].forEach(k=>{if(o[k])d[k]=String(o[k])});
   d.link=o.link||'';d.titulo=limpiar(o.titulo||'',nom).t;const L=limpiar(o.desc||'',nom);d.desc=L.t;d.quit=L.quit;
   d.extra=[...new Set((o.extra||[]).map(s=>String(s).trim()).filter(s=>s&&!KW.test(s)))].slice(0,30).join('\n');
-  d.fotos=[...new Set(o.fotos||[])];if(o.lat!=null&&o.lng!=null&&isFinite(+o.lat)){d.lat=+o.lat;d.lng=+o.lng}return d}
+  d.fotos=[...new Set(o.fotos||[])];if(o.lat!=null&&o.lng!=null&&isFinite(+o.lat)){d.lat=+o.lat;d.lng=+o.lng}
+  return ponerContacto(d,o.contacto||{inmo:(o.nombres||[])[0]},o.desc)}
 function importarCopias(txt){const partes=String(txt).split('ASISTIA-FICHA:').slice(1);let n=0,rep=0,ult='';
   partes.forEach(j=>{try{const o=JSON.parse(j.trim());if(o.link&&P.some(d=>d.link===o.link)){rep++;return}const d=desdeCopia(o);P.push(d);n++;ult=(d.titulo||d.dir)+' ('+d.fotos.length+' fotos)';
     try{AsistiaLog.add({tipo:'ficha',agente:agente().nombre.split(' ')[0],titulo:'Ficha · '+(d.dir||d.titulo),detalle:d.precio||''})}catch(e){}}catch(e){}});
