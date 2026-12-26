@@ -20,7 +20,7 @@
     pdf: ['PDF', '#eeedfe', '#3c3489', '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'],
     ir: ['Ir a', '#f0f0f3', '#3a3a3c', '<path d="M5 12h14M13 6l6 6-6 6"/>']
   };
-  const IR = [['Inicio', 'index.html', ''], ['Tareas', 'tareas.html', 'pendientes'], ['ACM', 'acm.html', 'analisis mercado'], ['Fichas', 'ficha.html', 'propiedad'], ['Baja de precio', 'revision.html', 'revision'], ['Honorarios', 'honorarios.html', 'calculadora comision'], ['Escáner', 'escaner.html', 'escanear foto dni'], ['PDF', 'pdf.html', 'firma juntar editar'], ['Historial', 'historial.html', 'movimientos'],
+  const IR = [['Inicio', 'index.html', ''], ['Tareas', 'tareas.html', 'pendientes'], ['ACM', 'acm.html', 'analisis mercado'], ['Fichas', 'ficha.html', 'propiedad'], ['Baja de precio', 'revision.html', 'revision'], ['Reservas', 'reservas.html', 'contrato alquiler venta formulario dni'], ['Honorarios', 'honorarios.html', 'calculadora comision'], ['Escáner', 'escaner.html', 'escanear foto dni'], ['PDF', 'pdf.html', 'firma juntar editar'], ['Historial', 'historial.html', 'movimientos'],
     ['ACM de Lorena', 'acm.html#lorena', 'veltri'], ['ACM de Moni', 'acm.html#moni', 'monica veltri'], ['ACM de Romina', 'acm.html#romina', 'coldwell'], ['Nuevo ACM para Lorena', 'acm/lorena.html#nuevo', ''], ['Nuevo ACM para Moni', 'acm/moni.html#nuevo', 'monica'], ['Nuevo ACM para Romina', 'acm/romina.html#nuevo', ''], ['Honorarios de Moni', 'honorarios/moni.html#calculadora', 'monica'], ['Honorarios de Patricia', 'honorarios/patricia.html#hf-7q2k', 'remax']];
 
   function leer(nombre, tabla, fb) {
