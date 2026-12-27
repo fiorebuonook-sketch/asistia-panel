@@ -84,7 +84,7 @@
       <section class="card rv-c rv-fin" data-paso="4">
         <button class="rv-ph" type="button"><span class="n">4</span><b>El link para el propietario</b><small class="rs" id="rs4"></small><i class="fl" aria-hidden="true"></i></button>
         <div class="rv-pb">
-          <p class="rv-h">Revisá la vista previa de la derecha. El link queda activo 4 meses desde la última vez que lo actualizás.</p>
+          <p class="rv-h">Revisá la vista previa de la derecha. El link dura 7 días. Si lo actualizás, se cuentan 7 días más.</p>
           <button class="btn pri big" id="bLink" type="button">Crear link</button>
           <div id="lRes" hidden class="rv-res"><p id="lMsg"><b>¡Listo! Este es el link:</b></p><input id="lUrl" readonly><div class="rv-b"><button class="btn pri" id="lCopy" type="button">Copiar link</button><a class="btn" id="lOpen" target="_blank" rel="noopener">Abrir</a></div></div>
           <div id="lErr" class="rv-est err" hidden></div>
@@ -293,13 +293,13 @@ let R = null, guardT = null;
 function guardar() { R.actualizado = Date.now(); clearTimeout(guardT); guardT = setTimeout(async () => { if (vacia(R)) await sacar(R.id); else await poner(JSON.parse(JSON.stringify(R))); pintarLista(); }, 500); }
 async function pintarLista() {
   const L = (await todas()).filter(x => !vacia(x)); const s = $('rvLista'), sinGuardar = !L.some(x => x.id === R.id);
-  s.innerHTML = (sinGuardar ?'<option value="" selected>Revisión nueva (sin guardar)</option>' : '') + '<optgroup label="Mis revisiones (' + L.length + ')">' + L.map(x => `<option value="${esc(x.id)}"${x.id === R.id ? ' selected' : ''}>${esc((x.prop.dir || 'Sin dirección') + ' · ' + new Date(x.actualizado).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + (x.link ? ' · con link' : ''))}</option>`).join('') + '</optgroup>';
+  s.innerHTML = (sinGuardar ?'<option value="" selected>Revisión nueva (sin guardar)</option>' : '') + '<optgroup label="Mis revisiones (' + L.length + ')">' + L.map(x => `<option value="${esc(x.id)}"${x.id === R.id ? ' selected' : ''}>${esc((x.prop.dir || 'Sin dirección') + ' · ' + new Date(x.actualizado).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + (venc(x.link) ? ' · link vencido' : x.link ? ' · con link' : ''))}</option>`).join('') + '</optgroup>';
   $('rvBorrar').hidden = sinGuardar;
 }
 $('rvLista').onchange = async () => { const x = (await todas()).find(o => o.id === $('rvLista').value); if (x) { abrirRev(x); history.replaceState(null, '', '#' + R.id); } };
 $('rvNueva').onclick = () => { abrirRev(nueva()); history.replaceState(null, '', '#' + R.id); };
 $('rvBorrar').onclick = async () => {
-  if (!confirm('¿Borrar la revisión de «' + (R.prop.dir || 'sin dirección') + '»? No se puede deshacer.' + (R.link ? '\n\nEl link que ya le mandaste al propietario sigue funcionando.' : ''))) return;
+  if (!confirm('¿Borrar la revisión de «' + (R.prop.dir || 'sin dirección') + '»? No se puede deshacer.' + (R.link ? '\n\nEl link que ya le mandaste al propietario sigue funcionando hasta que venza.' : ''))) return;
   await sacar(R.id); const L = (await todas()).filter(x => !vacia(x)); abrirRev(L[0] || nueva()); history.replaceState(null, '', '#' + R.id);
   window.avisar && avisar('Revisión borrada');
 };
@@ -313,7 +313,7 @@ document.querySelectorAll('.rv-ph').forEach(b => b.onclick = () => { const n = +
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => abrirPaso(+b.dataset.ir, true));
 function estadoPasos() {
   const P = R.prop, nC = R.comps.filter(c => c.precio > 0).length, act = conv(P.precio, P.moneda);
-  return [!!(P.dir && P.precio > 0), nC > 0, R.sugerido > 0 && !!act, !!R.link, nC, act];
+  return [!!(P.dir && P.precio > 0), nC > 0, R.sugerido > 0 && !!act, !!R.link && !venc(R.link), nC, act];
 }
 function pintarPasos() {
   const P = R.prop, [o1, o2, o3, o4, nC, act] = estadoPasos(), mm = x => monM(x) === '$' ? '$ ' : 'USD ';
@@ -321,7 +321,7 @@ function pintarPasos() {
   const txt = [[P.dir, P.precio > 0 ? mm(P.moneda) + fmt(P.precio) : '', P.sup > 0 ? fmt(P.sup) + ' m²' : ''].filter(Boolean).join(' · ') || 'Falta cargar la propiedad',
     nC ? nC + (nC === 1 ? ' comparable' : ' comparables') : 'Todavía sin comparables',
     R.sugerido > 0 ? 'Sugerido ' + mm(monBase()) + fmt(R.sugerido) + (baja > 0 ? ' (−' + baja.toFixed(1).replace('.', ',') + ' %)' : '') : 'Sin precio sugerido',
-    R.link ? 'Link creado ✓' : 'Todavía sin link'];
+    venc(R.link) ? 'Link vencido' : R.link ? 'Link creado ✓' : 'Todavía sin link'];
   [o1, o2, o3, o4].forEach((ok, i) => { $('rs' + (i + 1)).textContent = txt[i]; document.querySelector(`[data-paso="${i + 1}"]`).classList.toggle('ok', ok); });
 }
 /* extras de la propiedad (pileta, parrilla…) */
@@ -340,8 +340,9 @@ function abrirRev(x) {
   $('tComp').value = R.textos.comprador || ''; $('tMsg').value = R.textos.mensaje || ''; $('tAn').value = R.textos.analisis || '';
   $('cTit').value = R.textos.compTit || ''; $('cTxt').value = R.textos.compTxt || '';
   $('pEst').innerHTML = $('cEst').innerHTML = ''; $('lRes').hidden = true; $('lErr').hidden = true;
-  $('bLink').textContent = R.link ? 'Actualizar el link' : 'Crear link';
-  if (R.link) mostrarLink(R.link.url, 'Este informe ya tiene link. Si cambiás algo, tocá «Actualizar el link» y el propietario lo ve en el mismo link.');
+  $('bLink').textContent = !R.link ? 'Crear link' : venc(R.link) ? 'Crear link nuevo' : 'Actualizar el link';
+  if (venc(R.link)) { $('lErr').hidden = false; $('lErr').textContent = 'El link de este informe venció y el propietario ya no lo puede abrir. Si lo necesitás, creá uno nuevo.'; }
+  else if (R.link) mostrarLink(R.link.url, 'Este informe ya tiene link.' + hasta(R.link) + ' Si cambiás algo, tocá «Actualizar el link» y el propietario lo ve en el mismo link.');
   cargarAcms(); pintarFotos(); pintarExtP(); autoNotas(); pintarComps(); recalcular(); pintarLista(); pintarGeo(); ubicarLuego();
   if (!R.textos.anEdit) $('tAn').value = R.textos.analisis = analizar();
   pintarPasos(); const [o1, o2, o3] = estadoPasos(); abrirPaso(!o1 ? 1 : !o2 ? 2 : !o3 ? 3 : 4);
@@ -729,6 +730,8 @@ function analizar() {
 }
 
 /* ---------- crear el link ---------- */
+const venc = l => !!(l && l.vence && l.vence < Date.now()); /* ¿ya pasaron los 7 días? */
+const hasta = l => l && l.vence ? ' Vence el ' + new Date(l.vence).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }) + '.' : '';
 function mostrarLink(url, msg) { $('lRes').hidden = false; $('lUrl').value = url; $('lOpen').href = url; $('lMsg').innerHTML = '<b>' + esc(msg) + '</b>'; }
 $('bLink').onclick = async () => {
   const d = datos(); $('lErr').hidden = true;
@@ -737,12 +740,12 @@ $('bLink').onclick = async () => {
   try {
     const r = await fetch((agente().serv || SERV) + '/api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: R.link && R.link.id, nombre: d.prop.dir, data: d }) });
     const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || 'el servicio respondió ' + r.status);
-    const era = !!(R.link && R.link.id === j.id); R.link = { id: j.id, url: j.url }; guardar(); pintarPasos();
-    mostrarLink(j.url, era ? '¡Listo! Se actualizó el mismo link de siempre:' : '¡Listo! Este es el link para mandarle:');
+    const era = !!(R.link && R.link.id === j.id); R.link = { id: j.id, url: j.url, vence: j.vence }; guardar(); pintarPasos();
+    mostrarLink(j.url, era ? '¡Listo! Se actualizó el mismo link de siempre.' + hasta(R.link) : '¡Listo! Este es el link para mandarle.' + hasta(R.link));
     window.avisar && avisar(era ? 'Link actualizado' : 'Link listo');
     try { AsistiaLog.add({ tipo: 'revision', agente: R.ag, titulo: 'Revisión de precio · ' + d.prop.dir, detalle: (era ? 'Link actualizado' : 'Link creado') + (d.sugerido ? ' · sugerido ' + d.prop.moneda + ' ' + fmt(d.sugerido) : ''), ref: R.id, url: j.url }); } catch (e) {}
   } catch (e) { $('lErr').hidden = false; $('lErr').textContent = 'No se pudo guardar el link (' + e.message + '). Probá de nuevo en un rato.'; }
-  b.disabled = false; b.textContent = R.link ? 'Actualizar el link' : 'Crear link';
+  b.disabled = false; b.textContent = !R.link ? 'Crear link' : venc(R.link) ? 'Crear link nuevo' : 'Actualizar el link';
 };
 $('lCopy').onclick = async () => { const u = $('lUrl').value; try { await navigator.clipboard.writeText(u); } catch (e) { $('lUrl').select(); document.execCommand('copy'); } $('lCopy').textContent = '¡Copiado!'; setTimeout(() => $('lCopy').textContent = 'Copiar link', 1500); window.avisar && avisar('Link copiado. Ya lo podés pegar en WhatsApp'); };
 
