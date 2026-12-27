@@ -301,7 +301,11 @@ const ABS = p => new URL(p, location.href).href;
 const SERV = 'https://veltri-revision.pages.dev';
 const AG = [
   { id: 'moni', nombre: 'Mónica Feltrinelli', oficina: 'Veltri Propiedades', tel: '+54 9 11 5045-3972', mail: 'moni@veltripropiedades.com.ar', foto: 'assets/moni.jpg', color: '#0e3430', db: 'acm-veltri-moni', fb: 'acm_fallback_moni' },
-  { id: 'lorena', nombre: 'Lorena Becker', oficina: 'Veltri Propiedades', tel: '+54 9 11 5144-8875', mail: 'lorena@veltripropiedades.com.ar', foto: 'assets/lorena.jpg', color: '#0e3430', db: 'acm-veltri', fb: 'acm_fallback' }];
+  { id: 'lorena', nombre: 'Lorena Becker', oficina: 'Veltri Propiedades', tel: '+54 9 11 5144-8875', mail: 'lorena@veltripropiedades.com.ar', foto: 'assets/lorena.jpg', color: '#0e3430', db: 'acm-veltri', fb: 'acm_fallback' },
+  { id: 'romina', nombre: 'Romina Schiber', oficina: 'Coldwell Banker Seniority', cargo: 'Real Estate', tel: '+54 9 11 5247-2629', mail: '', foto: '', color: '#003979', marca: 'coldwell', logo: 'assets/coldwell.png', serv: 'https://seniority-revision.pages.dev', aj: 'acm_ajustes_romina', db: 'acm-romina-cb', fb: 'acm_fallback_romina' }];
+const corto = a => a.id === 'moni' ? 'Moni' : a.nombre.split(' ')[0];
+/* la foto y el mail se toman de los Ajustes del ACM de la agente, si están cargados ahí */
+const deAjustes = a => { const x = (a.aj && (ls(a.aj) || {}).asesora) || {}; return { foto: a.foto ? ABS(a.foto) : /^(data:image|https?:)/.test(x.foto || '') ? x.foto : '', mail: a.mail || x.email || '' }; };
 const COMPRADOR = 'Antes de decidir, compara varias propiedades parecidas: casi nunca mira una sola.\nFiltra las búsquedas por precio: si la propiedad queda arriba de su tope, directamente no la ve.\nMira el precio por metro cuadrado para saber si algo está caro o barato.\nLas propiedades que quedan caras frente a la competencia suman días publicadas y pierden interés.';
 const COMPRADOR_ALQ = 'Antes de decidir, compara varias propiedades parecidas: casi nunca mira una sola.\nFiltra las búsquedas por alquiler mensual: si la propiedad queda arriba de su tope, directamente no la ve.\nMira cuánto paga por metro cuadrado y qué incluye (expensas, cochera, comodidades) para saber si algo está caro o barato.\nLas propiedades que quedan caras frente a la competencia suman días publicadas y pierden interés.';
 const ALQ = () => R.op === 'alquiler';
@@ -393,7 +397,7 @@ function pintarExtP() { $('pExt').innerHTML = chipsExt(R.prop, 'data-px'); }
 $('pExt').onclick = e => { const b = e.target.closest('[data-px]'); if (!b) return; const P = R.prop, x = b.dataset.px; P.ext = Array.isArray(P.ext) ? P.ext : []; P.ext = P.ext.includes(x) ? P.ext.filter(y => y !== x) : P.ext.concat(x); P.carOk = true; b.classList.toggle('on'); cambio(); };
 
 /* ---------- formulario ---------- */
-$('ag').innerHTML = AG.map(a => `<option value="${a.id}">${a.nombre.split(' ')[0] === 'Mónica' ? 'Moni' : a.nombre.split(' ')[0]} · ${a.oficina}</option>`).join('');
+$('ag').innerHTML = AG.map(a => `<option value="${a.id}">${corto(a)} · ${a.oficina}</option>`).join('');
 const agente = () => AG.find(a => a.id === R.ag) || AG[0];
 function abrirRev(x) {
   R = x; R.prop = R.prop || {}; R.comps = R.comps || []; R.textos = R.textos || { comprador: COMPRADOR, mensaje: '' };
@@ -654,12 +658,12 @@ function pintarBus() {
 
 /* ---------- usar un ACM ---------- */
 let ACMS = [];
-function abrirAcmDb(n) { return new Promise(r => { try { const q = indexedDB.open(n); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('acms')) { d.close(); r(null); return; } r(d); }; q.onerror = () => r(null); } catch (e) { r(null); } }); }
+function abrirAcmDb(n) { return new Promise(r => { try { const q = indexedDB.open(n); q.onupgradeneeded = () => q.transaction.abort(); /* no crear una base vacía */ q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains('acms')) { d.close(); r(null); return; } r(d); }; q.onerror = () => r(null); } catch (e) { r(null); } }); }
 async function cargarAcms() {
   const a = agente(); const d = await abrirAcmDb(a.db);
   ACMS = d ? await new Promise(r => { const q = d.transaction('acms').objectStore('acms').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); }) : (ls(a.fb) || []);
   ACMS.sort((x, y) => (y.actualizado || 0) - (x.actualizado || 0));
-  $('acmSel').innerHTML = '<option value="">' + (ACMS.length ? 'Elegí un ACM de ' + (a.id === 'moni' ? 'Moni' : 'Lorena') + '…' : 'No hay ACM guardados en esta compu') + '</option>' + ACMS.map(x => `<option value="${esc(x.id)}">${esc(((x.portada || {}).direccion || 'Sin dirección') + ((x.portada || {}).localidad ? ', ' + x.portada.localidad : '') + (x.estado === 'terminado' ? ' · entregado' : ''))}</option>`).join('');
+  $('acmSel').innerHTML = '<option value="">' + (ACMS.length ? 'Elegí un ACM de ' + corto(a) + '…' : 'No hay ACM guardados en esta compu') + '</option>' + ACMS.map(x => `<option value="${esc(x.id)}">${esc(((x.portada || {}).direccion || 'Sin dirección') + ((x.portada || {}).localidad ? ', ' + x.portada.localidad : '') + (x.estado === 'terminado' ? ' · entregado' : ''))}</option>`).join('');
 }
 $('acmUsar').onclick = () => {
   const x = ACMS.find(o => o.id === $('acmSel').value); if (!x) return;
@@ -677,8 +681,8 @@ $('acmUsar').onclick = () => {
 
 /* ---------- vista previa ---------- */
 function datos() {
-  const a = agente(), P = R.prop;
-  return { tipo: 'revision', op: R.op || 'venta', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: a.mail, foto: ABS(a.foto), color: a.color },
+  const a = agente(), P = R.prop, y = deAjustes(a);
+  return { tipo: 'revision', op: R.op || 'venta', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: y.mail, foto: y.foto, color: a.color, ...(a.marca ? { marca: a.marca, cargo: a.cargo, logo: ABS(a.logo) } : {}) },
     prop: { dir: P.dir || '', zona: P.zona || '', moneda: P.moneda || 'USD', precio: P.precio || null, sup: P.sup || null, dias: P.dias || null, vis: P.vis || null, consultas: P.consultas != null ? P.consultas : '', visitas: P.visitas != null ? P.visitas : '', foto: P.foto || '', link: P.link || '', lat: P.lat != null ? P.lat : null, lng: P.lng != null ? P.lng : null, amb: P.amb || null, banos: P.banos || null, coch: P.coch != null ? P.coch : null, ant: P.ant != null ? P.ant : null },
     comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng, nota: (c.nota || '').trim(), amb: c.amb || null, banos: c.banos || null, coch: c.coch != null ? c.coch : null, ant: c.ant != null ? c.ant : null })),
     sugerido: R.sugerido || null, sugMoneda: monBase(), tc: R.tc > 0 ? R.tc : null, tcFecha: R.tcFecha || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '', compTit: (R.textos.compTit || '').trim(), compTxt: (R.textos.compTxt || '').trim() }, actualizado: new Date().toISOString() };
@@ -686,7 +690,7 @@ function datos() {
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612182334')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612182334')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612271214')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612271214')}"><\/script></body></html>`;
 }, 350); }
 function cambio() { autoNotas(); recalcular(); pintarPasos(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
 
@@ -799,7 +803,7 @@ $('bLink').onclick = async () => {
   if (!d.prop.dir) { $('lErr').hidden = false; $('lErr').textContent = 'Completá al menos la dirección de la propiedad.'; return; }
   const b = $('bLink'); b.disabled = true; b.textContent = 'Guardando…';
   try {
-    const r = await fetch(SERV + '/api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: R.link && R.link.id, nombre: d.prop.dir, data: d }) });
+    const r = await fetch((agente().serv || SERV) + '/api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: R.link && R.link.id, nombre: d.prop.dir, data: d }) });
     const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || 'el servicio respondió ' + r.status);
     const era = !!(R.link && R.link.id === j.id); R.link = { id: j.id, url: j.url }; guardar(); pintarPasos();
     mostrarLink(j.url, era ? '¡Listo! Se actualizó el mismo link de siempre:' : '¡Listo! Este es el link para mandarle:');
