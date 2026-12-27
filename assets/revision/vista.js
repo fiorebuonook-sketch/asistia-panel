@@ -3,9 +3,9 @@
   var D = JSON.parse(document.getElementById('data').textContent);
   var A = D.agente || {}, P = D.prop || {}, C = (D.comps || []).filter(function (c) { return c.precio > 0 || c.dir; });
   var T = D.textos || {}, ALQ = D.op === 'alquiler', gente = ALQ ? 'interesados' : 'compradores';
-  var V = A.color || '#0e3430', O = '#b38a42';
+  var V = A.color || '#0e3430', CB = A.marca === 'coldwell', O = CB ? '#1f69ff' : '#b38a42';
   var R = document.documentElement.style;
-  R.setProperty('--c', V); R.setProperty('--o', O); R.setProperty('--o2', '#e2c88f');
+  R.setProperty('--c', V); R.setProperty('--o', O); R.setProperty('--o2', CB ? '#a9cbff' : '#e2c88f'); if (CB) document.documentElement.classList.add('cb');
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (x) { return Math.round(x).toLocaleString('es-AR'); };
   var monP = P.moneda === '$' ? '$' : 'USD', mon = D.sugMoneda === '$' || D.sugMoneda === 'USD' ? D.sugMoneda : monP, TC = +D.tc > 0 ? +D.tc : null;
@@ -15,7 +15,7 @@
   var ppm = function (o) { var v = conv(o.precio, o.moneda); return v && o.sup > 0 ? v / o.sup : null; };
   var prom = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
   var oficina = A.oficina || 'Veltri Propiedades', pal = oficina.split(' ');
-  var brand = '<div class="brand">' + esc(pal[0].toUpperCase()) + (pal.length > 1 ? '<span>' + esc(pal.slice(1).join(' ').toUpperCase()) + '</span>' : '') + '</div>';
+  var brand = A.logo ? '<img class="logo" src="' + esc(A.logo) + '" alt="' + esc(oficina) + '">' : '<div class="brand">' + esc(pal[0].toUpperCase()) + (pal.length > 1 ? '<span>' + esc(pal.slice(1).join(' ').toUpperCase()) + '</span>' : '') + '</div>';
   var fecha = new Date(D.actualizado || Date.now()).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
   function dist(a, b) { var t = Math.PI / 180, dLa = (b.lat - a.lat) * t, dLo = (b.lng - a.lng) * t; var h = Math.pow(Math.sin(dLa / 2), 2) + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.pow(Math.sin(dLo / 2), 2); return 2 * 6371000 * Math.asin(Math.sqrt(h)); }
   var tieneLL = function (o) { return o.lat != null && o.lat !== '' && o.lng != null; };
@@ -73,7 +73,7 @@
     var cTit = String(T.compTit || '').trim(), cTxt = String(T.compTxt || '').trim();
     h += '<section class="sec" id="comparables"><div class="h">' + nro() + 'COMPARABLES</div><div class="h2">' + (cTit ? esc(cTit) : 'Propiedades parecidas publicadas hoy') + '</div><p class="lead">' + (cTxt ? esc(cTxt).replace(/«Ver publicación»|Ver publicación/, '<b>Ver publicación</b>') : 'Son avisos reales: tocá <b>Ver publicación</b> para verlos en el portal.') + '</p>';
     if (hayMapa) { var sinU = C.filter(function (c) { return !tieneLL(c); }).length;
-      h += '<div class="map mp"></div><p class="ley">' + (tieneLL(P) ? 'El pin dorado es tu propiedad; los números, los comparables.' : 'Los números son los comparables.') + (sinU ? ' ' + (sinU === 1 ? '1 comparable no tiene' : sinU + ' comparables no tienen') + ' ubicación exacta y no aparece' + (sinU === 1 ? '' : 'n') + ' en el mapa.' : '') + '</p>'; }
+      h += '<div class="map mp"></div><p class="ley">' + (tieneLL(P) ? 'El pin ' + (CB ? 'azul claro' : 'dorado') + ' es tu propiedad; los números, los comparables.' : 'Los números son los comparables.') + (sinU ? ' ' + (sinU === 1 ? '1 comparable no tiene' : sinU + ' comparables no tienen') + ' ubicación exacta y no aparece' + (sinU === 1 ? '' : 'n') + ' en el mapa.' : '') + '</p>'; }
     C.forEach(function (c, i) {
       var v = ppm(c), ch = [];
       if (c.sup > 0) ch.push([fmt(c.sup), 'm²']);
@@ -120,12 +120,9 @@
   } else if (T.mensaje) h += '<section class="sec"><div class="msg">' + esc(T.mensaje) + '</div></section>';
 
   /* 6. Contacto */
-  var tel = String(A.tel || '').replace(/\D/g, '');
-  var wa = tel.length >= 8 ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent('Hola ' + String(A.nombre || '').split(' ')[0] + ', vi la ' + (ALQ ? 'revisión del alquiler' : 'revisión de precio') + ' de ' + (P.dir || 'mi propiedad') + '.') : '';
-  h += '<section class="sec" id="contacto"><div class="h">TU ASESORA</div><div class="ag">' + (A.foto ? '<img src="' + esc(A.foto) + '" alt="">' : '') + '<div><b>' + esc(A.nombre || '') + '</b><div class="o">' + esc(oficina) + '</div>' +
+  h += '<section class="sec" id="contacto"><div class="h">TU ASESORA</div><div class="ag">' + (A.foto ? '<img src="' + esc(A.foto) + '" alt="">' : CB ? '<span class="ini">' + esc(String(A.nombre || '').split(' ').map(function (x) { return x.charAt(0); }).join('').slice(0, 2)) + '</span>' : '') + '<div><b>' + esc(A.nombre || '') + '</b><div class="o">' + (A.cargo ? esc(A.cargo) + ' · ' : '') + esc(oficina) + '</div>' +
     (A.tel ? '<a href="tel:' + esc(String(A.tel).replace(/[^\d+]/g, '')) + '">' + esc(A.tel) + '</a>' : '') + (A.mail ? '<a href="mailto:' + esc(A.mail) + '">' + esc(A.mail) + '</a>' : '') + '</div></div>' +
-    (wa ? '<a class="wa" href="' + esc(wa) + '" target="_blank" rel="noopener">Escribime por WhatsApp</a>' : '') +
-    '<p class="nota">Los datos de los comparables son los publicados en los portales a la fecha de este informe. Los precios publicados pueden diferir del valor final de cierre.</p></section>';
+    '<p class="nota">Los datos de los comparables son los publicados en los portales a la fecha de este informe. Los precios publicados pueden diferir del valor final de cierre.' + (CB ? ' Cada oficina de Coldwell Banker es de propiedad y gestión independiente.' : '') + '</p></section>';
   document.getElementById('app').innerHTML = h;
 
   /* mapa (teselas de OpenStreetMap) */
