@@ -2706,6 +2706,7 @@ if(A&&$('#panel').children.length){armarPanel()}
 })();
 </script>
 <script src="../assets/historial.js"></script>
+<script src="../assets/acm-mensaje.js?v=1"></script>
 <script>document.getElementById('pOk').addEventListener('click',function(){try{if(VER_COPIA)return;var t=(A.portada.direccion||'ACM sin dirección')+(A.portada.localidad?' · '+A.portada.localidad:'');AsistiaLog.add({tipo:'acm',agente:'moni',titulo:t,detalle:'PDF descargado'+(document.getElementById('pTerm').checked?' · marcado entregado':''),ref:A.id,copia:(function(){var x=JSON.parse(JSON.stringify(A));delete x._resBusqueda;return x})()})}catch(e){}})</script>
 </body>
 </html>
