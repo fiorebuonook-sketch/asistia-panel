@@ -213,6 +213,11 @@ label{font-size:12px;color:#5f6b68;font-weight:500;display:flex;flex-direction:c
 .pvbar button{font-size:13px;font-weight:600;letter-spacing:0;border-radius:999px;padding:7px 14px}
 @media(max-width:1000px){#app,#app.grande{grid-template-columns:1fr;grid-template-rows:64px 62px auto auto;height:auto}#panel,#preview{grid-column:1}#preview{grid-row:4}#panel{grid-row:3}}
 @media print{#pasosAcm,.pvbar{display:none!important}}
+
+.cz>i{display:flex;gap:4px;font-style:normal}.cz input{flex:1;min-width:0}.cz button{flex:none;padding:0 11px;font-size:16px;line-height:1}.cz button[hidden]{display:none}
+.cz.mano input{border-color:#e87722;background:#fff6ee;font-weight:600}
+.czver{border:1px solid #d5dce6;border-radius:12px;background:#fff;padding:10px 12px}.czver>summary{cursor:pointer;font-size:14px;font-weight:600}.czver>p{margin:8px 0!important}
+.czcols{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 </style>
 <style id="acmAlq">.opsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #dde4ee;border-radius:12px;padding:8px 10px}.opsel span{font-size:13px;font-weight:600;color:#5f6b7d;margin-right:auto}.opsel button{border-radius:999px;padding:7px 18px;font-weight:700}.opsel button.on{background:var(--verde);border-color:var(--verde);color:#fff}.subt{margin:8px 0 0;font-size:14px;color:var(--verde)}</style>
 </head>
@@ -2232,6 +2237,7 @@ function nuevoAcm(){
     dolar:{incluir:false,datos:null,fecha:null},
     calor:{incluir:false,f1:'',f2:'',f3:''},
     textos:{metodo:TXT_METODO,marketing:TXT_MKT},
+    cuadro:{incluir:true,promedio:true,resumen:true,cols:{},hp:'',prom:''},
     fijas:{metodo:true,marketing:true,contacto:true}};
 }
 function migrar(x){
@@ -2239,7 +2245,7 @@ function migrar(x){
   if(!x.operacion)x.operacion='venta';x.condiciones=Object.assign({},b.condiciones,x.condiciones);
   x.estado=x.estado||'pendiente';x.creado=x.creado||x.actualizado||Date.now();
   x.propiedad=Object.assign({},b.propiedad,x.propiedad);x.precios=Object.assign({},b.precios,x.precios);x.conclusiones=Object.assign({},b.conclusiones,x.conclusiones);
-  x.foda=x.foda||b.foda;x.dolar=x.dolar||b.dolar;x.mapa=x.mapa||{incluir:true};x.calor=Object.assign({},b.calor,x.calor);x.textos=Object.assign({},b.textos,x.textos);x.fijas=Object.assign({},b.fijas,x.fijas);
+  x.foda=x.foda||b.foda;x.dolar=x.dolar||b.dolar;x.mapa=x.mapa||{incluir:true};x.calor=Object.assign({},b.calor,x.calor);x.textos=Object.assign({},b.textos,x.textos);x.cuadro=Object.assign({},b.cuadro,x.cuadro,{cols:Object.assign({},(x.cuadro||{}).cols)});x.fijas=Object.assign({},b.fijas,x.fijas);
   if(x.indice===undefined)x.indice=true;if(!x.numero)x.numero=b.numero;if(!x.emitido)x.emitido=x.creado;if(x.ubicacion===undefined)x.ubicacion=null;
   x.comparables=(x.comparables||[]).map(c=>Object.assign(nuevoComp(),c,{k:Object.assign({},c.k)}));
   return x;
@@ -2266,21 +2272,31 @@ const c2=n=>n.toFixed(2).replace('.',',');
 function supH(x){const cub=aNum(x.cub),semi=aNum(x.semi)||0,des=aNum(x.descub)||0,tot=aNum(x.sup);
   if(cub>0)return cub+semi*.5+des*.3;return tot>0?tot:NaN}
 function coefTiempo(d){const n=aNum(d);if(ALQ()){if(/más/i.test(String(d||'')))return .9;if(!(n>0))return .96;return n<=15?.98:n<=30?.96:n<=60?.94:.9}if(/más/i.test(String(d||'')))return .9;if(!(n>0))return .95;return n<=60?.97:n<=180?.95:n<=365?.93:.9}
+/* Lo que se escribe a mano en el cuadro manda sobre la cuenta. Los valores en plata valen solo para la moneda y la operación en que se escribieron. */
+const numC=v=>{const n=parseFloat(String(v??'').replace(',','.'));return n>0&&n<=3?n:NaN};
+const MK=m=>(m||'USD')+'|'+(A.operacion||'venta');
+const aMano=(o,key,mk)=>{const n=aNum((o||{})[key]);return n>0&&(!mk||o[key+'K']===mk)?n:NaN};
+const supComp=c=>{const m=aMano(c.k,'h');return m>0?m:supH(c)};
+const supProp=()=>{const m=aMano(A.cuadro,'hp');return m>0?m:supH(A.propiedad)};
+function ppmComp(c){const m=aMano(c.k,'ppm',MK(c.moneda));return m>0?m:aNum(c.precio)/supComp(c)}
 function coefs(c){
-  const P=A.propiedad,k=c.k||{};const hc=supH(c),hp=supH(P);
+  const P=A.propiedad,k=c.k||{};const hc=supComp(c),hp=supProp();
   const auto={ubic:1,piso:1,
     estado:EST[P.cond]&&EST[c.cond]?r2(EST[P.cond]/EST[c.cond]):1,
     sup:hc>0&&hp>0?r2(Math.min(1.1,Math.max(.9,Math.pow(hc/hp,.1)))):1,
     tiempo:coefTiempo(c.dias)};
-  const v={};['ubic','piso','estado','sup','tiempo'].forEach(x=>{const o=aNum(k[x]);v[x]=o>0?o:auto[x]});
-  v.total=r2(v.ubic*v.piso*v.estado*v.sup*v.tiempo);return{v,auto}}
+  const v={};['ubic','piso','estado','sup','tiempo'].forEach(x=>{const o=numC(k[x]);v[x]=o>0?o:auto[x]});
+  const tot=numC(k.total);v.total=tot>0?tot:r2(v.ubic*v.piso*v.estado*v.sup*v.tiempo);return{v,auto}}
+function filasCuadro(){
+  return A.comparables.map((c,i)=>{const p=aNum(c.precio),h=supComp(c);if(!(p>0)||!(h>0)||(c.moneda||'USD')!==MON())return null;
+    const {v}=coefs(c);const ppm=ppmComp(c),m=aMano(c.k,'aj',MK(c.moneda));return{c,i,p,h,ppm,v,aj:m>0?m:ppm*v.total,oc:!!c.sinCuadro}}).filter(Boolean)}
 function calcCuadro(){
-  if(!A)return null;const hp=supH(A.propiedad);
-  const filas=A.comparables.map((c,i)=>{const p=aNum(c.precio),h=supH(c);if(!(p>0)||!(h>0)||(c.moneda||'USD')!==MON())return null;
-    const {v}=coefs(c);const ppm=p/h;return{c,i,p,h,ppm,v,aj:ppm*v.total}}).filter(Boolean);
+  if(!A)return null;const hp=supProp();
+  const filas=filasCuadro().filter(f=>!f.oc);
   if(!filas.length)return{filas,hp,prom:null};
-  const pr=prom(filas.map(f=>f.aj));const est=hp>0?redondeo(pr*hp,MON()):null;
-  return{filas,hp,prom:pr,est,pub:est?redondeo(est*MARGEN(),MON()):null};
+  const m=aMano(A.cuadro,'prom',MK(MON())),man=m>0;
+  const pr=man?m:prom(filas.map(f=>f.aj));const est=hp>0?redondeo(pr*hp,MON()):null;
+  return{filas,hp,man,prom:pr,est,pub:est?redondeo(est*MARGEN(),MON()):null};
 }
 function conclR(){
   const c=calcCuadro();if(!c||!c.filas.length)return null;const P=A.propiedad,out=[];
@@ -2288,7 +2304,7 @@ function conclR(){
   const mejores=c.filas.filter(f=>EST[f.c.cond]&&EST[P.cond]&&EST[f.c.cond]>EST[P.cond]).length;
   if(mejores)out.push((mejores===c.filas.length?'Los comparables están':'Parte de los comparables está')+' en mejor estado de conservación; por eso se aplicaron coeficientes de homologación por estado, superficie, ubicación, piso y tiempo en el mercado.');
   else out.push('Se aplicaron coeficientes de homologación por estado, superficie, ubicación, piso y tiempo en el mercado.');
-  if(c.est)out.push(ALQ()?'El valor promedio ajustado es de '+money(c.prom)+' por m² por mes, lo que da un alquiler mensual estimado de aproximadamente '+money(aNum(A.precios.estimado)||c.est)+'.':'El valor promedio ajustado es de USD '+fmtN(c.prom)+' por m², lo que da un valor estimado de venta de aproximadamente USD '+fmtP(aNum(A.precios.estimado)||c.est)+'.');
+  if(c.est)out.push(ALQ()?'El valor '+(c.man?'adoptado':'promedio ajustado')+' es de '+money(c.prom)+' por m² por mes, lo que da un alquiler mensual estimado de aproximadamente '+money(aNum(A.precios.estimado)||c.est)+'.':'El valor '+(c.man?'adoptado':'promedio ajustado')+' es de USD '+fmtN(c.prom)+' por m², lo que da un valor estimado de venta de aproximadamente USD '+fmtP(aNum(A.precios.estimado)||c.est)+'.');
   if(/reciclar|refaccionar/i.test(P.cond||''))out.push('El inmueble requiere una actualización para adecuarlo a los estándares actuales del mercado, lo que impacta en su valor frente a los comparables.');
   if(ALQ()&&String(P.expensas||'').trim())out.push('Las expensas son de $ '+P.expensas+' por mes y se suman al valor del alquiler.');
   return out.join('\n');
@@ -2303,7 +2319,7 @@ function autoTodo(){
   if(ch){clearTimeout(rT);rT=setTimeout(render,120);guardar()}
 }
 function pintarCalcR(){const el=document.getElementById('calcR');if(!el)return;const c=calcCuadro();
-  el.innerHTML=c&&c.est?`Cálculo: valor promedio ajustado <b>${money(c.prom)} por m²${ALQ()?' por mes':''}</b> × ${fmtN(c.hp)} m² homogeneizados de tu propiedad = <b>${money(c.prom*c.hp)}</b> (redondeado: ${money(c.est)}). La publicación sugerida es un ${ALQ()?5:3} % más, para dejar margen de negociación.`
+  el.innerHTML=c&&c.est?`Cálculo: valor ${c.man?'adoptado':'promedio ajustado'} <b>${money(c.prom)} por m²${ALQ()?' por mes':''}</b> × ${fmtN(c.hp)} m² homogeneizados de tu propiedad = <b>${money(c.prom*c.hp)}</b> (redondeado: ${money(c.est)}). La publicación sugerida es un ${ALQ()?5:3} % más, para dejar margen de negociación.`
     :'Para calcularlo, completá los m² de tu propiedad (paso 2) y el precio y los m² de al menos un comparable en '+(MON()==='$'?'pesos':'dólares')+'.'}
 
 /* ---------- Datos que vienen de Zonaprop ---------- */
@@ -2396,23 +2412,51 @@ function armarPanel(){
     s.append(check(A.fijas,'contacto','Contacto de la asesora'));
   }));
 }
+const COLS=[['precio',()=>ALQ()?'Alquiler':'Precio'],['h',()=>'Sup. homogeneizada'],['ppm',()=>'Valor por m²'],['ubic',()=>'Ubicación'],['piso',()=>'Piso'],['estado',()=>'Estado'],['sup',()=>'Superficie'],['tiempo',()=>'Tiempo publicado'],['total',()=>'Coef. total'],['aj',()=>'Valor por m² ajustado']];
 function armarCuadro(s){
-    const re=()=>{cambio();s.innerHTML='';armarCuadro(s)};
-    s.append(hint('Para cada comparable elegí cómo es <b>su ubicación y su piso comparados con tu propiedad</b>. El estado, la superficie y el tiempo publicado se calculan solos; si querés, cambiá el número. Las cuentas se hacen solas.'));
-    const c=calcCuadro();
-    if(!c||!c.filas.length){s.append(hint(`<span style="color:#8a2626">Todavía no hay comparables con precio y m² en la moneda elegida (${MON()==='$'?'pesos':'dólares'}). Completalos en el paso 3.</span>`));return}
-    c.filas.forEach(f=>{const x=f.c,{auto}=coefs(x);x.k=x.k||{};
+    const CU=A.cuadro,ups=[];const re=()=>{cambio();autoTodo();s.innerHTML='';armarCuadro(s)};
+    const pintar=()=>ups.forEach(u=>u());const tocar=()=>{cambio();autoTodo();pintar()};
+    /* casillero con el valor a la vista: se escribe encima y ↺ vuelve a la cuenta */
+    const casilla=(lbl,ver,man,poner,sacar)=>{const l=document.createElement('label');l.className='cz';l.innerHTML='<span></span><i><input inputmode="decimal"><button type="button" title="Volver al valor calculado">↺</button></i>';
+      l.querySelector('span').textContent=lbl;const i=l.querySelector('input'),b=l.querySelector('button');
+      const u=()=>{const m=man();l.classList.toggle('mano',m);b.hidden=!m;if(document.activeElement!==i)i.value=ver()};ups.push(u);
+      i.oninput=()=>{if(!i.value.trim())sacar();else if(poner(i.value)===false)return;tocar()};i.onblur=()=>setTimeout(u,0);
+      b.onclick=e=>{e.preventDefault();sacar();tocar()};return l};
+    const plata=(o,key,lbl,ver,mk)=>casilla(lbl,ver,()=>aMano(o,key,mk&&mk())>0,v=>{if(!(aNum(v)>0))return false;o[key]=v;if(mk)o[key+'K']=mk()},()=>{delete o[key];delete o[key+'K']});
+    s.append(check(CU,'incluir','Incluir el cuadro comparativo en el informe','incl'));
+    s.append(hint('Todos los valores se pueden cambiar: escribí encima. Lo que cambies queda marcado en naranja y con <b>↺</b> vuelve a la cuenta automática.'));
+    const todas=filasCuadro();
+    if(!todas.length){s.append(hint(`<span style="color:#8a2626">Todavía no hay comparables con precio y m² en la moneda elegida (${MON()==='$'?'pesos':'dólares'}). Completalos en el paso 3.</span>`));return}
+    const dv=document.createElement('details');dv.className='czver';dv.open=!!CU._ver;dv.ontoggle=()=>{CU._ver=dv.open};dv.innerHTML='<summary>Qué se ve en el cuadro</summary>';
+    const g=document.createElement('div');g.className='czcols';COLS.forEach(([k,n])=>g.append(check(CU.cols,k,n())));g.append(check(CU,'promedio','Renglón del promedio'),check(CU,'resumen','Recuadros de abajo'));
+    dv.append(hint('Destildá lo que no quieras mostrar. Las cuentas siguen igual.'),g);s.append(dv);
+    todas.forEach(f=>{const x=f.c;x.k=x.k||{};const k=x.k;
+      const F=()=>filasCuadro().find(y=>y.c===x)||f;const mk=()=>MK(x.moneda);
       const box=document.createElement('div');box.className='comp';
-      box.innerHTML=`<h4>Comparable ${f.i+1} · ${esc(x.direccion||'')}<span class="sp"></span></h4><div class="hint">${money(f.p)} ÷ ${fmtN(f.h)} m² homogeneizados = <b>${money(f.ppm)}/m²</b></div>`;
-      const sel=(key,lbl)=>{const l=document.createElement('label');l.textContent=lbl;const se=document.createElement('select');se.innerHTML=NIVEL.map(([v,t])=>`<option value="${v}">${t} (${c2(+v)})</option>`).join('');se.value=String(aNum(x.k[key])||1);if(!se.value)se.value='1';se.onchange=()=>{x.k[key]=se.value;re()};l.append(se);return l};
-      const est=document.createElement('label');est.textContent='Estado del comparable';const es=document.createElement('select');es.innerHTML='<option value="">Sin dato</option>'+ESTN.map(n=>`<option>${n}</option>`).join('');es.value=x.cond||'';es.onchange=()=>{x.cond=es.value;delete x.k.estado;re()};est.append(es);
-      const num=(key,lbl)=>{const l=document.createElement('label');l.textContent=lbl;const i=document.createElement('input');i.placeholder=c2(auto[key])+' (auto)';i.value=x.k[key]||'';i.onchange=()=>{const v=aNum(i.value);if(v>0)x.k[key]=String(v);else delete x.k[key];re()};l.append(i);return l};
-      box.append(fila(sel('ubic','Ubicación'),sel('piso','Piso / planta')));
-      box.append(fila4(est,num('estado','Coef. estado'),num('sup','Coef. superficie'),num('tiempo','Coef. tiempo publicado')));
-      const r=document.createElement('div');r.className='estado ok';r.innerHTML=`Coeficiente total <b>${c2(f.v.total)}</b> → valor ajustado <b>${money(f.aj)}/m²</b>`;box.append(r);
+      box.innerHTML=`<h4>Comparable ${f.i+1} · ${esc(x.direccion||'')}<span class="sp"></span></h4>`;
+      const ch=document.createElement('label');ch.className='chk';ch.innerHTML=`<input type="checkbox" ${x.sinCuadro?'':'checked'}> Mostrar en el cuadro`;ch.querySelector('input').onchange=e=>{x.sinCuadro=!e.target.checked;re()};box.append(ch);
+      if(x.sinCuadro){box.append(hint('Oculto: no aparece en el cuadro ni cuenta para el promedio. Su lámina con fotos sigue en el informe.'));s.append(box);return}
+      const coef=(key,lbl)=>casilla(lbl,()=>c2(F().v[key]),()=>numC(k[key])>0&&!(key==='ubic'&&numC(k[key])===1)&&!(key==='piso'&&numC(k[key])===1),v=>{const n=numC(v);if(!(n>0))return false;k[key]=String(r2(n))},()=>{delete k[key]});
+      const sel=(key,lbl)=>{const l=document.createElement('label');l.textContent=lbl;const se=document.createElement('select');se.innerHTML=NIVEL.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')+'<option value="">Otro número</option>';
+        ups.push(()=>{const v=String(F().v[key]);se.value=NIVEL.some(n=>n[0]===v)?v:''});se.onchange=()=>{if(se.value)k[key]=se.value;tocar()};l.append(se);return l};
+      const est=document.createElement('label');est.textContent='Estado del comparable';const es=document.createElement('select');es.innerHTML='<option value="">Sin dato</option>'+ESTN.map(n=>`<option>${n}</option>`).join('');es.value=x.cond||'';es.onchange=()=>{x.cond=es.value;delete k.estado;tocar()};est.append(es);
+      box.append(fila(plata(k,'h','Sup. homogeneizada (m²)',()=>fmtN(F().h)),plata(k,'ppm','Valor por m² ('+MON()+')',()=>fmtN(F().ppm),mk)));
+      box.append(fila(sel('ubic','Ubicación, comparada con la tuya'),coef('ubic','Coef. ubicación')));
+      box.append(fila(sel('piso','Piso, comparado con el tuyo'),coef('piso','Coef. piso')));
+      box.append(fila(est,coef('estado','Coef. estado')));
+      box.append(fila(coef('sup','Coef. superficie'),coef('tiempo','Coef. tiempo publicado')));
+      box.append(fila(coef('total','Coef. total'),plata(k,'aj','Valor por m² ajustado ('+MON()+')',()=>fmtN(F().aj),mk)));
       s.append(box)});
-    const res=document.createElement('div');res.className='estado ok';res.style.fontSize='14px';
-    res.innerHTML=c.est?`Promedio ajustado: <b>${money(c.prom)}/m²</b> × ${fmtN(c.hp)} m² de tu propiedad → ${ALQ()?'alquiler mensual estimado':'valor estimado'} <b>${money(c.est)}</b>`:'Completá los m² de tu propiedad en el paso 2 para calcular el valor.';s.append(res);
+    const c0=calcCuadro();if(!c0.filas.length){s.append(hint('<span style="color:#8a2626">Ocultaste todos los comparables: el cuadro no sale en el informe.</span>'));pintar();return}
+    const rb=document.createElement('div');rb.className='comp';rb.innerHTML='<h4>Resultado</h4>';const C=calcCuadro,PR=A.precios;
+    const verEst=()=>String(PR.estimado||'').trim()?PR.estimado:(C().est?fmtP(C().est):'');
+    const copiar=()=>document.querySelectorAll('#panel [data-auto="estimado"]').forEach(e=>{e.value=PR.estimado||''});
+    rb.append(fila(plata(CU,'hp','M² homogeneizados de tu propiedad',()=>C().hp>0?fmtN(C().hp):''),plata(CU,'prom','Promedio por m² ('+MON()+')',()=>fmtN(C().prom),()=>MK(MON()))));
+    rb.append(casilla(ALQ()?'Alquiler mensual resultante':'Valor resultante',verEst,()=>!!(PR._editado||{}).estimado&&aNum(PR.estimado)>0,
+      v=>{if(!(aNum(v)>0))return false;PR.estimado=v;PR._editado=Object.assign({},PR._editado,{estimado:true});copiar()},
+      ()=>{PR._editado=Object.assign({},PR._editado,{estimado:false});PR.estimado=C().est?fmtP(C().est):'';PR._auto=Object.assign({},PR._auto,{estimado:PR.estimado});copiar()}));
+    const nt=hint('');ups.push(()=>{const c=C();nt.innerHTML=c.est?`${money(c.prom)}/m² × ${fmtN(c.hp)} m² = <b>${money(c.est)}</b> (redondeado).`+(c.man?' Como cambiaste el promedio a mano, en el informe figura como «Valor adoptado».':''):'Completá los m² de tu propiedad en el paso 2 para calcular el valor.'});rb.append(nt);
+    s.append(rb);pintar();
 }
 function compForm(c,i){
   const d=document.createElement('div');d.className='comp';
@@ -2457,7 +2501,7 @@ function compForm(c,i){
     bt.disabled=true;c.estado={t:'load',m:'Buscando el aviso en Zonaprop… tarda unos 20 segundos.'};pintarEst();
     try{
       const r=await traerZonaprop(c.link,m=>{c.estado={t:'load',m};pintarEst()});
-      Object.assign(c,r);delete c.descLarga;delete c.barrio;if(c.imagenes.length>2&&c.elegidas.length<3)c.elegidas=[0,1,2];c.estado={t:'ok',m:'Listo. Revisá los datos, elegí el estado y las fotos.'};
+      Object.assign(c,r);if(c.k)['h','ppm','aj'].forEach(q=>delete c.k[q]);delete c.descLarga;delete c.barrio;if(c.imagenes.length>2&&c.elegidas.length<3)c.elegidas=[0,1,2];c.estado={t:'ok',m:'Listo. Revisá los datos, elegí el estado y las fotos.'};
       pintarCuerpo();cambio();
     }catch(e){c.estado={t:'err',m:e.message||String(e)}}
     bt.disabled=false;pintarEst();guardar();
@@ -2537,7 +2581,7 @@ const PL={
    <div style="display:flex;gap:18px;align-items:center;background:${CB};color:#fff;padding:16px 20px"><b style="width:44px;height:44px;border-radius:50%;background:${OR};display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">★</b><div><div style="font-size:24px;font-weight:800">${esc(A.portada.direccion||'Tu propiedad')}</div><div style="font-size:19px;color:${CBL}">Tu propiedad${A.propiedad.sup?' · '+esc(A.propiedad.sup)+' m²':''}</div></div></div>
    ${items.map(({c,i,d})=>`<div style="display:flex;gap:18px;align-items:center;background:${CBP};padding:${items.length>5?10:15}px 20px"><b style="width:44px;height:44px;border-radius:50%;background:${CB};color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none">${i+1}</b><div style="flex:1;min-width:0"><div style="font-size:22px;font-weight:800;color:${CB};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.direccion||'Comparable '+(i+1))}</div><div style="font-size:18px;color:${GR}">${[c.sup?c.sup+' m²':'',c.precio?(c.moneda==='$'?'$ ':'USD ')+c.precio:''].filter(Boolean).map(esc).join(' · ')}</div></div><div style="font-size:20px;font-weight:800;color:${OR};white-space:nowrap">${d!=null?fmtDist(d):'—'}</div></div>`).join('')}
   </div>${FOOT(pi.pg)}</div>`},
- comp:(c,i,pi)=>{const im=c.elegidas.map(k=>c.imagenes[k]).filter(Boolean);const h=supH(c),p=aNum(c.precio);
+ comp:(c,i,pi)=>{const im=c.elegidas.map(k=>c.imagenes[k]).filter(Boolean);const h=supComp(c),p=aNum(c.precio);
   const sub=A.ubicacion;const d=sub?.lat!=null&&c.lat!=null?distM(sub,c):null;
   const det=[['Expensas',c.expensas?'$ '+c.expensas:''],['Ambientes',c.amb],['Dormitorios',c.dorm],['Baños',c.banos],['Cocheras',c.coch],['Piso',c.piso],['Antigüedad',c.antig?c.antig+' años':''],['Estado',c.cond],['Sup. cubierta',c.cub?c.cub+' m²':''],['Semicubierta',c.semi?c.semi+' m²':'']].filter(x=>String(x[1]||'').trim());
   const ls_=lineas(c.descripcion);const tit=ls_.filter(x=>!/^[-•]/.test(x)),bul=ls_.filter(x=>/^[-•]/.test(x)).map(x=>x.replace(/^[-•]\s*/,''));
@@ -2547,7 +2591,7 @@ const PL={
   return`<div class="slide">${LOGO_TR}
   ${HD('04','PROPIEDADES EN LA','ZONA PUBLICADAS')}
   ${fotos}
-  <div style="position:absolute;left:90px;top:780px;width:980px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:10px">${tile((ALQ()?'ALQUILER ':'PRECIO ')+(c.moneda==='$'?'$':'USD'),c.precio?esc(c.precio):'—',1)}${tile('SUP. TOTAL',c.sup?esc(c.sup)+' m²':'—')}${tile((c.moneda==='$'?'$':'USD')+' / M² HOMOG.',p>0&&h>0?fmtN(p/h):'—')}${tile('PUBLICADO',c.dias?esc(c.dias)+' días':'—')}</div>
+  <div style="position:absolute;left:90px;top:780px;width:980px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:10px">${tile((ALQ()?'ALQUILER ':'PRECIO ')+(c.moneda==='$'?'$':'USD'),c.precio?esc(c.precio):'—',1)}${tile('SUP. TOTAL',c.sup?esc(c.sup)+' m²':'—')}${tile((c.moneda==='$'?'$':'USD')+' / M² HOMOG.',p>0&&h>0?fmtN(ppmComp(c)):'—')}${tile('PUBLICADO',c.dias?esc(c.dias)+' días':'—')}</div>
   <div style="position:absolute;left:1120px;top:290px;width:720px">
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><span style="background:${OR};color:#fff;font-size:19px;font-weight:800;letter-spacing:.08em;padding:8px 16px">COMPARABLE ${i+1}</span>${d!=null?`<span style="background:${CB};color:#fff;font-size:19px;font-weight:700;padding:8px 16px">${fmtDist(d)} de tu propiedad</span>`:''}</div>
    <div style="font-size:30px;font-weight:800;color:${CB};line-height:1.2">${esc(c.direccion||'Ubicación')}</div>
@@ -2557,18 +2601,23 @@ const PL={
   </div>
   ${c.link?`<a href="${esc(c.link)}" style="position:absolute;left:1700px;top:820px;width:140px;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px">${qrSVG(c.link.split('?')[0],120,CB)}<span style="font-size:13px;font-weight:800;letter-spacing:.1em;color:${OR}">VER AVISO</span></a>`:''}
   ${FOOT(pi.pg)}</div>`},
- cuadro:(pi)=>{const c=calcCuadro();const F=c?c.filas:[];const big=F.length>5;
+ cuadro:(pi)=>{const c=calcCuadro(),CU=A.cuadro;const F=c?c.filas:[];const big=F.length>5;const m=MON()==='$'?'$':'USD';
   const th=s=>`<th style="background:${CB};color:#fff;font-size:${big?16:18}px;font-weight:700;padding:14px 8px;text-align:center;line-height:1.2">${s}</th>`;
   const td=(s,b)=>`<td style="padding:${big?10:15}px 8px;text-align:center;font-size:${big?18:21}px;${b?`font-weight:800;color:${CB}`:`color:${TX}`};border-bottom:1.5px solid #e3e8f0">${s}</td>`;
+  const K=[['precio',(ALQ()?'Alquiler':'Precio')+'<br>'+m,f=>fmtN(f.p)],['h','Sup.<br>homog.',f=>fmtN(f.h)+' m²'],['ppm',m+'/m²',f=>fmtN(f.ppm)],['ubic','Ubicación',f=>c2(f.v.ubic)],['piso','Piso',f=>c2(f.v.piso)],['estado','Estado',f=>c2(f.v.estado)],['sup','Superficie',f=>c2(f.v.sup)],['tiempo','Tiempo<br>publicado',f=>c2(f.v.tiempo)],['total','Coef.<br>total',f=>c2(f.v.total),1],['aj',m+'/m²<br>ajustado',f=>fmtN(f.aj),1]].filter(k=>CU.cols[k[0]]!==false);
+  const ve=k=>K.some(x=>x[0]===k);const nota=[['ubic','piso','estado','sup','tiempo','total','aj'].some(ve)?'Valores publicados homologados con coeficientes correctores.':'',ve('h')?'Superficie homogeneizada: cubierta + 50 % semicubierta.':''].filter(Boolean).join(' ');
+  const pl=c&&c.man?'Valor adoptado':'Promedio ajustado';const pc=`font-weight:800;color:${CB};background:${CBP}`;
+  const fp=!F.length||CU.promedio===false?'':ve('aj')&&K.length>1?`<tr><td colspan="${K.length}" style="padding:16px 8px;text-align:right;font-size:22px;${pc};font-weight:700">${pl}</td><td style="padding:16px 8px;text-align:center;font-size:24px;${pc}">${fmtN(c.prom)}</td></tr>`
+    :`<tr><td colspan="${K.length+1}" style="padding:16px 24px;text-align:right;font-size:24px;${pc}">${pl}: ${money(c.prom)} / m²</td></tr>`;
   return`<div class="slide">${LOGO_TR}
   ${HD('05','CUADRO','COMPARATIVO')}
-  <div style="position:absolute;left:1000px;top:200px;width:600px;font-size:19px;line-height:1.4;color:${GR}">Valores publicados homologados con coeficientes correctores. Superficie homogeneizada: cubierta + 50 % semicubierta.</div>
+  ${nota?`<div style="position:absolute;left:1000px;top:200px;width:600px;font-size:19px;line-height:1.4;color:${GR}">${nota}</div>`:''}
   <table style="position:absolute;left:90px;top:300px;width:1740px;border-collapse:collapse">
-   <tr>${th('Comparable')}${th((ALQ()?'Alquiler':'Precio')+'<br>'+(MON()==='$'?'$':'USD'))}${th('Sup.<br>homog.')}${th((MON()==='$'?'$':'USD')+'/m²')}${th('Ubicación')}${th('Piso')}${th('Estado')}${th('Superficie')}${th('Tiempo<br>publicado')}${th('Coef.<br>total')}${th((MON()==='$'?'$':'USD')+'/m²<br>ajustado')}</tr>
-   ${F.map(f=>`<tr>${td(`<div style="text-align:left;font-weight:700;color:${CB};max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.i+1}. ${esc(f.c.direccion||'Comparable')}</div>`)}${td(fmtN(f.p))}${td(fmtN(f.h)+' m²')}${td(fmtN(f.ppm))}${td(c2(f.v.ubic))}${td(c2(f.v.piso))}${td(c2(f.v.estado))}${td(c2(f.v.sup))}${td(c2(f.v.tiempo))}${td(c2(f.v.total),1)}${td(fmtN(f.aj),1)}</tr>`).join('')||`<tr><td colspan="11" style="padding:60px;text-align:center;font-size:26px;color:${GR}">Cargá comparables con precio y m² en la moneda elegida.</td></tr>`}
-   ${F.length?`<tr><td colspan="10" style="padding:16px 8px;text-align:right;font-size:22px;font-weight:700;color:${CB};background:${CBP}">Promedio ajustado</td><td style="padding:16px 8px;text-align:center;font-size:24px;font-weight:800;color:${CB};background:${CBP}">${fmtN(c.prom)}</td></tr>`:''}
+   <tr>${th('Comparable')}${K.map(k=>th(k[1])).join('')}</tr>
+   ${F.map(f=>`<tr>${td(`<div style="text-align:left;font-weight:700;color:${CB};max-width:${K.length>7?330:620}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.i+1}. ${esc(f.c.direccion||'Comparable')}</div>`)}${K.map(k=>td(k[2](f),k[3])).join('')}</tr>`).join('')||`<tr><td colspan="${K.length+1}" style="padding:60px;text-align:center;font-size:26px;color:${GR}">Cargá comparables con precio y m² en la moneda elegida.</td></tr>`}
+   ${fp}
   </table>
-  ${c&&c.est?`<div style="position:absolute;left:90px;top:850px;width:1740px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">${tile('TU PROPIEDAD',fmtN(c.hp)+' m² homogeneizados')}${tile('VALOR PROMEDIO AJUSTADO',money(c.prom)+' / m²')}${tile(ALQ()?'ALQUILER RESULTANTE':'VALOR RESULTANTE',usd(A.precios.estimado||c.est)+(ALQ()?' / mes':''),1)}</div>`:''}
+  ${c&&c.est&&CU.resumen!==false?`<div style="position:absolute;left:90px;top:850px;width:1740px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">${tile('TU PROPIEDAD',fmtN(c.hp)+' m² homogeneizados')}${tile(c.man?'VALOR ADOPTADO':'VALOR PROMEDIO AJUSTADO',money(c.prom)+' / m²')}${tile(ALQ()?'ALQUILER RESULTANTE':'VALOR RESULTANTE',usd(A.precios.estimado||c.est)+(ALQ()?' / mes':''),1)}</div>`:''}
   ${FOOT(pi.pg)}</div>`},
  precio:(pi)=>{const ps=lineas(A.conclusiones.puntos);return`<div class="slide">${LOGO_TR}
   ${ALQ()?HD('06','VALOR DE','ALQUILER'):HD('06','PRECIO DE','PUBLICACIÓN')}
@@ -2620,7 +2669,7 @@ function laminas(){
     ['calor','Mapa de calor'+(calorVacio?' · sin capturas':''),PL.calor,A.calor.incluir===false||calorVacio,2],
     ['mapa','Mapa de comparables'+(A.ubicacion?.lat!=null?'':' · sin ubicación'),PL.mapa,A.mapa.incluir===false||A.ubicacion?.lat==null||!A.comparables.length,2]];
   A.comparables.forEach((x,i)=>L.push(['comp'+i,'Comparable '+(i+1),pi=>PL.comp(x,i,pi),false,3]));
-  L.push(['cuadro','Cuadro ACM'+(c&&c.filas.length?'':' · sin datos'),PL.cuadro,!(c&&c.filas.length),4],['precio',ALQ()?'Valor de alquiler':'Precio de publicación',PL.precio,false,5],['condic','Condiciones del alquiler',PL.condic,!ALQ(),5],
+  L.push(['cuadro','Cuadro ACM'+(c&&c.filas.length?'':' · sin datos'),PL.cuadro,A.cuadro.incluir===false||!(c&&c.filas.length),4],['precio',ALQ()?'Valor de alquiler':'Precio de publicación',PL.precio,false,5],['condic','Condiciones del alquiler',PL.condic,!ALQ(),5],
     ['marketing','Plan de marketing',PL.marketing,fx('marketing'),6],['contacto','Contacto',PL.contacto,fx('contacto'),null]);
   let n=0;const tot=L.filter(x=>!x[3]).length;const caps=[];
   L.forEach(x=>{if(x[3])return;n++;x.pag=n;if(x[4]!=null&&!caps.find(k=>k.i===x[4]))caps.push({i:x[4],num:CAPS[x[4]][0],nombre:CAPS[x[4]][1],desc:CAPS[x[4]][2],pag:n})});
@@ -2812,7 +2861,7 @@ function faltas(i){const F=[];if(!A)return F;
   if(i===1){const p=A.propiedad;if(!t(p.cub)&&!t(p.sup))F.push('Faltan los m²');if(!t(p.amb))F.push('Faltan los ambientes');if(!t(p.cond))F.push('Falta el estado general')}
   if(i===2){A.comparables.forEach((c,k)=>{if(!usado(c))return;const q=[];if(!t(c.direccion))q.push('la ubicación');if(!t(c.precio))q.push('el precio');if(!t(c.sup)&&!t(c.cub))q.push('los m²');if(!t(c.cond))q.push('el estado');if(q.length)F.push('Al comparable '+(k+1)+' le falta '+(q.length>1?q.slice(0,-1).join(', ')+' y '+q[q.length-1]:q[0]))});
     if(A.comparables.filter(completo).length<2)F.push('Cargá al menos 2 comparables completos')}
-  if(i===3){const c=calcCuadro();if(!c||c.filas.length<2)F.push('Hacen falta al menos 2 comparables con m² en la misma moneda');else if(!c.est)F.push('Faltan los m² de tu propiedad (paso 2)')}
+  if(i===3&&A.cuadro.incluir!==false){const c=calcCuadro();if(!c||c.filas.length<2)F.push('Hacen falta al menos 2 comparables con m² en la misma moneda');else if(!c.est)F.push('Faltan los m² de tu propiedad (paso 2)')}
   if(i===4){if(!t(A.precios.publicacion))F.push('Falta el precio de publicación');if(!t(A.conclusiones.puntos))F.push('Faltan las conclusiones')}
   return F}
 const listo=i=>!PASOS[i].op&&!faltas(i).length;
