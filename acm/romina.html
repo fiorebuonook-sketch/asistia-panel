@@ -214,6 +214,7 @@ label{font-size:12px;color:#5f6b68;font-weight:500;display:flex;flex-direction:c
 @media(max-width:1000px){#app,#app.grande{grid-template-columns:1fr;grid-template-rows:64px 62px auto auto;height:auto}#panel,#preview{grid-column:1}#preview{grid-row:4}#panel{grid-row:3}}
 @media print{#pasosAcm,.pvbar{display:none!important}}
 
+.rsl{display:flex;flex-direction:column;gap:6px}.rslb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#5f6b7d}.rslb button{font-size:12px;padding:4px 10px;border-radius:99px}
 .cz>i{display:flex;gap:4px;font-style:normal}.cz input{flex:1;min-width:0}.cz button{flex:none;padding:0 11px;font-size:16px;line-height:1}.cz button[hidden]{display:none}
 .cz.mano input{border-color:#e87722;background:#fff6ee;font-weight:600}
 .czver{border:1px solid #d5dce6;border-radius:12px;background:#fff;padding:10px 12px}.czver>summary{cursor:pointer;font-size:14px;font-weight:600}.czver>p{margin:8px 0!important}
@@ -2413,6 +2414,21 @@ function armarPanel(){
   }));
 }
 const COLS=[['precio',()=>ALQ()?'Alquiler':'Precio'],['h',()=>'Sup. homogeneizada'],['ppm',()=>'Valor por m²'],['ubic',()=>'Ubicación'],['piso',()=>'Piso'],['estado',()=>'Estado'],['sup',()=>'Superficie'],['tiempo',()=>'Tiempo publicado'],['total',()=>'Coef. total'],['aj',()=>'Valor por m² ajustado']];
+/* Lo que se quiere destacar de un comparable («Tiene cochera»). Es solo texto: no toca las cuentas. */
+function ideasResalta(c){const I=[],P=A.propiedad,n=v=>aNum(v)||0,d=String(c.descripcion||'');
+  const add=x=>{if(!I.includes(x))I.push(x)};
+  if(n(c.coch)>0||rasgo(d,RASGOS[0][0])>0)add(n(c.coch)>1?'Tiene '+n(c.coch)+' cocheras':'Tiene cochera');
+  if(EST[c.cond]>EST[P.cond])add('Mejor estado');
+  if(supComp(c)>supProp()*1.1)add('Más superficie');
+  if(n(c.amb)>n(P.amb)&&n(P.amb)>0)add('Más ambientes');
+  if(String(c.antig).trim()!==''&&String(P.antig).trim()!==''&&n(c.antig)<n(P.antig)-4)add('Más nuevo');
+  RASGOS.slice(1).forEach(([rx,l])=>{if(l!=='vidriera'&&rasgo(d,rx)>0)add('Con '+l)});
+  return I.slice(0,6)}
+function campoResalta(c){const w=document.createElement('div');w.className='rsl';
+  const l=campo(c,'resalta','Resaltar en su lámina (opcional)',{ph:'Ej.: Vale más porque tiene cochera'});const i=l.querySelector('input');i.maxLength=60;w.append(l);
+  const g=document.createElement('div');g.className='rslb';w.append(g);w.ideas=()=>{const I=ideasResalta(c);g.innerHTML=I.length?'Sugerencias:':'';I.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;
+    b.onclick=()=>{const p=i.value.split(' · ').map(y=>y.trim()).filter(Boolean);const k=p.indexOf(x);if(k>=0)p.splice(k,1);else p.push(x);const v=p.join(' · ');if(v.length>60){toast('No entra más texto en la etiqueta');return}c.resalta=i.value=v;cambio()};g.append(b)})};w.ideas();
+  return w}
 function armarCuadro(s){
     const CU=A.cuadro,ups=[];const re=()=>{cambio();autoTodo();s.innerHTML='';armarCuadro(s)};
     const pintar=()=>ups.forEach(u=>u());const tocar=()=>{cambio();autoTodo();pintar()};
@@ -2479,6 +2495,7 @@ function compForm(c,i){
     cuerpo.append(fila4(campo(c,'sup','Sup. total m²'),campo(c,'cub','Cubierta m²'),campo(c,'semi','Semicubierta m²'),campo(c,'cond','Estado',{select:['',...ESTN]})));
     cuerpo.append(fila4(campo(c,'amb','Ambientes'),campo(c,'dorm','Dormitorios'),campo(c,'banos','Baños'),campo(c,'coch','Cocheras')));
     cuerpo.append(fila4(campo(c,'piso','Piso'),campo(c,'antig','Antigüedad (años)'),campo(c,'expensas','Expensas ($/mes)'),document.createElement('span')));
+    const rs=campoResalta(c);cuerpo.append(rs);cuerpo.onchange=()=>rs.ideas();
     cuerpo.append(campo(c,'descripcion','Descripción corta (los renglones que empiezan con - salen como viñetas)',{area:1,rows:4}));
     const gl=document.createElement('label');gl.textContent='Ubicación en el mapa (se completa sola)';const gi=document.createElement('input');gi.placeholder='Pegá un link de Google Maps o «latitud, longitud»';gi.value=c.lat!=null?(+c.lat).toFixed(6)+', '+(+c.lng).toFixed(6):'';
     gi.onchange=()=>{const k=parseCoords(gi.value);if(k){c.lat=k.lat;c.lng=k.lng;c.geoManual=true}else if(!gi.value.trim()){c.lat=c.lng=null;c.geoManual=false;c.geoq=null}cambio();pintarGeoEstado()};gl.append(gi);cuerpo.append(gl);
@@ -2594,6 +2611,7 @@ const PL={
   <div style="position:absolute;left:90px;top:780px;width:980px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:10px">${tile((ALQ()?'ALQUILER ':'PRECIO ')+(c.moneda==='$'?'$':'USD'),c.precio?esc(c.precio):'—',1)}${tile('SUP. TOTAL',c.sup?esc(c.sup)+' m²':'—')}${tile((c.moneda==='$'?'$':'USD')+' / M² HOMOG.',p>0&&h>0?fmtN(ppmComp(c)):'—')}${tile('PUBLICADO',c.dias?esc(c.dias)+' días':'—')}</div>
   <div style="position:absolute;left:1120px;top:290px;width:720px">
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><span style="background:${OR};color:#fff;font-size:19px;font-weight:800;letter-spacing:.08em;padding:8px 16px">COMPARABLE ${i+1}</span>${d!=null?`<span style="background:${CB};color:#fff;font-size:19px;font-weight:700;padding:8px 16px">${fmtDist(d)} de tu propiedad</span>`:''}</div>
+   ${String(c.resalta||'').trim()?`<div style="background:#fdf0e6;border-left:8px solid ${OR};color:#a4520f;font-size:22px;font-weight:800;line-height:1.3;padding:10px 16px;margin-bottom:16px">★ ${esc(c.resalta)}</div>`:''}
    <div style="font-size:30px;font-weight:800;color:${CB};line-height:1.2">${esc(c.direccion||'Ubicación')}</div>
    ${tit.length?`<div style="font-size:21px;color:${GR};margin-top:8px;line-height:1.35">${tit.map(esc).join('<br>')}</div>`:''}
    ${det.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;margin-top:22px">${det.map(x=>`<div style="display:flex;justify-content:space-between;border-bottom:1.5px solid #e3e8f0;padding:8px 0;font-size:21px"><span style="color:${GR}">${x[0]}</span><b style="color:${TX}">${esc(x[1])}</b></div>`).join('')}</div>`:''}
