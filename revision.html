@@ -140,6 +140,10 @@
             <div class="rv-row"><label class="rv-l">Moneda del precio sugerido<select id="sugMon"><option value="">La misma de la publicación</option><option value="USD">Dólares (USD)</option><option value="$">Pesos ($)</option></select></label>
               <label class="rv-l">Dólar blue<span class="rv-lr"><input id="tc" inputmode="numeric" placeholder="Cotización"><button class="btn" id="tcRe" type="button" title="Traer la cotización de hoy">↻ Hoy</button></span></label></div>
             <div id="tcEst" class="rv-h"></div></details>
+          <label class="rv-l">Frase de la baja <small class="rv-lh">va adentro del recuadro, debajo del precio sugerido</small><input id="tBaja" placeholder="Si lo dejás vacío, no se muestra"></label>
+          <label class="rv-l">Frases con tilde ✓ <small class="rv-lh">una por renglón; borrá las que no quieras mostrar</small><textarea id="tPtos" rows="4" placeholder="Si lo dejás vacío, no se muestra ninguna"></textarea></label>
+          <div class="rv-h" id="ptAviso" hidden></div>
+          <button class="btn sm" id="ptRe" type="button">↻ Volver a las frases automáticas</button>
           <label class="rv-l">Análisis <small class="rv-lh">se escribe solo comparando precio, metros y características; podés cambiarlo</small><textarea id="tAn" rows="12" placeholder="Se escribe solo cuando la propiedad y los comparables tienen precio."></textarea></label>
           <button class="btn sm" id="anRe" type="button">↻ Volver a escribirlo solo</button>
           <label class="rv-l">Mensaje de la asesora <small class="rv-lh">opcional, va debajo del precio sugerido</small><textarea id="tMsg" rows="3" placeholder="Te propongo ajustar el precio para volver a estar en las búsquedas…"></textarea></label>
@@ -411,7 +415,7 @@ function abrirRev(x) {
   $('bLink').textContent = !R.link ? 'Crear link' : venc(R.link) ? 'Crear link nuevo' : 'Actualizar el link';
   if (venc(R.link)) { $('lErr').hidden = false; $('lErr').textContent = 'El link de este informe venció y el propietario ya no lo puede abrir. Si lo necesitás, creá uno nuevo.'; }
   else if (R.link) mostrarLink(R.link.url, 'Este informe ya tiene link.' + hasta(R.link) + ' Si cambiás algo, tocá «Actualizar el link» y el propietario lo ve en el mismo link.');
-  cargarAcms(); pintarFotos(); pintarExtP(); autoNotas(); pintarComps(); recalcular(); pintarLista(); pintarGeo(); ubicarLuego();
+  cargarAcms(); pintarFotos(); pintarExtP(); autoNotas(); pintarComps(); recalcular(); pintarFrases(); pintarLista(); pintarGeo(); ubicarLuego();
   if (!R.textos.anEdit) $('tAn').value = R.textos.analisis = analizar();
   pintarPasos(); const [o1, o2, o3] = estadoPasos(); abrirPaso(!o1 ? 1 : !o2 ? 2 : !o3 ? 3 : 4);
 }
@@ -686,14 +690,14 @@ function datos() {
   return { tipo: 'revision', op: R.op || 'venta', agente: { nombre: a.nombre, oficina: a.oficina, tel: a.tel, mail: y.mail, foto: y.foto, color: a.color, ...(a.marca ? { marca: a.marca, cargo: a.cargo, logo: ABS(a.logo) } : {}) },
     prop: { dir: P.dir || '', zona: P.zona || '', moneda: P.moneda || 'USD', precio: P.precio || null, sup: P.sup || null, dias: P.dias || null, vis: P.vis || null, consultas: P.consultas != null ? P.consultas : '', visitas: P.visitas != null ? P.visitas : '', foto: P.foto || '', link: P.link || '', lat: P.lat != null ? P.lat : null, lng: P.lng != null ? P.lng : null, amb: P.amb || null, banos: P.banos || null, coch: P.coch != null ? P.coch : null, ant: P.ant != null ? P.ant : null },
     comps: R.comps.filter(c => c.precio || c.dir || c.link).map(c => ({ dir: c.dir, moneda: c.moneda, precio: c.precio, sup: c.sup, dias: c.dias, vis: c.vis, foto: c.foto, link: c.link, lat: c.lat, lng: c.lng, nota: (c.nota || '').trim(), amb: c.amb || null, banos: c.banos || null, coch: c.coch != null ? c.coch : null, ant: c.ant != null ? c.ant : null })),
-    sugerido: R.sugerido || null, sugMoneda: monBase(), tc: R.tc > 0 ? R.tc : null, tcFecha: R.tcFecha || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '', compTit: (R.textos.compTit || '').trim(), compTxt: (R.textos.compTxt || '').trim() }, actualizado: new Date().toISOString() };
+    sugerido: R.sugerido || null, sugMoneda: monBase(), tc: R.tc > 0 ? R.tc : null, tcFecha: R.tcFecha || null, textos: { comprador: R.textos.comprador || '', mensaje: R.textos.mensaje || '', analisis: R.textos.analisis || '', compTit: (R.textos.compTit || '').trim(), compTxt: (R.textos.compTxt || '').trim(), ...(typeof R.textos.fBaja === 'string' ? { fBaja: R.textos.fBaja } : {}), ...(typeof R.textos.ptos === 'string' ? { ptos: R.textos.ptos } : {}) }, actualizado: new Date().toISOString() };
 }
 let prevT = null;
 function vista() { clearTimeout(prevT); prevT = setTimeout(() => {
   const j = JSON.stringify(datos()).replace(/</g, '\\u003c');
-  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612271214')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612271214')}"><\/script></body></html>`;
+  $('prev').srcdoc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${ABS('assets/revision/vista.css?v=202612301000')}"></head><body><div class="w" id="app"></div><script type="application/json" id="data">${j}<\/script><script src="${ABS('assets/revision/vista.js?v=202612301000')}"><\/script></body></html>`;
 }, 350); }
-function cambio() { autoNotas(); recalcular(); pintarPasos(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
+function cambio() { autoNotas(); recalcular(); pintarFrases(); pintarPasos(); if (!R.textos.anEdit) { R.textos.analisis = analizar(); if (document.activeElement !== $('tAn')) $('tAn').value = R.textos.analisis; } guardar(); vista(); }
 
 /* ---------- comparar características ---------- */
 const tieneCar = o => !!(o && (o.carOk || o.amb > 0 || o.dorm > 0 || o.banos > 0 || o.coch != null || o.ant != null || o.cub > 0 || (o.ext || []).length));
@@ -796,6 +800,33 @@ function analizar() {
   if (R.sugerido > 0 && R.sugerido < act) L.push(ALQ() ? `Por eso proponemos llevar el alquiler a ${m}${fmt(R.sugerido)} por mes (${m}${fm2(R.sugerido / P.sup)} por m²), en línea con lo que hoy se pide en la zona.` : `Por eso proponemos llevarla a ${m}${fmt(R.sugerido)} (${m}${fm2(R.sugerido / P.sup)} por m²), un valor en línea con lo que hoy ofrece la zona.`);
   return L.join('\n');
 }
+
+/* ---------- frases debajo del precio sugerido (se escriben solas y se pueden cambiar) ---------- */
+function frasesAuto() {
+  const P = R.prop, sug = R.sugerido, mon = monBase(), pl = x => mon + ' ' + Math.round(x).toLocaleString('es-AR'), L = [];
+  if (!(sug > 0)) return { baja: '', ptos: '' };
+  const act = conv(P.precio, P.moneda), dif = act ? act - sug : 0;
+  const pc = R.comps.filter(c => c.sup > 0 && conv(c.precio, c.moneda)).map(c => conv(c.precio, c.moneda) / c.sup), ps = P.sup > 0 ? sug / P.sup : null;
+  if (ps && pc.length) {
+    const d = (ps / prom(pc) - 1) * 100, mas = pc.filter(x => x > ps).length;
+    L.push(`Queda a ${ps < 100 ? mon + ' ' + ps.toFixed(1).replace('.', ',') : pl(ps)}/m², ${d > 3 ? 'un ' + Math.round(d) + ' % arriba del promedio' : d < -3 ? 'un ' + Math.round(-d) + ' % debajo del promedio' : 'en línea con el promedio'} de los comparables.`);
+    if (mas) L.push(`Pasa a estar más conveniente que ${mas} de las ${pc.length} propiedades que compiten con la tuya.`);
+  }
+  L.push('Aparece en más búsquedas filtradas por precio y genera más consultas y visitas' + (ALQ() ? ', para alquilarla antes.' : '.'));
+  return { baja: dif > 0 ? `Una baja de ${pl(dif)} (${(dif / act * 100).toFixed(1).replace('.', ',').replace(',0', '')} %).` : '', ptos: L.join('\n') };
+}
+function pintarFrases() {
+  const a = frasesAuto(), T = R.textos, manB = typeof T.fBaja === 'string', manP = typeof T.ptos === 'string';
+  if (document.activeElement !== $('tBaja')) $('tBaja').value = manB ? T.fBaja : a.baja;
+  if (document.activeElement !== $('tPtos')) $('tPtos').value = manP ? T.ptos : a.ptos;
+  $('ptRe').hidden = !manB && !manP;
+  const viejo = (manB && T.fBajaDe !== a.baja) || (manP && T.ptosDe !== a.ptos);
+  $('ptAviso').hidden = !viejo;
+  $('ptAviso').innerHTML = viejo ? '<b style="color:#a32d2d">Ojo: después de que cambiaste estas frases, cambiaron los números.</b> Revisá que sigan bien. Hoy las automáticas dirían:<br>' + [a.baja].concat(a.ptos.split('\n')).filter(Boolean).map(s => '· ' + esc(s)).join('<br>') : '';
+}
+$('tBaja').oninput = () => { R.textos.fBaja = $('tBaja').value; R.textos.fBajaDe = frasesAuto().baja; pintarFrases(); guardar(); vista(); };
+$('tPtos').oninput = () => { R.textos.ptos = $('tPtos').value; R.textos.ptosDe = frasesAuto().ptos; pintarFrases(); guardar(); vista(); };
+$('ptRe').onclick = () => { ['fBaja', 'fBajaDe', 'ptos', 'ptosDe'].forEach(k => delete R.textos[k]); pintarFrases(); guardar(); vista(); };
 
 /* ---------- crear el link ---------- */
 const venc = l => !!(l && l.vence && l.vence < Date.now()); /* ¿ya pasaron los 7 días? */
