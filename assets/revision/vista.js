@@ -112,10 +112,13 @@
       if (masBar) res.push('Pasa a estar más conveniente que ' + masBar + ' de las ' + ppmC.length + ' propiedades que compiten con la tuya.');
     }
     res.push(ALQ ? 'Aparece en más búsquedas filtradas por precio y genera más consultas y visitas, para alquilarla antes.' : 'Aparece en más búsquedas filtradas por precio y genera más consultas y visitas.');
+    /* frases escritas a mano por la asesora (si no hay, van las automáticas) */
+    if (typeof T.ptos === 'string') res = T.ptos.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    var fBaja = typeof T.fBaja === 'string' ? T.fBaja.trim() : baja > 0 ? 'Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).' : '';
     h += '<section class="sec" id="propuesta"><div class="h">' + nro() + 'LA PROPUESTA</div><div class="h2">' + (ALQ ? 'Nuestro alquiler sugerido' : 'Nuestro precio sugerido') + '</div><div class="prop">' +
       (P.precio > 0 ? '<div class="a"><span>' + (ALQ ? 'ALQUILER ACTUAL' : 'PRECIO ACTUAL') + '</span><s>' + plata(P.precio, monP) + '</s>' + (monP !== mon && pAct ? '<small class="eq">equivale a ' + plata(pAct) + '</small>' : '') + '</div>' : '') +
-      '<div class="b"><span>' + (ALQ ? 'ALQUILER SUGERIDO' : 'PRECIO SUGERIDO') + '</span><strong>' + plata(sug) + (ALQ ? '<small> por mes</small>' : '') + '</strong>' + (baja > 0 ? '<p>Una baja de ' + plata(baja) + ' (' + pb.toFixed(1).replace('.', ',').replace(',0', '') + ' %).</p>' : '') + (monP !== mon ? '<p>Proponemos publicarla en ' + (mon === '$' ? 'pesos' : 'dólares') + '.</p>' : '') + '</div></div>' + (mezcla ? '<p class="tc"><a href="https://dolarhoy.com/cotizaciondolarblue" target="_blank" rel="noopener">Ver la cotización de hoy en DolarHoy →</a></p>' : '') +
-      '<div class="res">' + res.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + '</div>' +
+      '<div class="b"><span>' + (ALQ ? 'ALQUILER SUGERIDO' : 'PRECIO SUGERIDO') + '</span><strong>' + plata(sug) + (ALQ ? '<small> por mes</small>' : '') + '</strong>' + (fBaja ? '<p>' + esc(fBaja) + '</p>' : '') + (monP !== mon ? '<p>Proponemos publicarla en ' + (mon === '$' ? 'pesos' : 'dólares') + '.</p>' : '') + '</div></div>' + (mezcla ? '<p class="tc"><a href="https://dolarhoy.com/cotizaciondolarblue" target="_blank" rel="noopener">Ver la cotización de hoy en DolarHoy →</a></p>' : '') +
+      (res.length ? '<div class="res">' + res.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + '</div>' : '') +
       (T.mensaje ? '<div class="msg">' + esc(T.mensaje) + '</div>' : '') + '</section>';
   } else if (T.mensaje) h += '<section class="sec"><div class="msg">' + esc(T.mensaje) + '</div></section>';
 
