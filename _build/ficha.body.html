@@ -43,7 +43,7 @@
    <div class="fx-izq">
     <section class="card fx-ed" id="fxEd">
       <h2 class="fx-ph"><i>2</i>Revisar propiedades</h2>
-      <div id="tabs" class="fx-tabs"></div>
+      <div class="fx-tabw"><p id="tabsTxt" class="fx-hint"></p><div id="tabs" class="fx-tabs"></div></div>
       <div class="fx-tabacts"><h2 id="edTit">Propiedad 1</h2><span class="sp"></span>
         <button class="btn sm" id="bIzq" type="button" title="Mover antes">←</button><button class="btn sm" id="bDer" type="button" title="Mover después">→</button><button class="btn sm" id="bQuitar" type="button" style="color:#a32d2d">Quitar</button></div>
       <div class="fx-row">
@@ -89,7 +89,7 @@
       <details class="fx-geo"><summary>Ubicación en el mapa <span id="geoEst" class="fx-hint"></span></summary>
         <label class="fx-l">Si el mapa quedó mal, pegá un link de Google Maps o «latitud, longitud»<input id="f_geo" placeholder="-34.7100, -58.2800"></label>
       </details>
-      <div class="fx-sig"><button class="btn pri" type="button" data-ir="fxFin">Siguiente: portada y descargar ↓</button></div>
+      <div class="fx-sig"><button class="btn pri" id="bSigProp" type="button" hidden></button><button class="btn pri" id="bSigFin" type="button" data-ir="fxFin">Siguiente: portada y descargar ↓</button></div>
     </section>
 
     <section class="card fx-fin" id="fxFin">
@@ -164,6 +164,10 @@
 .fx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
 .fx-form{padding:20px;display:grid;grid-template-columns:2fr 1fr auto;gap:14px;align-items:end}
 .fx-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.fx-tabw{position:sticky;top:0;z-index:5;background:#fff;margin:0 -22px;padding:10px 22px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.fx-tabw .fx-hint{margin:0}
+.fx-sig{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:700px){.fx-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fx-tabs button{flex:none;max-width:190px}}
 .fx-port{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;margin-bottom:6px;border-bottom:1px solid #ece6e4}
 .fx-portimg{display:flex;gap:12px;align-items:flex-start}
 .fx-portprev{width:120px;height:80px;border-radius:10px;flex:none;background:#eee center/cover no-repeat;border:1px dashed #ccc}
@@ -293,7 +297,7 @@ const AG_BASE=[
  {id:'moni',nombre:'Mónica Feltrinelli',oficina:'Veltri Propiedades',tel:'+54 9 11 5045-3972',mail:'moni@veltripropiedades.com.ar',foto:'assets/moni.jpg',color:'#0e3430'},
  {id:'lorena',nombre:'Lorena Becker',oficina:'Veltri Propiedades',tel:'+54 9 11 5144-8875',mail:'lorena@veltripropiedades.com.ar',foto:'assets/lorena.jpg',color:'#0e3430'},
  {id:'patricia',nombre:'Patricia López',oficina:'RE/MAX Cuore',tel:'+54 9 11 6616-5131',mail:'patricial@remax.com.ar',foto:'honorarios/patricia.jpg',color:'#003da5'},
- {id:'romina',nombre:'Romina Schiber',oficina:'Coldwell Banker Seniority',tel:'',mail:'',foto:'',color:'#012169'}];
+ {id:'romina',nombre:'Romina Schiber',oficina:'Coldwell Banker Seniority',tel:'+54 9 11 5247-2629',mail:'',foto:'',color:'#012169'}];
 let AG=AG_BASE.map(a=>Object.assign({},a,(ls('ficha_agentes')||{})[a.id]||{}));
 function pintarAgentes(){const s=$('#agente');const cur=s.value||ls('ficha_ag')||'moni';s.innerHTML=AG.map(a=>`<option value="${a.id}">${esc(a.nombre.split(' ')[0])} · ${esc(a.oficina)}</option>`).join('');s.value=cur}
 pintarAgentes();
@@ -328,11 +332,18 @@ function cargarEditor(){if(!P.length)return;cur=Math.min(cur,P.length-1);const d
 function nombreCorto(d,i){return (i+1)+' · '+(d.dir||d.titulo||'Sin datos')}
 function pintarTabs(){
   $('#tabs').innerHTML=P.map((d,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}">${esc(nombreCorto(d,i))}</button>`).join('')+'<button type="button" class="add" data-add="1">+ Agregar propiedad</button>';
-  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.add){P.push(nuevo());cur=P.length-1;est('ok','Completá los datos de la propiedad '+P.length+' y agregá sus fotos.')}else cur=+b.dataset.i;cargarEditor()});
+  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.add){P.push(nuevo());cur=P.length-1;est('ok','Completá los datos de la propiedad '+P.length+' y agregá sus fotos.')}else cur=+b.dataset.i;cargarEditor();irAProp()});
+  const n=P.length,ult=cur>=n-1;$('#tabsTxt').textContent=n>1?'Cargaste '+n+' propiedades. Tocá cada una para editarla:':'';$('#tabsTxt').hidden=n<2;
+  $('#bSigProp').hidden=ult;$('#bSigProp').textContent=ult?'':'Editar la siguiente: '+nombreCorto(P[cur+1],cur+1)+' →';$('#bSigFin').classList.toggle('pri',ult);
+  const on=$('#tabs .on'),tb=$('#tabs');if(on&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=on.offsetLeft-tb.offsetLeft-20;
   $('#edTit').textContent='Propiedad '+(cur+1)+(P.length>1?' de '+P.length:'');
   pintarPortada();
   $('#bIzq').disabled=cur===0;$('#bDer').disabled=cur===P.length-1;
 }
+/* al cambiar de propiedad: vuelve al principio de sus datos y la vista del celular muestra esa misma */
+function irAProp(){const y=$('#fxEd').getBoundingClientRect().top;if(y<0)window.scrollTo({top:scrollY+y,behavior:'smooth'});
+  setTimeout(()=>{const p=document.getElementById('prop-'+(cur+1)),dc=$('#doc');if(p&&P.length>1)dc.scrollTo({top:dc.scrollTop+p.getBoundingClientRect().top-dc.getBoundingClientRect().top,behavior:'smooth'})},260)}
+$('#bSigProp').onclick=()=>{if(cur<P.length-1){cur++;cargarEditor();irAProp()}};
 $('#bIzq').onclick=()=>{if(cur>0){[P[cur-1],P[cur]]=[P[cur],P[cur-1]];cur--;cargarEditor()}};
 $('#bDer').onclick=()=>{if(cur<P.length-1){[P[cur+1],P[cur]]=[P[cur],P[cur+1]];cur++;cargarEditor()}};
 $('#bQuitar').onclick=e=>{const b=e.target;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.c='';b.textContent='Quitar'},3000);return}
